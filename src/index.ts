@@ -31,7 +31,7 @@ export { ScrollArea, type ScrollAreaHandle } from "./scroll-area";
 export { Slider, type SliderProps } from "./slider";
 export { SettingRow, type SettingRowProps } from "./setting-row";
 export { StatusDot, type StatusDotTone } from "./status-dot";
-export { Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, type SidebarGroupProps, type SidebarProps, type SidebarSectionProps } from "./layout/sidebar";
+export { Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSearch, SidebarSection, type SidebarSearchProps, type SidebarGroupProps, type SidebarProps, type SidebarSectionProps } from "./layout/sidebar";
 export { AppShell, type AppShellProps } from "./layout/app-shell";
 export { ButtonGroup, ButtonGroupText } from "./button-group";
 

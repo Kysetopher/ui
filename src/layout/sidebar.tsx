@@ -3,6 +3,7 @@ import { cn } from "../cn";
 import { Icon } from "../icon";
 import type { IconName } from "../icons";
 import { NavItem, type NavItemProps } from "../nav-item";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "../input-group";
 
 /* The one sidebar every app uses. Same width default, background, borders and spacing everywhere:
    <Sidebar>
@@ -136,4 +137,44 @@ export function SidebarGroup({ label, open, children, ...parent }: SidebarGroupP
 /** Bottom slot: status text, version, a sync note. */
 export function SidebarFooter({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("mt-auto border-t border-border px-4 py-3 text-xs text-muted-foreground", className)} {...props} />;
+}
+
+export type SidebarSearchProps = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  /** Called on Enter, e.g. to open the first result. */
+  onSubmit?: () => void;
+  "aria-label"?: string;
+};
+
+/** The search box at the top of a sidebar. Escape or the clear button empties it. While it has text, show results in place of the nav. */
+export function SidebarSearch({ value, onChange, placeholder = "Search", onSubmit, "aria-label": ariaLabel }: SidebarSearchProps) {
+  return (
+    <div className="px-2 pb-1 pt-2">
+      <InputGroup>
+        <InputGroupAddon><Icon name="search" /></InputGroupAddon>
+        <InputGroupInput
+          value={value}
+          placeholder={placeholder}
+          aria-label={ariaLabel ?? placeholder}
+          className="pl-0"
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && value) {
+              e.preventDefault();
+              onChange("");
+            } else if (e.key === "Enter") onSubmit?.();
+          }}
+        />
+        {value && (
+          <InputGroupAddon align="end">
+            <InputGroupButton aria-label="Clear search" onClick={() => onChange("")}>
+              <Icon name="x" />
+            </InputGroupButton>
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+    </div>
+  );
 }
