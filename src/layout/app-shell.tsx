@@ -1,6 +1,7 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import { ShellCtx } from "./shell-context";
 
 export type AppShellProps = ComponentProps<"div"> & {
   /** Usually a <Sidebar>. */
@@ -15,6 +16,13 @@ export type AppShellProps = ComponentProps<"div"> & {
  */
 export function AppShell({ sidebar, mobileTitle, className, children, ...props }: AppShellProps) {
   const [open, setOpen] = useState(false);
+  // an AppHeader inside the shell carries the menu button itself, so the fallback bar below is only for header-less screens
+  const [headers, setHeaders] = useState(0);
+  const registerHeader = useCallback(() => {
+    setHeaders((n) => n + 1);
+    return () => setHeaders((n) => n - 1);
+  }, []);
+  const ctx = useMemo(() => ({ hasDrawer: !!sidebar, openMenu: () => setOpen(true), registerHeader }), [sidebar, registerHeader]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -23,6 +31,7 @@ export function AppShell({ sidebar, mobileTitle, className, children, ...props }
   }, [open]);
 
   return (
+    <ShellCtx.Provider value={ctx}>
     <div className={cn("flex h-full min-h-0 flex-col md:flex-row", className)} {...props}>
       {sidebar && (
         <>
@@ -39,7 +48,7 @@ export function AppShell({ sidebar, mobileTitle, className, children, ...props }
             {sidebar}
           </div>
           {open && <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
-          <div className="flex h-10 shrink-0 items-center gap-2 bg-muted px-2 md:hidden">
+          {headers === 0 && <div className="flex h-10 shrink-0 items-center gap-2 bg-muted px-2 md:hidden">
             <button
               type="button"
               aria-label="Open menu"
@@ -50,10 +59,11 @@ export function AppShell({ sidebar, mobileTitle, className, children, ...props }
               <Icon name="menu" />
             </button>
             {mobileTitle && <span className="truncate text-sm font-medium">{mobileTitle}</span>}
-          </div>
+          </div>}
         </>
       )}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
     </div>
+    </ShellCtx.Provider>
   );
 }

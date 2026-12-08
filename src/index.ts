@@ -63,3 +63,8 @@ export { NewPasswordField, DEFAULT_PASSWORD_RULES, passwordMeetsRules, type NewP
 export { ResizeHandle, type ResizeHandleProps } from "./resize-handle";
 export { PageHeader, SectionCard, EmptyState } from "./page";
 export { Markdown, type MarkdownProps } from "./widgets/markdown/markdown";
+
+// layout
+export { ResizableSidebar, type ResizableSidebarProps } from "./layout/resizable-sidebar";
+export { AppHeader, Page, type AppHeaderProps, type PageProps } from "./layout/page";
+export { DialogBody } from "./dialog";

@@ -1,7 +1,7 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, Calendar, DatePicker, DateRangePicker, ButtonGroup, CalendarView, type DateRange,
-  InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, Markdown, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
+  InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, ResizableSidebar, AppHeader, Page, Markdown, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -122,6 +122,29 @@ function ResizeDemo() {
   );
 }
 
+function ShellDemo() {
+  const [scroll, setScroll] = useState<"auto" | "fill">("auto");
+  return (
+    <div className="h-80 overflow-hidden rounded-md border border-border">
+      <AppShell
+        sidebar={
+          <ResizableSidebar defaultWidth={180}>
+            <SidebarHeader>Demo</SidebarHeader>
+            <SidebarSection><NavItem icon="house" active>Home</NavItem><NavItem icon="folder">Files</NavItem><NavItem icon="settings">Settings</NavItem></SidebarSection>
+          </ResizableSidebar>
+        }
+      >
+        <Page
+          scroll={scroll}
+          header={<AppHeader title="Page title" subtitle="Header sits beside the sidebar" actions={<Segmented value={scroll} onChange={(v) => setScroll(v as "auto" | "fill")} options={[{ value: "auto", label: "auto" }, { value: "fill", label: "fill" }]} />}><Input icon="search" placeholder="Search" className="max-w-xs" /></AppHeader>}
+        >
+          {scroll === "fill" ? <div className="min-h-0 flex-1 overflow-auto">{Array.from({ length: 40 }, (_, i) => <div key={i} className="py-1 text-sm">row {i}</div>)}</div> : Array.from({ length: 40 }, (_, i) => <div key={i} className="py-1 text-sm">row {i}</div>)}
+        </Page>
+      </AppShell>
+    </div>
+  );
+}
+
 function SegDemo() {
   const [v, setV] = useState("all");
   return <Segmented value={v} onChange={setV} options={[{ value: "all", label: "All", count: 74 }, { value: "build", label: "Build", count: 51 }, { value: "skip", label: "Skip", count: 16 }]} />;
@@ -221,6 +244,8 @@ function Gallery() {
       <Section title="ResizeHandle, PageHeader, SectionCard">
         <ResizeDemo />
       </Section>
+
+      <Section title="Layout: ResizableSidebar + AppHeader + Page"><ShellDemo /></Section>
 
       <Section title="Markdown">
         <div className="max-w-xl">

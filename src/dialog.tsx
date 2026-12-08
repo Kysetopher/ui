@@ -2,6 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import type { ComponentProps } from "react";
 import { cn } from "./cn";
 import { Icon } from "./icon";
+import { ScrollArea } from "./scroll-area";
 
 /** A modal built on Radix Dialog: focus trap, Escape to close, scroll lock. `placement="right"` makes it a side panel (a "sheet"). */
 export const Dialog = DialogPrimitive.Root;
@@ -58,4 +59,13 @@ export function DialogDescription({ className, ...props }: ComponentProps<typeof
 /** Action row at the bottom: right-aligned. */
 export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("flex justify-end gap-2 border-t border-border pt-4", className)} {...props} />;
+}
+
+/** The scroll area inside a Dialog or side sheet: the one place its content scrolls. Header/footer stay put. */
+export function DialogBody({ className, children, padding = true }: { className?: string; children: React.ReactNode; padding?: boolean }) {
+  return (
+    <ScrollArea className={cn("min-h-0 flex-1", className)}>
+      <div className={padding ? "px-0.5" : undefined}>{children}</div>
+    </ScrollArea>
+  );
 }
