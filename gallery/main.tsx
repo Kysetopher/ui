@@ -1,7 +1,7 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, Calendar, DatePicker, DateRangePicker, ButtonGroup, CalendarView, type DateRange,
-  InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
+  InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, Markdown, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -220,6 +220,12 @@ function Gallery() {
 
       <Section title="ResizeHandle, PageHeader, SectionCard">
         <ResizeDemo />
+      </Section>
+
+      <Section title="Markdown">
+        <div className="max-w-xl">
+          <Markdown onApplyCode={() => {}} renderFilePath={(p) => <Kbd>{p}</Kbd>} onLinkClick={(_h, e) => e.preventDefault()}>{`# Heading\n\nSome **bold**, _italic_, \`inline code\` and a [link](https://example.com). Edit /home/chris/notes/todo.md now.\n\n- one\n- [x] done task\n\n> a quote\n\n\`\`\`ts\nconst x = 1;\n\`\`\`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n`}</Markdown>
+        </div>
       </Section>
 
       <Section title="Form kit">
