@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
+import { ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -159,6 +159,10 @@ function Gallery() {
             </TableBody>
           </Table>
         </div>
+      </Section>
+
+      <Section title="ScrollArea">
+        <div className="max-w-xs rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 200 }}>{Array.from({ length: 30 }, (_, i) => <div key={i} className="border-b border-border px-3 py-2 text-sm">Row {i + 1}</div>)}</ScrollArea></div>
       </Section>
 
       <Section title="Dialog / Sheet"><DialogDemo /></Section>
