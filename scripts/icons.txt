@@ -145,3 +145,5 @@ eye-off
 mail
 user-round
 menu
+arrow-left
+rotate-cw

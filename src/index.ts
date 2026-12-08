@@ -67,4 +67,5 @@ export { Markdown, type MarkdownProps } from "./widgets/markdown/markdown";
 // layout
 export { ResizableSidebar, type ResizableSidebarProps } from "./layout/resizable-sidebar";
 export { AppHeader, Page, type AppHeaderProps, type PageProps } from "./layout/page";
+export { NavHeader, useNavHistory, type NavHeaderProps } from "./layout/nav-header";
 export { DialogBody } from "./dialog";
