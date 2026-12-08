@@ -112,3 +112,6 @@ list
 layers
 circle-alert
 chevron-left
+cloud
+monitor
+image
