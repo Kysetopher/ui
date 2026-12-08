@@ -140,3 +140,4 @@ type
 unplug
 scan-search
 folder-tree
+grip-horizontal
