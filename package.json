@@ -23,12 +23,15 @@
     "react-dom": ">=18"
   },
   "dependencies": {
+    "@iconify/react": "^6.0.5",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.88.0",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@chris/tokens": "file:../../../../tmp/claude-1000/s/708040532103/scratchpad/chris-tokens-0.2.0.tgz",
+    "@iconify-json/lucide": "^1.2.165",
+    "@iconify/types": "^2.0.0",
+    "@iconify/utils": "^3.1.8",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Icon, Input, NavItem, Separator, icons, type IconName } from "../src";
+import { Badge, Button, Icon, Input, NavItem, Separator, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -79,9 +79,9 @@ function Gallery() {
         <Separator />
       </Section>
 
-      <Section title={`Icons (${Object.keys(icons).length})`}>
+      <Section title={`Icons (${iconNames.length})`}>
         <div className="grid grid-cols-6 gap-2 text-xs text-muted-foreground sm:grid-cols-8">
-          {(Object.keys(icons) as IconName[]).map((n) => (
+          {iconNames.map((n) => (
             <div key={n} className="flex flex-col items-center gap-1 py-2"><Icon name={n} className="text-foreground" /><span className="truncate">{n}</span></div>
           ))}
         </div>
