@@ -1,0 +1,3 @@
+/* Import this from the app's CSS so Tailwind generates the classes these components use:
+   @import "@chris/ui/ui.css";  (after @import "tailwindcss" and "@chris/tokens/theme.css") */
+@source "./src";

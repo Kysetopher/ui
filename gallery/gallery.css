@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@chris/tokens/theme.css";
+@import "../ui.css";
+
+body { margin: 0; background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); font-size: var(--text-base); }

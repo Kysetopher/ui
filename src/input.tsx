@@ -1,0 +1,26 @@
+import type { ComponentProps } from "react";
+import { cn } from "./cn";
+import { Icon } from "./icon";
+import type { IconName } from "./icons";
+
+export type InputProps = ComponentProps<"input"> & {
+  /** Leading icon (e.g. "search"). */
+  icon?: IconName;
+};
+
+/** A filled text field, no border. `className` styles the wrapper. */
+export function Input({ icon, className, ...props }: InputProps) {
+  return (
+    <div className={cn("relative flex items-center", className)}>
+      {icon && <Icon name={icon} className="pointer-events-none absolute left-2 text-muted-foreground" />}
+      <input
+        className={cn(
+          "h-7 w-full rounded-md bg-secondary px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground",
+          "focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50",
+          icon && "pl-7",
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
