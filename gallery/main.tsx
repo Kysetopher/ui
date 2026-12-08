@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Icon, Input, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -12,6 +12,23 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
     {children}
   </section>
 );
+
+function DialogDemo() {
+  return (
+    <div className="flex gap-2">
+      {(["center", "right"] as const).map((p) => (
+        <Dialog key={p}>
+          <DialogTrigger asChild><Button>{p === "center" ? "Open dialog" : "Open sheet"}</Button></DialogTrigger>
+          <DialogContent placement={p}>
+            <DialogHeader><DialogTitle>{p === "center" ? "Dialog" : "Sheet"}</DialogTitle><DialogDescription>Shared Radix dialog, {p} placement.</DialogDescription></DialogHeader>
+            <p className="text-sm">Body content.</p>
+            <DialogFooter><Button>Cancel</Button><Button variant="primary">Save</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ))}
+    </div>
+  );
+}
 
 function SegDemo() {
   const [v, setV] = useState("all");
@@ -98,6 +115,8 @@ function Gallery() {
           </div>
         </div>
       </Section>
+
+      <Section title="Dialog / Sheet"><DialogDemo /></Section>
 
       <Section title={`Icons (${iconNames.length})`}>
         <div className="grid grid-cols-6 gap-2 text-xs text-muted-foreground sm:grid-cols-8">
