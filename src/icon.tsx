@@ -15,7 +15,7 @@ export function Icon({ name, size = "md", className, style, ...props }: IconProp
     <Iconify
       icon={`lucide:${name}`}
       aria-hidden={props["aria-label"] ? undefined : true}
-      className={cn("shrink-0 [&_g]:[stroke-width:var(--icon-stroke)]", size === "sm" ? "size-icon-sm" : "size-icon", className)}
+      className={cn("shrink-0 [&_*]:[stroke-width:var(--icon-stroke)]", size === "sm" ? "size-icon-sm" : "size-icon", className)}
       style={style}
       {...props}
     />
