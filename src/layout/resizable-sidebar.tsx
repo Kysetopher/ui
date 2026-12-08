@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn } from "../cn";
 import { Icon } from "../icon";
-import { Sidebar } from "./sidebar";
+import { Sidebar, type SidebarProps } from "./sidebar";
 
 export type ResizableSidebarProps = {
   /** The sidebar's content (SidebarHeader, SidebarSection, ...). */
@@ -18,6 +18,8 @@ export type ResizableSidebarProps = {
   /** Remember width + collapsed state in localStorage under this key. */
   storageKey?: string;
   className?: string;
+  /** Passed to the inner <aside>: role, aria-label, data attributes. */
+  sidebarProps?: Omit<SidebarProps, "width" | "children">;
 };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -48,6 +50,7 @@ export function ResizableSidebar({
   defaultCollapsed = false,
   storageKey,
   className,
+  sidebarProps,
 }: ResizableSidebarProps) {
   const saved = useRef(load(storageKey)).current;
   const [widthState, setWidthState] = useState(saved.width ?? defaultWidth);
@@ -115,7 +118,7 @@ export function ResizableSidebar({
       {/* The frame clips; the content keeps its own width, so nothing reflows while it animates. */}
       <div className="absolute inset-0 overflow-hidden" inert={collapsed || undefined}>
         <div className="h-full max-md:!w-full" style={{ width }}>
-          <Sidebar width="100%" className="h-full">
+          <Sidebar {...sidebarProps} width="100%" className={cn("h-full", sidebarProps?.className)}>
             {children}
           </Sidebar>
         </div>
