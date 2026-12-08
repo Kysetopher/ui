@@ -116,7 +116,7 @@ function ResizeDemo() {
         <div className="flex flex-1 items-center bg-muted px-3 text-sm text-muted-foreground">drag the bar, or focus it and use arrows</div>
       </div>
       <PageHeader title="Page title"><Button size="md">Action</Button></PageHeader>
-      <SectionCard title="Section" hint="Rows divided by hairlines"><SettingRow label="One"><Switch checked onChange={() => {}} /></SettingRow><SettingRow label="Two"><Switch checked={false} onChange={() => {}} /></SettingRow></SectionCard>
+      <SectionCard title="Section" hint="Rows divided by hairlines"><SettingRow label="One"><Switch label="s" checked onChange={() => {}} /></SettingRow><SettingRow label="Two"><Switch label="s" checked={false} onChange={() => {}} /></SettingRow></SectionCard>
       <EmptyState>Nothing here yet.</EmptyState>
     </div>
   );
