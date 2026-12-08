@@ -4,3 +4,4 @@
 
 @keyframes ui-fade-in { from { opacity: 0; } }
 @keyframes ui-slide-in { from { transform: translateX(2rem); opacity: 0; } }
+@keyframes ui-slide-up { from { transform: translateY(0.5rem); opacity: 0; } }
