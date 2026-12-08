@@ -59,3 +59,6 @@ export { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, Comma
 // widgets: auth (no backend; the app supplies onSubmit)
 export { AuthForm, type AuthFormProps, type AuthMode, type AuthValues } from "./widgets/auth/auth-form";
 export { NewPasswordField, DEFAULT_PASSWORD_RULES, passwordMeetsRules, type NewPasswordFieldProps, type PasswordRule } from "./widgets/auth/password-rules";
+
+export { ResizeHandle, type ResizeHandleProps } from "./resize-handle";
+export { PageHeader, SectionCard, EmptyState } from "./page";

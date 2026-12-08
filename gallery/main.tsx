@@ -1,7 +1,7 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, Calendar, DatePicker, DateRangePicker, ButtonGroup, CalendarView, type DateRange,
-  InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode } from "../src";
+  InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -106,6 +106,22 @@ function InputBarsDemo() {
   );
 }
 
+function ResizeDemo() {
+  const [w, setW] = useState(160);
+  return (
+    <div className="flex max-w-xl flex-col gap-4">
+      <div className="flex h-16">
+        <div className="flex items-center bg-secondary px-3 text-sm" style={{ width: w }}>{w}px</div>
+        <ResizeHandle onResize={(d) => setW((x) => Math.max(80, Math.min(400, x + d)))} />
+        <div className="flex flex-1 items-center bg-muted px-3 text-sm text-muted-foreground">drag the bar, or focus it and use arrows</div>
+      </div>
+      <PageHeader title="Page title"><Button size="md">Action</Button></PageHeader>
+      <SectionCard title="Section" hint="Rows divided by hairlines"><SettingRow label="One"><Switch checked onChange={() => {}} /></SettingRow><SettingRow label="Two"><Switch checked={false} onChange={() => {}} /></SettingRow></SectionCard>
+      <EmptyState>Nothing here yet.</EmptyState>
+    </div>
+  );
+}
+
 function SegDemo() {
   const [v, setV] = useState("all");
   return <Segmented value={v} onChange={setV} options={[{ value: "all", label: "All", count: 74 }, { value: "build", label: "Build", count: 51 }, { value: "skip", label: "Skip", count: 16 }]} />;
@@ -201,6 +217,10 @@ function Gallery() {
       <Section title="Date pickers (widgets/calendar)"><DateDemo /></Section>
 
       <Section title="Input bars, command palette, auth form"><InputBarsDemo /></Section>
+
+      <Section title="ResizeHandle, PageHeader, SectionCard">
+        <ResizeDemo />
+      </Section>
 
       <Section title="Form kit">
         <div className="flex max-w-sm flex-col gap-3">
