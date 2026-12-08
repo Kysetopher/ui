@@ -32,7 +32,7 @@ export function TagInput({ value, onChange, placeholder, className, validate, no
   return (
     <div
       className={cn(
-        "flex min-h-7 flex-wrap items-center gap-1 rounded-md bg-secondary px-1.5 py-1 text-sm",
+        "flex min-h-7 pointer-coarse:min-h-10 flex-wrap items-center gap-1 rounded-md bg-secondary px-1.5 py-1 text-sm",
         "has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring",
         className,
       )}

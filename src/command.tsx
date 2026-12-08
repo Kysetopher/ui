@@ -11,7 +11,7 @@ export function Command({ className, ...props }: ComponentProps<typeof CommandPr
 
 export function CommandInput({ className, ...props }: ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div className="flex h-9 items-center gap-2 bg-secondary px-3">
+    <div className="flex h-9 pointer-coarse:h-12 items-center gap-2 bg-secondary px-3 pointer-coarse:text-base">
       <Icon name="search" className="shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
         className={cn("h-full w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50", className)}
@@ -46,7 +46,7 @@ export function CommandItem({ className, ...props }: ComponentProps<typeof Comma
   return (
     <CommandPrimitive.Item
       className={cn(
-        "flex h-7 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-sm outline-none",
+        "flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-sm outline-none",
         "data-[selected=true]:bg-accent data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         className,
       )}

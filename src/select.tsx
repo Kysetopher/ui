@@ -12,7 +12,7 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "inline-flex h-7 w-full items-center justify-between gap-2 rounded-md bg-secondary px-3 text-left text-sm text-foreground outline-none transition-colors",
+        "inline-flex h-7 pointer-coarse:h-10 pointer-coarse:text-base w-full items-center justify-between gap-2 rounded-md bg-secondary px-3 text-left text-sm text-foreground outline-none transition-colors",
         "focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground",
         className,
       )}
@@ -48,7 +48,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex h-7 cursor-pointer select-none items-center rounded-sm pl-7 pr-2 text-sm outline-none",
+        "relative flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center rounded-sm pl-7 pr-2 text-sm outline-none",
         "data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}

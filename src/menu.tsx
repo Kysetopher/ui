@@ -22,7 +22,7 @@ export type MenuItem = {
 
 const PANEL = "z-[70] min-w-48 max-h-[70vh] overflow-y-auto rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-xl";
 const ROW =
-  "flex h-7 cursor-pointer select-none items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
+  "flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
 
 function ItemIcon({ icon }: { icon?: MenuItem["icon"] }) {
   if (!icon) return <span className="size-icon shrink-0" />;

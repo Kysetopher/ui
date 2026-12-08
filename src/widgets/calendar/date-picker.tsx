@@ -71,7 +71,7 @@ export function Calendar(props: CalendarProps) {
             onClick={() => pick(d)}
             aria-pressed={selected(d)}
             className={cn(
-              "h-8 text-sm outline-none hover:bg-accent disabled:pointer-events-none disabled:opacity-30",
+              "h-8 pointer-coarse:h-10 text-sm outline-none hover:bg-accent disabled:pointer-events-none disabled:opacity-30",
               !isSameMonth(d, month) && "text-muted-foreground/50",
               isToday(d) && "font-semibold underline underline-offset-4",
               inRange(d) && "bg-primary/10",

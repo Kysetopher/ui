@@ -72,7 +72,7 @@ export function SidebarSection({
   children,
   ...props
 }: SidebarSectionProps) {
-  const titleClass = "flex h-7 flex-1 items-center gap-1 px-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground";
+  const titleClass = "flex h-7 pointer-coarse:h-10 flex-1 items-center gap-1 px-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground";
   const titleContent = (
     <>
       {collapsible && <Icon name={open ? "chevron-down" : "chevron-right"} size="sm" />}

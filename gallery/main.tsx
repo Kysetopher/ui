@@ -59,6 +59,7 @@ function DateDemo() {
       <div className="flex flex-col gap-3">
         <DatePicker value={d} onChange={setD} clearable />
         <DateRangePicker value={r} onChange={setR} />
+        <div className="flex gap-2"><Button icon="save" onClick={() => new Promise((r) => setTimeout(r, 1200))}>Save (async)</Button><Button onClick={() => new Promise((_, rej) => setTimeout(() => rej(new Error("nope")), 800))} onError={() => {}}>Fails</Button></div>
         <ButtonGroup><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
       </div>
     </div>

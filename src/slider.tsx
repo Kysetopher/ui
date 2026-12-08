@@ -27,7 +27,7 @@ export function Slider({ value, onChange, onCommit, min = 0, max = 100, step = 1
       disabled={disabled}
       onValueChange={([v]) => onChange?.(v)}
       onValueCommit={([v]) => onCommit?.(v)}
-      className={cn("relative flex h-5 w-full touch-none select-none items-center", disabled && "cursor-not-allowed opacity-30", className)}
+      className={cn("relative flex h-5 pointer-coarse:h-8 w-full touch-none select-none items-center", disabled && "cursor-not-allowed opacity-30", className)}
     >
       <RadixSlider.Track className="relative h-1 grow bg-secondary">
         <RadixSlider.Range className="absolute h-full bg-primary" />

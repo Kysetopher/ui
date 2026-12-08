@@ -144,3 +144,4 @@ grip-horizontal
 eye-off
 mail
 user-round
+menu

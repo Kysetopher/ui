@@ -21,10 +21,10 @@ export function DialogContent({ className, children, placement = "center", hideC
       <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/60 data-[state=open]:animate-[ui-fade-in_150ms]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed z-50 flex flex-col gap-4 border-border bg-card p-6 text-card-foreground shadow-2xl outline-none",
+          "fixed z-50 flex flex-col gap-4 border-border bg-card p-4 sm:p-6 text-card-foreground shadow-2xl outline-none",
           placement === "right"
             ? "inset-y-0 right-0 w-full max-w-4xl border-l data-[state=open]:animate-[ui-slide-in_200ms_ease-out]"
-            : "left-1/2 top-1/2 max-h-[90vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border",
+            : "left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-1rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border",
           className,
         )}
         {...props}
@@ -33,7 +33,7 @@ export function DialogContent({ className, children, placement = "center", hideC
         {!hideClose && (
           <DialogPrimitive.Close
             aria-label="Close"
-            className="absolute right-3 top-3 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="absolute right-3 top-3 flex size-7 pointer-coarse:size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <Icon name="x" />
           </DialogPrimitive.Close>

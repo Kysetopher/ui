@@ -15,7 +15,7 @@ export function Input({ icon, className, ...props }: InputProps) {
       {icon && <Icon name={icon} className="pointer-events-none absolute left-2 text-muted-foreground" />}
       <input
         className={cn(
-          "h-7 w-full rounded-md bg-secondary px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground",
+          "h-7 w-full rounded-md pointer-coarse:h-10 pointer-coarse:text-base bg-secondary px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground",
           "focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50",
           icon && "pl-7",
         )}

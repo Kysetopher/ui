@@ -27,7 +27,7 @@ export function Switch({ checked, onChange, label, disabled, mixed, title }: Swi
         onChange(!checked);
       }}
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "relative inline-flex h-5 w-9 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''] items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
         checked || mixed ? "bg-primary" : "bg-secondary",
         mixed && "opacity-60",
         disabled && "cursor-not-allowed opacity-30",

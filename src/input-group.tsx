@@ -18,7 +18,7 @@ export function InputGroup({ className, invalid, ...props }: ComponentProps<"div
       data-slot="input-group"
       aria-invalid={invalid || undefined}
       className={cn(
-        "flex h-7 w-full items-center rounded-md bg-secondary text-sm text-foreground",
+        "flex h-7 w-full items-center pointer-coarse:h-10 pointer-coarse:text-base rounded-md bg-secondary text-sm text-foreground",
         "has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot=input-group-control]:focus-visible]:ring-ring",
         "aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-destructive",
         "has-[[data-slot=input-group-control]:disabled]:opacity-50",
@@ -51,7 +51,7 @@ export function InputGroupAddon({ align = "start", className, onClick, ...props 
 
 /** A small ghost button that sits inside an addon (clear, show/hide, submit). Give icon-only ones an aria-label. */
 export function InputGroupButton({ className, ...props }: ComponentProps<typeof Button>) {
-  return <Button variant="ghost" className={cn("h-5 px-1.5 text-xs", className)} {...props} />;
+  return <Button variant="ghost" className={cn("h-5 px-1.5 text-xs pointer-coarse:h-8 pointer-coarse:px-2", className)} {...props} />;
 }
 
 export function InputGroupText({ className, ...props }: ComponentProps<"span">) {
