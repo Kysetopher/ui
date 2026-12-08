@@ -1,0 +1,107 @@
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "../cn";
+import { Icon } from "../icon";
+import { NavItem, type NavItemProps } from "../nav-item";
+
+/* The one sidebar every app uses. Same width default, background, borders and spacing everywhere:
+   <Sidebar>
+     <SidebarHeader>Settings</SidebarHeader>         title or a search box
+     <SidebarSection title="Quick access">           optional title, collapsible
+       <NavItem icon="home">Home</NavItem>
+       <SidebarGroup icon="settings" label="Settings" open={...}> <NavItem>…</NavItem> </SidebarGroup>
+     </SidebarSection>
+     <SidebarFooter>Updated 10:42</SidebarFooter>
+   </Sidebar>                                          */
+
+export type SidebarProps = ComponentProps<"aside"> & {
+  /** Width in px (or any CSS length). Default 224. */
+  width?: number | string;
+};
+
+export function Sidebar({ width = 224, className, style, children, ...props }: SidebarProps) {
+  return (
+    <aside
+      style={{ width, ...style }}
+      className={cn("flex min-h-0 shrink-0 flex-col overflow-hidden border-r border-border bg-muted text-sm", className)}
+      {...props}
+    >
+      {children}
+    </aside>
+  );
+}
+
+/** Top slot: a title, or a search box. */
+export function SidebarHeader({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground", className)} {...props} />;
+}
+
+export type SidebarSectionProps = {
+  /** Section title. Without one the section is just a padded list. */
+  title?: ReactNode;
+  /** Makes the title a button that folds the section. Controlled: pass open + onOpenChange. */
+  collapsible?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Small control at the right of the title (add, refresh ...). */
+  action?: ReactNode;
+  /** Draw a line under the section. */
+  divider?: boolean;
+  className?: string;
+  children: ReactNode;
+};
+
+/** A list of rows with an optional (collapsible) title. */
+export function SidebarSection({ title, collapsible, open = true, onOpenChange, action, divider, className, children }: SidebarSectionProps) {
+  return (
+    <section className={cn("flex flex-col py-1", divider && "border-b border-border", className)}>
+      {title && (
+        <div className="flex items-center pr-2">
+          {collapsible ? (
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => onOpenChange?.(!open)}
+              className="flex h-7 flex-1 items-center gap-1 px-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Icon name={open ? "chevron-down" : "chevron-right"} size="sm" />
+              {title}
+            </button>
+          ) : (
+            <h2 className="flex h-7 flex-1 items-center px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
+          )}
+          {action}
+        </div>
+      )}
+      {open && <nav className="flex flex-col gap-0.5 px-2">{children}</nav>}
+    </section>
+  );
+}
+
+export type SidebarGroupProps = Omit<NavItemProps, "children"> & {
+  label: ReactNode;
+  /** Children (NavItems) show only while open, with a short slide. */
+  open: boolean;
+  children: ReactNode;
+};
+
+/** A parent row whose children show only while it, or one of them, is selected. */
+export function SidebarGroup({ label, open, children, ...parent }: SidebarGroupProps) {
+  return (
+    <>
+      <NavItem {...parent}>{label}</NavItem>
+      {/* grid-rows 0fr -> 1fr animates the height without measuring it. */}
+      <div
+        className={cn("grid transition-[grid-template-rows,opacity] duration-200 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="flex flex-col gap-0.5 overflow-hidden">{children}</div>
+      </div>
+    </>
+  );
+}
+
+/** Bottom slot: status text, version, a sync note. */
+export function SidebarFooter({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("mt-auto border-t border-border px-4 py-3 text-xs text-muted-foreground", className)} {...props} />;
+}

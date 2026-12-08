@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName } from "../src";
+import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -167,6 +167,29 @@ function Gallery() {
 
       <Section title="ScrollArea">
         <div className="max-w-xs rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 200 }}>{Array.from({ length: 30 }, (_, i) => <div key={i} className="border-b border-border px-3 py-2 text-sm">Row {i + 1}</div>)}</ScrollArea></div>
+      </Section>
+
+      <Section title="Sidebar / AppShell">
+        <div className="h-72 max-w-2xl overflow-hidden rounded-lg border border-border">
+          <AppShell sidebar={
+            <Sidebar>
+              <SidebarHeader>Settings</SidebarHeader>
+              <SidebarSection divider>
+                <NavItem icon="house" active>Home</NavItem>
+                <SidebarGroup icon="settings" label="Network" open>
+                  <NavItem icon="wifi">Wi-Fi</NavItem>
+                  <NavItem icon="cloud">VPN</NavItem>
+                </SidebarGroup>
+              </SidebarSection>
+              <SidebarSection title="Recent" collapsible open onOpenChange={() => {}}>
+                <NavItem icon="download">Downloads</NavItem>
+              </SidebarSection>
+              <SidebarFooter>Updated 10:42</SidebarFooter>
+            </Sidebar>
+          }>
+            <div className="p-4 text-sm text-muted-foreground">Content area</div>
+          </AppShell>
+        </div>
       </Section>
 
       <Section title="Dialog / Sheet"><DialogDemo /></Section>
