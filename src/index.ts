@@ -11,3 +11,4 @@ export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Switch, type SwitchProps } from "./switch";
 export { Segmented, type SegmentedProps } from "./segmented";
 export { Tooltip, TooltipProvider, type TooltipProps } from "./tooltip";
+export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
