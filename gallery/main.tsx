@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Menu, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, Menu, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -135,6 +135,14 @@ function Gallery() {
       </Section>
 
       <Section title="Menu"><MenuDemo /></Section>
+
+      <Section title="Form kit">
+        <div className="flex max-w-sm flex-col gap-3">
+          <div className="flex flex-col gap-1"><Label required>Notes</Label><Textarea autoGrow placeholder="Grows with content" /></div>
+          <div className="flex items-center gap-3"><Popover><PopoverTrigger asChild><Button variant="secondary">Popover</Button></PopoverTrigger><PopoverContent>Anchored panel</PopoverContent></Popover><Kbd>Ctrl K</Kbd><Spinner /></div>
+          <Skeleton className="h-4 w-40" />
+        </div>
+      </Section>
 
       <Section title="Dialog / Sheet"><DialogDemo /></Section>
 

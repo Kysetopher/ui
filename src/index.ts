@@ -16,3 +16,9 @@ export { Select, SelectContent, SelectField, SelectGroup, SelectItem, SelectLabe
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, type DialogContentProps } from "./dialog";
 export { ToastCard, ToastProvider, ToastViewport, useToast, type ToastCardProps, type ToastTone } from "./toast";
 export { Menu, PointMenu, type MenuItem } from "./menu";
+export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
+export { Textarea, type TextareaProps } from "./textarea";
+export { Label, type LabelProps } from "./label";
+export { Kbd } from "./kbd";
+export { Spinner } from "./spinner";
+export { Skeleton } from "./skeleton";
