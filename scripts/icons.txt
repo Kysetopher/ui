@@ -100,3 +100,15 @@ user
 workflow
 x
 x-circle
+chevron-up
+check
+x
+trash-2
+loader-circle
+repeat
+plug-zap
+map-pin
+list
+layers
+circle-alert
+chevron-left

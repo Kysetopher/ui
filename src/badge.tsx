@@ -14,12 +14,39 @@ const TONES = {
 
 export type BadgeTone = keyof typeof TONES;
 
+export type BadgeProps = {
+  tone?: BadgeTone;
+  icon?: IconName;
+  /** Makes it a removable tag: adds a trash button that calls this. */
+  onRemove?: () => void;
+  removeLabel?: string;
+  className?: string;
+  children: ReactNode;
+};
+
 /** A small label. Neutral by default; the coloured tones are for status. */
-export function Badge({ tone = "neutral", icon, className, children }: { tone?: BadgeTone; icon?: IconName; className?: string; children: ReactNode }) {
+export function Badge({ tone = "neutral", icon, onRemove, removeLabel = "Remove", className, children }: BadgeProps) {
   return (
-    <span className={cn("inline-flex h-5 items-center gap-1 rounded-md px-1.5 text-xs font-medium whitespace-nowrap", TONES[tone], className)}>
+    <span
+      className={cn(
+        "inline-flex h-5 items-center gap-1 rounded-md pl-1.5 text-xs font-medium whitespace-nowrap",
+        onRemove ? "pr-0" : "pr-1.5",
+        TONES[tone],
+        className,
+      )}
+    >
       {icon && <Icon name={icon} size="sm" />}
       {children}
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel}
+          className="flex size-5 items-center justify-center transition-colors hover:bg-destructive hover:text-destructive-foreground"
+        >
+          <Icon name="trash-2" size="sm" />
+        </button>
+      )}
     </span>
   );
 }
