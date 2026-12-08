@@ -131,6 +131,7 @@ export function PathBar({
 
   return (
     <div
+      data-slot="path-bar"
       className={cn(
         "relative flex h-9 min-w-0 flex-1 items-center rounded-md border bg-secondary px-2.5 text-sm transition-colors",
         editing ? cn("bg-background", STATUS_RING[status]) : "border-border",
