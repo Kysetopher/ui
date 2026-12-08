@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Menu, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -26,6 +26,24 @@ function DialogDemo() {
           </DialogContent>
         </Dialog>
       ))}
+    </div>
+  );
+}
+
+function MenuDemo() {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const items = [
+    { label: "Open", icon: "folder" as const, onSelect: () => {} },
+    { label: "Copy", icon: "copy" as const, shortcut: "Ctrl+C" },
+    { separator: true },
+    { label: "Send to", icon: "arrow-up-right" as const, submenu: [{ label: "Desktop" }, { label: "Downloads" }] },
+    { label: "Delete", icon: "trash-2" as const, disabled: true },
+  ];
+  return (
+    <div className="flex items-center gap-3">
+      <Menu items={items}><Button icon="plus">Dropdown</Button></Menu>
+      <div onContextMenu={(e) => { e.preventDefault(); setAt({ x: e.clientX, y: e.clientY }); }} className="rounded-md border border-dashed border-border px-6 py-3 text-sm text-muted-foreground">Right-click here</div>
+      {at && <PointMenu at={at} items={items} onClose={() => setAt(null)} />}
     </div>
   );
 }
@@ -115,6 +133,8 @@ function Gallery() {
           </div>
         </div>
       </Section>
+
+      <Section title="Menu"><MenuDemo /></Section>
 
       <Section title="Dialog / Sheet"><DialogDemo /></Section>
 
