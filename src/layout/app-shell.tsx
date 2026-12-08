@@ -32,7 +32,7 @@ export function AppShell({ sidebar, mobileTitle, className, children, ...props }
 
   return (
     <ShellCtx.Provider value={ctx}>
-    <div className={cn("flex h-full min-h-0 flex-col md:flex-row", className)} {...props}>
+    <div className={cn("flex h-full min-h-0 flex-col overflow-hidden md:flex-row", className)} {...props}>
       {sidebar && (
         <>
           <div
