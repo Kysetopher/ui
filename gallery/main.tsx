@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName } from "../src";
+import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, Calendar, DatePicker, DateRangePicker, ButtonGroup, CalendarView, type DateRange } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -44,6 +44,22 @@ function MenuDemo() {
       <Menu items={items}><Button icon="plus">Dropdown</Button></Menu>
       <div onContextMenu={(e) => { e.preventDefault(); setAt({ x: e.clientX, y: e.clientY }); }} className="rounded-md border border-dashed border-border px-6 py-3 text-sm text-muted-foreground">Right-click here</div>
       {at && <PointMenu at={at} items={items} onClose={() => setAt(null)} />}
+    </div>
+  );
+}
+
+function DateDemo() {
+  const [d, setD] = useState<Date | null>(null);
+  const [r, setR] = useState<DateRange | null>(null);
+  const [c, setC] = useState<Date>(new Date());
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <Calendar value={c} onChange={setC} />
+      <div className="flex flex-col gap-3">
+        <DatePicker value={d} onChange={setD} clearable />
+        <DateRangePicker value={r} onChange={setR} />
+        <ButtonGroup><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      </div>
     </div>
   );
 }
@@ -139,6 +155,8 @@ function Gallery() {
       </Section>
 
       <Section title="Menu"><MenuDemo /></Section>
+
+      <Section title="Date pickers (widgets/calendar)"><DateDemo /></Section>
 
       <Section title="Form kit">
         <div className="flex max-w-sm flex-col gap-3">
