@@ -139,3 +139,4 @@ monitor-speaker
 type
 unplug
 scan-search
+folder-tree

@@ -1,6 +1,7 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import type { IconName } from "../icons";
 import { NavItem, type NavItemProps } from "../nav-item";
 
 /* The one sidebar every app uses. Same width default, background, borders and spacing everywhere:
@@ -35,9 +36,11 @@ export function SidebarHeader({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground", className)} {...props} />;
 }
 
-export type SidebarSectionProps = {
+export type SidebarSectionProps = Omit<ComponentProps<"section">, "title"> & {
   /** Section title. Without one the section is just a padded list. */
   title?: ReactNode;
+  /** Small icon before the title. */
+  icon?: IconName;
   /** Makes the title a button that folds the section. Controlled: pass open + onOpenChange. */
   collapsible?: boolean;
   open?: boolean;
@@ -46,14 +49,39 @@ export type SidebarSectionProps = {
   action?: ReactNode;
   /** Draw a line under the section. */
   divider?: boolean;
-  className?: string;
-  children: ReactNode;
+  /** Classes / inline style for the list of rows (e.g. a max height that scrolls). */
+  bodyClassName?: string;
+  bodyStyle?: CSSProperties;
+  /** Shown under the rows while open (a resize handle ...). */
+  footer?: ReactNode;
 };
 
 /** A list of rows with an optional (collapsible) title. */
-export function SidebarSection({ title, collapsible, open = true, onOpenChange, action, divider, className, children }: SidebarSectionProps) {
+export function SidebarSection({
+  title,
+  icon,
+  collapsible,
+  open = true,
+  onOpenChange,
+  action,
+  divider,
+  bodyClassName,
+  bodyStyle,
+  footer,
+  className,
+  children,
+  ...props
+}: SidebarSectionProps) {
+  const titleClass = "flex h-7 flex-1 items-center gap-1 px-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground";
+  const titleContent = (
+    <>
+      {collapsible && <Icon name={open ? "chevron-down" : "chevron-right"} size="sm" />}
+      {icon && <Icon name={icon} size="sm" />}
+      {title}
+    </>
+  );
   return (
-    <section className={cn("flex flex-col py-1", divider && "border-b border-border", className)}>
+    <section className={cn("flex flex-col py-1", divider && "border-b border-border", className)} {...props}>
       {title && (
         <div className="flex items-center pr-2">
           {collapsible ? (
@@ -61,18 +89,22 @@ export function SidebarSection({ title, collapsible, open = true, onOpenChange, 
               type="button"
               aria-expanded={open}
               onClick={() => onOpenChange?.(!open)}
-              className="flex h-7 flex-1 items-center gap-1 px-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+              className={cn(titleClass, "transition-colors hover:text-foreground")}
             >
-              <Icon name={open ? "chevron-down" : "chevron-right"} size="sm" />
-              {title}
+              {titleContent}
             </button>
           ) : (
-            <h2 className="flex h-7 flex-1 items-center px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
+            <h2 className={titleClass}>{titleContent}</h2>
           )}
           {action}
         </div>
       )}
-      {open && <nav className="flex flex-col gap-0.5 px-2">{children}</nav>}
+      {open && (
+        <div className={cn("flex flex-col gap-0.5 px-2", bodyClassName)} style={bodyStyle}>
+          {children}
+        </div>
+      )}
+      {open && footer}
     </section>
   );
 }
