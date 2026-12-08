@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
+import { ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -119,6 +119,10 @@ function Gallery() {
         <Separator />
       </Section>
 
+      <Section title="SettingRow, Slider, StatusDot">
+        <SettingsDemo />
+      </Section>
+
       <Section title="Card, Checkbox, Switch, Segmented">
         <div className="flex flex-wrap items-start gap-6">
           <Card className="w-64">
@@ -179,3 +183,17 @@ function Gallery() {
 }
 
 createRoot(document.getElementById("root")!).render(<StrictMode><Gallery /></StrictMode>);
+
+function SettingsDemo() {
+  const [v, setV] = useState(40);
+  const [on, setOn] = useState(true);
+  return (
+    <Card className="w-[34rem]">
+      <CardContent>
+        <SettingRow label="Wi-Fi" hint="Home 72%"><StatusDot tone="good" label="connected" /><Switch checked={on} onChange={setOn} label="Wi-Fi" /></SettingRow>
+        <SettingRow label="Volume" hint={`${v}%`} fill><Slider value={v} onChange={setV} label="Volume" /></SettingRow>
+        <SettingRow label="Bluetooth" hint="Off"><StatusDot tone="neutral" label="off" /><StatusDot tone="warn" /><StatusDot tone="bad" /><StatusDot tone="info" /></SettingRow>
+      </CardContent>
+    </Card>
+  );
+}
