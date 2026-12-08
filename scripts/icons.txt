@@ -115,3 +115,4 @@ chevron-left
 cloud
 monitor
 image
+hard-drive
