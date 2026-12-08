@@ -25,3 +25,4 @@ export { Skeleton } from "./skeleton";
 export { confirm, prompt, DialogHost, type ConfirmOptions, type PromptOptions } from "./confirm";
 export { Field, type FieldProps } from "./field";
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./breadcrumb";
+export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, SortIndicator, tableCellClass, tableHeadClass, tableRowClass, type SortDirection, type SortHeaderProps } from "./table";

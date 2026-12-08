@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -146,6 +146,18 @@ function Gallery() {
           <Breadcrumb items={[{ id: "/", label: "/", icon: "hard-drive" }, { id: "home", label: "home" }, { id: "chris", label: "chris" }, { id: "GitHub", label: "GitHub" }]} />
           <div className="flex gap-2"><Button onClick={() => confirm({ title: "Delete 3 files?", description: "They go to the trash.", confirmText: "Delete", danger: true })}>confirm()</Button><Button onClick={() => prompt({ title: "Rename", defaultValue: "notes.txt" })}>prompt()</Button></div>
           <DialogHost />
+        </div>
+      </Section>
+
+      <Section title="Table">
+        <div className="max-w-md overflow-hidden rounded-lg border border-border bg-card">
+          <Table>
+            <TableHeader><TableRow><TableHead><SortHeader direction="asc" onClick={() => {}}>Name</SortHeader></TableHead><TableHead><SortHeader onClick={() => {}}>Size</SortHeader></TableHead></TableRow></TableHeader>
+            <TableBody>
+              <TableRow interactive><TableCell>notes.txt</TableCell><TableCell>2 KB</TableCell></TableRow>
+              <TableRow interactive selected><TableCell>photo.png</TableCell><TableCell>1.4 MB</TableCell></TableRow>
+            </TableBody>
+          </Table>
         </div>
       </Section>
 
