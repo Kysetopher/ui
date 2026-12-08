@@ -279,6 +279,11 @@ function Gallery() {
       </Section>
 
       <Section title="ScrollArea">
+        <div className="mb-3 flex items-start gap-3" data-test="sa-modes">
+          <div className="w-40 rounded-lg border border-border bg-card"><ScrollArea className="h-24">{Array.from({ length: 10 }, (_, i) => <div key={i} className="px-3 py-1 text-sm">h-24 row {i}</div>)}</ScrollArea></div>
+          <div className="w-40 rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 96 }}>{[1, 2].map((i) => <div key={i} className="px-3 py-1 text-sm">short {i}</div>)}</ScrollArea></div>
+          <div className="flex h-24 w-40 flex-col rounded-lg border border-border bg-card"><ScrollArea className="min-h-0 flex-1">{Array.from({ length: 10 }, (_, i) => <div key={i} className="px-3 py-1 text-sm">flex-1 row {i}</div>)}</ScrollArea></div>
+        </div>
         <div className="max-w-xs rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 200 }}>{Array.from({ length: 30 }, (_, i) => <div key={i} className="border-b border-border px-3 py-2 text-sm">Row {i + 1}</div>)}</ScrollArea></div>
       </Section>
 

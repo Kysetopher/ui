@@ -8,9 +8,11 @@
 @keyframes ui-slide-up { from { transform: translateY(0.5rem); opacity: 0; } }
 
 /* ScrollArea (SimpleBar): overlay thumb in the theme's colours; visible while scrolling and on hover. */
-/* Keep the scroller inside its box: without this the inner wrapper takes the content's full height and the page itself also scrolls. */
-[data-simplebar] { overflow: hidden; }
-.simplebar-wrapper { height: 100%; }
+/* Keep the scroller inside its box, in every engine. The root is a flex column and the wrapper takes the
+   space left (flex, not percentages: WebKit resolves percent heights inside flex items differently).
+   Without this the wrapper takes the content's full height and the page itself also scrolls. */
+[data-simplebar] { display: flex; flex-direction: column; overflow: hidden; }
+.simplebar-wrapper { flex: 1 1 0%; min-height: 0; height: auto; }
 .simplebar-scrollbar:before { background: var(--color-muted-foreground); }
 .simplebar-scrollbar.simplebar-visible:before { opacity: 0.45; }
 .simplebar-track.simplebar-vertical:hover .simplebar-scrollbar:before,
