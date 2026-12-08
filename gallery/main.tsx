@@ -1,6 +1,6 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Icon, Input, NavItem, Separator, iconNames, type IconName } from "../src";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Icon, Input, NavItem, Segmented, Separator, Switch, iconNames, type IconName } from "../src";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
@@ -12,6 +12,11 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
     {children}
   </section>
 );
+
+function SegDemo() {
+  const [v, setV] = useState("all");
+  return <Segmented value={v} onChange={setV} options={[{ value: "all", label: "All", count: 74 }, { value: "build", label: "Build", count: 51 }, { value: "skip", label: "Skip", count: 16 }]} />;
+}
 
 function Gallery() {
   const [theme, setTheme] = useState("mono");
@@ -77,6 +82,21 @@ function Gallery() {
           <span>One</span><Separator orientation="vertical" /><span>Two</span>
         </div>
         <Separator />
+      </Section>
+
+      <Section title="Card, Checkbox, Switch, Segmented">
+        <div className="flex flex-wrap items-start gap-6">
+          <Card className="w-64">
+            <CardHeader><div><CardTitle>Card title</CardTitle><CardDescription>Description</CardDescription></div></CardHeader>
+            <CardContent>Content goes here.</CardContent>
+          </Card>
+          <div className="flex flex-col gap-3">
+            <label className="flex items-center gap-2"><Checkbox defaultChecked /> Checked</label>
+            <label className="flex items-center gap-2"><Checkbox /> Unchecked</label>
+            <div className="flex items-center gap-3"><Switch checked onChange={() => {}} label="on" /><Switch checked={false} onChange={() => {}} label="off" /><Switch checked={false} mixed onChange={() => {}} label="mixed" /></div>
+            <SegDemo />
+          </div>
+        </div>
       </Section>
 
       <Section title={`Icons (${iconNames.length})`}>

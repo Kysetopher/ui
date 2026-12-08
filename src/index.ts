@@ -6,3 +6,7 @@ export { NavItem, type NavItemProps } from "./nav-item";
 export { Input, type InputProps } from "./input";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge";
 export { Separator } from "./separator";
+export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./card";
+export { Checkbox, type CheckboxProps } from "./checkbox";
+export { Switch, type SwitchProps } from "./switch";
+export { Segmented, type SegmentedProps } from "./segmented";
