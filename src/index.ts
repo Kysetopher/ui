@@ -49,3 +49,13 @@ export { UpcomingSidebar, type UpcomingSidebarProps } from "./widgets/calendar/u
 export { CalendarLinkProvider } from "./widgets/calendar/link-context";
 export * from "./widgets/calendar/types";
 export { DEFAULT_CALENDAR_LABELS, dayKey, getCategoryColorClass, getEventColorClasses, formatEventWhen, formatTime, formatTimeRange } from "./widgets/calendar/utils";
+
+// input bars + search
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from "./input-group";
+export { PasswordInput, type PasswordInputProps } from "./password-input";
+export { TagInput, type TagInputProps } from "./tag-input";
+export { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, type CommandDialogProps } from "./command";
+
+// widgets: auth (no backend; the app supplies onSubmit)
+export { AuthForm, type AuthFormProps, type AuthMode, type AuthValues } from "./widgets/auth/auth-form";
+export { NewPasswordField, DEFAULT_PASSWORD_RULES, passwordMeetsRules, type NewPasswordFieldProps, type PasswordRule } from "./widgets/auth/password-rules";

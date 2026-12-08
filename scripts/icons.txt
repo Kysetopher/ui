@@ -141,3 +141,6 @@ unplug
 scan-search
 folder-tree
 grip-horizontal
+eye-off
+mail
+user-round
