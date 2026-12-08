@@ -1,5 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { Breadcrumb, type BreadcrumbItem } from "../breadcrumb";
+import type { BreadcrumbItem } from "../breadcrumb";
+import { PathBar } from "../path-bar";
 import { Button } from "../button";
 import { cn } from "../cn";
 import { Icon } from "../icon";
@@ -54,7 +55,7 @@ export function NavHeader({ crumbs, onBack, onForward, onUp, onRefresh, canBack 
       }
       actions={actions}
     >
-      {children ?? <Breadcrumb items={crumbs} className="h-9 min-w-0 flex-1 rounded-md border border-border bg-secondary px-3" />}
+      {children ?? <PathBar items={crumbs} value="" />}
     </AppHeader>
   );
 }
