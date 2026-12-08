@@ -23,7 +23,8 @@ export type SidebarProps = ComponentProps<"aside"> & {
 export function Sidebar({ width = 224, className, style, children, ...props }: SidebarProps) {
   return (
     <aside
-      style={{ width, ...style }}
+      // Spacing is pinned to px so rows are the same height in every app, whatever the page's root font size.
+      style={{ width, "--spacing": "3.5px", ...style } as CSSProperties}
       className={cn("flex min-h-0 shrink-0 flex-col overflow-hidden border-r border-border bg-muted text-sm", className)}
       {...props}
     >
