@@ -17,6 +17,7 @@ import {
   formatTimeRange,
   getEventColorClasses,
   groupEventsByDay,
+  isEventPast,
   layoutTimedEvents,
 } from "./utils";
 import { cn } from "../../lib/cn";
@@ -131,9 +132,11 @@ export function TimeGrid<TMeta = unknown>({
                       key={event.id}
                       type="button"
                       onClick={() => onSelectEvent?.(event)}
+                      data-past={isEventPast(event, now) || undefined}
                       className={cn(
                         "flex min-w-0 items-center gap-1.5 rounded-sm pr-1 text-left text-foreground hover:brightness-110",
                         colors.soft,
+                        isEventPast(event, now) && "opacity-50",
                       )}
                     >
                       <span className={cn("h-4 w-1 shrink-0 rounded-l-sm", colors.bar)} />
@@ -196,9 +199,11 @@ export function TimeGrid<TMeta = unknown>({
                       e.stopPropagation();
                       onSelectEvent?.(event);
                     }}
+                    data-past={isEventPast(event, now) || undefined}
                     className={cn(
                       "absolute z-10 min-w-0 overflow-hidden rounded-sm border border-background py-0.5 pl-2.5 pr-1 text-left text-xs text-foreground hover:brightness-110",
                       colors.soft,
+                      isEventPast(event, now) && "opacity-50",
                     )}
                     style={{
                       top: (startMinutes / 30) * slotHeight,

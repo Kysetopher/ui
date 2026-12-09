@@ -18,6 +18,7 @@ import {
   getEventColorClasses,
   getEventStart,
   getMonthGridDays,
+  isEventPast,
   getWeekdayLabels,
   groupEventsByDay,
   monthKey,
@@ -248,7 +249,11 @@ export function MonthCalendar<TMeta = unknown>({
                             e.stopPropagation();
                             onSelectEvent?.(event);
                           }}
-                          className="flex w-full min-w-0 items-center gap-1.5 rounded-sm bg-background/40 text-left text-xs hover:brightness-110"
+                          data-past={isEventPast(event, now) || undefined}
+                          className={cn(
+                            "flex w-full min-w-0 items-center gap-1.5 rounded-sm bg-background/40 text-left text-xs hover:brightness-110",
+                            isEventPast(event, now) && "opacity-50",
+                          )}
                         >
                           <span className={cn("h-4 w-1 shrink-0 rounded-l-sm", colors.bar)} />
                           {renderEvent ? (

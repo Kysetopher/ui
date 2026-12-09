@@ -69,6 +69,14 @@ export function getEventStart(event: CalendarEvent<unknown>): Date | null {
   return toDate(event.start);
 }
 
+/** Has the event ended? (Past events are drawn muted.) All-day events end with their last day. */
+export function isEventPast(event: CalendarEvent<unknown>, now: Date | null): boolean {
+  if (!now) return false;
+  const end = getEventEnd(event);
+  if (!end) return false;
+  return (event.allDay ? endOfDay(addMinutes(end, -1)) : end) <= now;
+}
+
 /** The event's end, defaulted when missing or not after its start. */
 export function getEventEnd(event: CalendarEvent<unknown>): Date | null {
   const start = getEventStart(event);
