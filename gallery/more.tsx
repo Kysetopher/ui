@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { useState, type ReactNode } from "react";
 import "./gallery.css";
 import {
-  ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking,
+  DiffReview, PlanCard, ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking,
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, DateTimePicker, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger,
   PhoneInput, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, YearPicker, Segmented,
 } from "../src";
@@ -34,6 +34,8 @@ function ChatDemo() {
     </div>
   );
 }
+const OLD = "function greet(name) {\n  console.log('hello ' + name);\n  return true;\n}\n\nexport default greet;";
+const NEW = "function greet(name, loud = false) {\n  const text = `hello ${name}`;\n  console.log(loud ? text.toUpperCase() : text);\n  return true;\n}\n\nexport default greet;";
 const THEMES = ["mono", "light", "midnight", "daybreak", "oasis", "ember", "arcana", "lunar-bloom", "saturnine", "solar-oracle", "nord", "dracula"];
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="border border-border bg-card p-4"><h2 className="mb-3 text-xs uppercase tracking-wide text-muted-foreground">{title}</h2>{children}</section>
@@ -78,6 +80,8 @@ function App() {
           <div className="space-y-2"><ProgressBar label="Credits" value={640} max={1000} delta="+12%" /><ProgressBar label="Storage" value={910} max={1000} delta="-3" showHandle /><ProgressBar thin value={40} max={100} /></div>
         </Card>
         <Card title="Chat (ChatLog · ChatMessage · ChatSuggestions · ChatChoices · ChatComposer)"><ChatDemo /></Card>
+        <Card title="DiffReview"><DiffReview files={[{ path: "/src/greet.ts", before: OLD, after: NEW }, { path: "/src/util.ts", before: "export const a = 1;", after: "export const a = 2;\nexport const b = 3;" }]} onAccept={() => {}} onReject={() => {}} onAcceptAll={() => {}} onRejectAll={() => {}} onEdit={() => {}} /></Card>
+        <Card title="PlanCard"><PlanCard title="Organise Downloads" steps={[{ id: "1", title: "Scan 214 files", status: "done", detail: "Found 12 types" }, { id: "2", title: "Create folders", status: "done" }, { id: "3", title: "Move images", status: "running" }, { id: "4", title: "Move documents", status: "pending" }, { id: "5", title: "Delete empty folders", status: "skipped" }, { id: "6", title: "Write summary", status: "failed", detail: "Permission denied: /root" }]} /></Card>
         <Card title="Accordion">
           <Accordion type="single" collapsible defaultValue="a">
             <AccordionItem value="a"><AccordionTrigger icon="file-text">First section</AccordionTrigger><AccordionContent>Content of the first section.</AccordionContent></AccordionItem>
