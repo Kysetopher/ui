@@ -28,7 +28,7 @@ export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./breadcr
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, SortIndicator, tableCellClass, tableHeadClass, tableRowClass, type SortDirection, type SortHeaderProps } from "./table";
 export { selectByClick, useRowSelection, type ClickModifiers, type ClickSelection } from "./selection";
 export { ScrollArea, type ScrollAreaHandle } from "./scroll-area";
-export { Slider, type SliderProps } from "./slider";
+export { Slider, RangeSlider, type SliderProps, type RangeSliderProps } from "./slider";
 export { SettingRow, type SettingRowProps } from "./setting-row";
 export { StatusDot, type StatusDotTone } from "./status-dot";
 export { Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSearch, SidebarSection, type SidebarSearchProps, type SidebarGroupProps, type SidebarProps, type SidebarSectionProps } from "./layout/sidebar";
