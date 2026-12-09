@@ -23,3 +23,7 @@
 .simplebar-scrollbar.simplebar-visible:before { opacity: 0.55; }
 .simplebar-track.simplebar-vertical:hover .simplebar-scrollbar:before,
 .simplebar-track.simplebar-horizontal:hover .simplebar-scrollbar:before { opacity: 1; }
+
+/* Sidebar: a column that is at least as tall as the sidebar (so SidebarFooter's mt-auto sits at the bottom); sections keep their height. */
+.sidebar-scroll .simplebar-content { display: flex; flex-direction: column; min-height: 100%; }
+.sidebar-scroll .simplebar-content > * { flex-shrink: 0; }

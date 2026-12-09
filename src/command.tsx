@@ -1,6 +1,7 @@
 import { Command as CommandPrimitive } from "cmdk";
 import type { ComponentProps } from "react";
 import { cn } from "./cn";
+import { ScrollArea } from "./scroll-area";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { Icon } from "./icon";
 
@@ -22,7 +23,11 @@ export function CommandInput({ className, ...props }: ComponentProps<typeof Comm
 }
 
 export function CommandList({ className, ...props }: ComponentProps<typeof CommandPrimitive.List>) {
-  return <CommandPrimitive.List className={cn("max-h-80 overflow-y-auto p-1", className)} {...props} />;
+  return (
+    <ScrollArea className="max-h-80">
+      <CommandPrimitive.List className={cn("p-1", className)} {...props} />
+    </ScrollArea>
+  );
 }
 
 export function CommandEmpty({ className, ...props }: ComponentProps<typeof CommandPrimitive.Empty>) {

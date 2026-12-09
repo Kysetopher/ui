@@ -3,6 +3,7 @@ import { cn } from "../cn";
 import { Icon } from "../icon";
 import type { IconName } from "../icons";
 import { NavItem, type NavItemProps } from "../nav-item";
+import { ScrollArea } from "../scroll-area";
 import { SearchField } from "../search-field";
 
 /* The one sidebar every app uses. Same width default, background, borders and spacing everywhere:
@@ -25,11 +26,13 @@ export function Sidebar({ width = 224, className, style, children, ...props }: S
     <aside
       // Spacing is pinned to px so rows are the same height in every app, whatever the page's root font size.
       style={{ width, "--spacing": "3.5px", ...style } as CSSProperties}
-      // Scrolls vertically when the window is too short for everything; sections keep their height (shrink-0) instead of being squashed.
-      className={cn("flex min-h-0 shrink-0 flex-col overflow-y-auto overflow-x-hidden border-r border-border bg-muted text-sm [&>*]:shrink-0", className)}
+      className={cn("flex min-h-0 shrink-0 flex-col overflow-hidden border-r border-border bg-muted text-sm", className)}
       {...props}
     >
-      {children}
+      {/* Scrolls (SimpleBar, like every scroller) when the window is too short; sections keep their height. */}
+      <ScrollArea className="sidebar-scroll min-h-0 flex-1">
+        {children}
+      </ScrollArea>
     </aside>
   );
 }

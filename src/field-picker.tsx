@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { cn } from "./cn";
+import { ScrollArea } from "./scroll-area";
 import { Icon } from "./icon";
 import type { IconName } from "./icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
@@ -92,7 +93,8 @@ export function FieldPicker({ fields, value, onChange, tabs, total, placeholder 
             {tabs.map((t) => (tabCount(t.value) ? <Tab key={t.value} v={t.value} label={t.label} count={tabCount(t.value)} icon={t.icon} color={t.color} /> : null))}
           </div>
         )}
-        <div role="tabpanel" className="mx-2 mb-2 max-h-[min(22rem,calc(var(--radix-popover-content-available-height)-7rem))] overflow-y-auto overscroll-contain rounded-b-md p-1" style={{ backgroundColor: tint(activeColor, 14) }}>
+        <ScrollArea role="tabpanel" className="mx-2 mb-2 max-h-[min(22rem,calc(var(--radix-popover-content-available-height)-7rem))] rounded-b-md" style={{ backgroundColor: tint(activeColor, 14) }}>
+          <div className="p-1">
           {groups.length === 0 && <p className="px-2 py-3 text-center text-xs text-muted-foreground">No field matches.</p>}
           {groups.map(([group, list]) => (
             <div key={group}>
@@ -114,7 +116,8 @@ export function FieldPicker({ fields, value, onChange, tabs, total, placeholder 
               ))}
             </div>
           ))}
-        </div>
+          </div>
+        </ScrollArea>
       </PopoverContent>
     </Popover>
   );

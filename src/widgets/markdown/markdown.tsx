@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "../../cn";
 import { Icon } from "../../icon";
+import { ScrollArea } from "../../scroll-area";
 
 /** Absolute paths: /a/b/c.ext or C:\a\b\c.ext (at least two segments). */
 const FILE_PATH = /(?:\/(?:[a-zA-Z0-9._-]+\/)+[a-zA-Z0-9._-]+)|(?:[A-Za-z]:[/\\](?:[^\s:*?"<>|]+[/\\])*[^\s:*?"<>|]+)/g;
@@ -65,7 +66,7 @@ function CodeBlock({ code, language, onApplyCode, onSaveCodeAsFile }: { code: st
           </button>
         </span>
       </div>
-      <pre className="overflow-x-auto p-3 text-xs leading-relaxed"><code className="font-mono">{code}</code></pre>
+      <ScrollArea><pre className="p-3 text-xs leading-relaxed"><code className="font-mono">{code}</code></pre></ScrollArea>
     </div>
   );
 }
@@ -108,7 +109,7 @@ export function Markdown({ children, className, onLinkClick, onApplyCode, onSave
           ),
           blockquote: ({ node: _n, ...p }) => <blockquote className="my-2 border-l-2 border-border pl-3 text-muted-foreground" {...p} />,
           hr: () => <hr className="my-3 border-border" />,
-          table: ({ node: _n, ...p }) => <div className="my-2 overflow-x-auto"><table className="w-full text-left text-xs" {...p} /></div>,
+          table: ({ node: _n, ...p }) => <ScrollArea className="my-2"><table className="w-full text-left text-xs" {...p} /></ScrollArea>,
           th: ({ node: _n, ...p }) => <th className="bg-secondary px-2 py-1 font-medium" {...p} />,
           tr: ({ node: _n, ...p }) => <tr className="even:bg-muted/50" {...p} />,
           input: ({ node: _n, ...p }) => <input {...p} className="mr-1.5 align-middle" />,

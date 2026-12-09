@@ -1,6 +1,7 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { isValidElement, type ReactNode } from "react";
 import { cn } from "./cn";
+import { ScrollArea } from "./scroll-area";
 import { Icon } from "./icon";
 import type { IconName } from "./icons";
 
@@ -20,7 +21,11 @@ export type MenuItem = {
   onSelect?: () => void;
 };
 
-const PANEL = "z-[70] min-w-48 max-h-[70vh] overflow-y-auto rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-xl";
+const PANEL = "z-[70] min-w-48 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-xl";
+/** The rows of a menu panel; scrolls (SimpleBar, like every scroller) when taller than 70% of the window. */
+function Scrolling({ children }: { children: ReactNode }) {
+  return <ScrollArea className="max-h-[calc(70vh-0.5rem)]">{children}</ScrollArea>;
+}
 const ROW =
   "flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
 
@@ -54,7 +59,7 @@ function Rows({ items }: { items: MenuItem[] }) {
               </DropdownMenu.SubTrigger>
               <DropdownMenu.Portal>
                 <DropdownMenu.SubContent sideOffset={2} alignOffset={-5} collisionPadding={8} className={PANEL}>
-                  <Rows items={it.submenu} />
+                  <Scrolling><Rows items={it.submenu} /></Scrolling>
                 </DropdownMenu.SubContent>
               </DropdownMenu.Portal>
             </DropdownMenu.Sub>
@@ -77,7 +82,7 @@ export function Menu({ items, children, align = "end", className }: { items: Men
       <DropdownMenu.Trigger asChild>{children}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align={align} sideOffset={4} collisionPadding={8} className={cn(PANEL, className)}>
-          <Rows items={items} />
+          <Scrolling><Rows items={items} /></Scrolling>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
@@ -100,7 +105,7 @@ export function PointMenu({ at, items, onClose, className }: { at: { x: number; 
           onCloseAutoFocus={(e) => e.preventDefault()}
           className={cn(PANEL, className)}
         >
-          <Rows items={items} />
+          <Scrolling><Rows items={items} /></Scrolling>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

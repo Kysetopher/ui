@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "./breadcrumb";
 import { cn } from "./cn";
+import { ScrollArea } from "./scroll-area";
 import { Icon } from "./icon";
 import type { IconName } from "./icons";
 
@@ -165,12 +166,8 @@ export function PathBar({
             className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           />
           {shown && (
-            <div
-              ref={list}
-              id={listId}
-              role="listbox"
-              className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-md border border-border bg-card p-1 shadow-lg"
-            >
+            <ScrollArea className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 rounded-md border border-border bg-card shadow-lg">
+            <div ref={list} id={listId} role="listbox" className="p-1">
               {suggestions.map((s, i) => (
                 <div
                   key={s.id}
@@ -193,6 +190,7 @@ export function PathBar({
                 </div>
               ))}
             </div>
+            </ScrollArea>
           )}
         </>
       ) : display ? (
