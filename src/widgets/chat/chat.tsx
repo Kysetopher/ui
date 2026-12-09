@@ -278,8 +278,16 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
           }}
           {...aria}
         />
-        <InputGroupAddon align="end" className="self-stretch items-end pb-1">
-          <InputGroupButton type="submit" icon={text.trim() ? "arrow-up" : "minus"} loading={busy} disabled={!text.trim()} aria-label="Send (Enter). New line with Shift+Enter." />
+        {/* The whole right end is the button, so hovering anywhere on it lights the full height, not just the icon. */}
+        <InputGroupAddon align="end" className="self-stretch p-0">
+          <InputGroupButton
+            type="submit"
+            icon={text.trim() ? "arrow-up" : "minus"}
+            loading={busy}
+            disabled={!text.trim()}
+            aria-label="Send (Enter). New line with Shift+Enter."
+            className="h-full w-10 rounded-l-none rounded-r-md px-0 hover:bg-accent pointer-coarse:h-full pointer-coarse:px-0"
+          />
         </InputGroupAddon>
       </InputGroup>
     </form>
