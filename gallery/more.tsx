@@ -2,11 +2,38 @@ import { createRoot } from "react-dom/client";
 import { useState, type ReactNode } from "react";
 import "./gallery.css";
 import {
+  ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking,
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, DateTimePicker, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger,
   PhoneInput, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, YearPicker, Segmented,
 } from "../src";
 import { SPLASHES, Splash } from "../src/splash";
 
+function ChatDemo() {
+  const [msgs, setMsgs] = useState<{ role: "user" | "assistant"; text: string }[]>([
+    { role: "assistant", text: "Tell me where to look and what you want. Try one of these:" },
+  ]);
+  const [busy, setBusy] = useState(false);
+  const send = (text: string) => {
+    setMsgs((m) => [...m, { role: "user", text }]);
+    setBusy(true);
+    setTimeout(() => { setMsgs((m) => [...m, { role: "assistant", text: `You said: ${text}` }]); setBusy(false); }, 900);
+  };
+  return (
+    <div className="flex h-96 flex-col border border-border">
+      <ChatLog repinOn={msgs.length}>
+        {msgs.map((m, i) => (
+          <ChatMessage key={i} role={m.role}>
+            {m.text}
+            {i === 0 && <ChatSuggestions items={["Find motivated sellers in Texas", "Where are the best areas?"]} onPick={send} stacked />}
+            {i === 0 && <ChatChoices ranked choices={[{ id: "a", title: "Austin, TX", meta: "961k people", details: [{ label: "Growth", value: "+2.1%" }, { label: "Income", value: "$82k" }] }, { id: "b", title: "San Antonio, TX", meta: "1.4M people", details: [{ label: "Growth", value: "+1.4%" }] }]} onPick={(c) => send(String(c.title))} note="Ranked on Census indicators." />}
+          </ChatMessage>
+        ))}
+        {busy && <ChatThinking />}
+      </ChatLog>
+      <ChatComposer onSend={send} busy={busy} placeholder="Ask anything…" />
+    </div>
+  );
+}
 const THEMES = ["mono", "light", "midnight", "daybreak", "oasis", "ember", "arcana", "lunar-bloom", "saturnine", "solar-oracle", "nord", "dracula"];
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="border border-border bg-card p-4"><h2 className="mb-3 text-xs uppercase tracking-wide text-muted-foreground">{title}</h2>{children}</section>
@@ -50,6 +77,7 @@ function App() {
         <Card title="ProgressBar">
           <div className="space-y-2"><ProgressBar label="Credits" value={640} max={1000} delta="+12%" /><ProgressBar label="Storage" value={910} max={1000} delta="-3" showHandle /><ProgressBar thin value={40} max={100} /></div>
         </Card>
+        <Card title="Chat (ChatLog · ChatMessage · ChatSuggestions · ChatChoices · ChatComposer)"><ChatDemo /></Card>
         <Card title="Accordion">
           <Accordion type="single" collapsible defaultValue="a">
             <AccordionItem value="a"><AccordionTrigger icon="file-text">First section</AccordionTrigger><AccordionContent>Content of the first section.</AccordionContent></AccordionItem>

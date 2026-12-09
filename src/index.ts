@@ -94,3 +94,6 @@ export { ProgressBar, type ProgressBarProps } from "./progress-bar";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./reference-chip";
 export { ScrollableCard, type ScrollableCardProps } from "./scrollable-card";
 export { SearchCard, type SearchCardProps } from "./search-card";
+
+// widgets: chat (no backend; the app supplies the messages and onSend)
+export { ChatComposer, ChatChoices, ChatError, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, type ChatChoice, type ChatChoicesProps, type ChatComposerProps, type ChatLogProps, type ChatMessageProps, type ChatSuggestionsProps } from "./widgets/chat/chat";
