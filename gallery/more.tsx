@@ -10,11 +10,42 @@ import { CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethod
 import { ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, DiffReview, PlanCard } from "../src/widgets/chat";
 import { SPLASHES, Splash } from "../src/splash";
 import { DataTable, type ColumnDef } from "../src/widgets/table";
-import { Choice, EmptyState, ScoreMeter, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, Stat } from "../src";
+import { Field, Input, StepFlow, useStepFlow, Choice, EmptyState, ScoreMeter, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, Stat } from "../src";
 
 type Row = { name: string; score: number };
 const ROWS: Row[] = [{ name: "Acme", score: 82 }, { name: "Globex", score: 55 }, { name: "Initech", score: 31 }];
 const COLS: ColumnDef<Row, unknown>[] = [{ accessorKey: "name", header: "Name" }, { accessorKey: "score", header: "Score", cell: (c) => <ScoreMeter value={c.getValue() as number} /> }];
+
+
+function NamePage() {
+  const { next } = useStepFlow();
+  return (
+    <form className="space-y-3 p-4" onSubmit={(e) => { e.preventDefault(); next({ name: new FormData(e.currentTarget).get("name") }); }}>
+      <Field label="Your name" required><Input name="name" required /></Field>
+      <GButton type="submit" variant="primary">Continue</GButton>
+    </form>
+  );
+}
+
+function StepFlowDemo() {
+  const [done, setDone] = useState<string>("");
+  return (
+    <div className="space-y-2">
+      <div className="h-64 border border-border">
+        <StepFlow
+          linear
+          onFinish={(d) => setDone(JSON.stringify(d))}
+          steps={[
+            { id: "name", title: "Name", hasInternalNext: true, content: <NamePage /> },
+            { id: "about", title: "About", content: <p className="p-4 text-sm">Any page of questions goes here.</p> },
+            { id: "done", title: "Summary", content: <p className="p-4 text-sm">Review, then Finish.</p> },
+          ]}
+        />
+      </div>
+      {done && <p className="text-xs text-muted-foreground">onFinish: {done}</p>}
+    </div>
+  );
+}
 
 function Lifted() {
   const [c, setC] = useState("Yes");
@@ -131,6 +162,8 @@ function App() {
       </div>
       <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Table, stat, sheet, choice</h2>
       <Lifted />
+      <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">StepFlow (tabbed questionnaire)</h2>
+      <StepFlowDemo />
       <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Splash ({SPLASHES.length})</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SPLASHES.map((s) => (

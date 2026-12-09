@@ -99,3 +99,4 @@ export { ScoreMeter, type ScoreMeterProps } from "./primitives/display/score-met
 export { EmptyState, type EmptyStateProps } from "./primitives/display/empty-state";
 export { Choice, type ChoiceProps } from "./primitives/form/choice";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./primitives/overlay/sheet";
+export { StepFlow, useStepFlow, type Step, type StepFlowApi, type StepFlowProps } from "./primitives/form/step-flow";
