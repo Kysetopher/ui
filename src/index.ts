@@ -51,7 +51,7 @@ export * from "./widgets/calendar/types";
 export { DEFAULT_CALENDAR_LABELS, dayKey, getCategoryColorClass, getEventColorClasses, formatEventWhen, formatTime, formatTimeRange } from "./widgets/calendar/utils";
 
 // input bars + search
-export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from "./input-group";
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea } from "./input-group";
 export { PasswordInput, type PasswordInputProps } from "./password-input";
 export { TagInput, type TagInputProps } from "./tag-input";
 export { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, type CommandDialogProps } from "./command";

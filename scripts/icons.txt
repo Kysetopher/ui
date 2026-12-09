@@ -147,3 +147,4 @@ user-round
 menu
 arrow-left
 rotate-cw
+minus

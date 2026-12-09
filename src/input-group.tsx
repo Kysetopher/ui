@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { cn } from "./cn";
 import { Button } from "./button";
 
@@ -63,6 +63,34 @@ export function InputGroupInput({ className, ...props }: ComponentProps<"input">
     <input
       data-slot="input-group-control"
       className={cn("h-full min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A multi-line control for an InputGroup (a chat box). It grows with its text up to `maxHeight` px, then scrolls.
+ * Give the group `className="h-auto min-h-8 items-end"` so the bar grows with it and the addons sit at the bottom.
+ */
+export function InputGroupTextarea({ className, value, maxHeight = 128, rows = 1, ref: outerRef, ...props }: ComponentProps<"textarea"> & { maxHeight?: number }) {
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+  }, [value, maxHeight]);
+  return (
+    <textarea
+      data-slot="input-group-control"
+      ref={(el) => {
+        ref.current = el;
+        if (typeof outerRef === "function") outerRef(el);
+        else if (outerRef) (outerRef as { current: HTMLTextAreaElement | null }).current = el;
+      }}
+      value={value}
+      rows={rows}
+      className={cn("min-h-8 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-1.5 leading-5 outline-none placeholder:text-muted-foreground", className)}
       {...props}
     />
   );

@@ -4,7 +4,7 @@ import { cn } from "../../cn";
 import { Icon } from "../../icon";
 import { ScrollArea } from "../../scroll-area";
 import { Spinner } from "../../spinner";
-import { Textarea } from "../../textarea";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "../../input-group";
 
 /** How close to the bottom (px) still counts as "at the bottom", so a pixel of rounding doesn't unpin the view. */
 const PIN_THRESHOLD_PX = 48;
@@ -242,36 +242,46 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
     setText("");
   };
 
+  const left = maxLength ? maxLength - text.length : Infinity;
+  const nearLimit = left <= 50;
+
   return (
     <form
-      className={cn("relative flex shrink-0 items-end gap-2 border-t border-border p-3", className)}
+      className={cn("relative shrink-0 border-t border-border p-3", className)}
       onSubmit={(event) => {
         event.preventDefault();
         send();
       }}
     >
       {above}
-      <Textarea
-        ref={textareaRef}
-        autoGrow
-        rows={1}
-        value={text}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.defaultPrevented) return;
-          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-            event.preventDefault();
-            send();
-          }
-        }}
-        className="max-h-32 min-h-8 overflow-y-auto"
-        {...aria}
-      />
-      <Button type="submit" variant="primary" size="icon" icon="arrow-up" loading={busy} disabled={!text.trim()} aria-label="Send" />
+      {nearLimit && (
+        <div role="status" aria-live="polite" className={cn("pointer-events-none absolute bottom-full right-6 rounded-t-md bg-secondary px-3 py-1 text-xs", left === 0 ? "text-destructive" : "text-muted-foreground")}>
+          {left} characters remaining
+        </div>
+      )}
+      {/* One bar: the field and the send button are a single filled control that shares one focus ring. */}
+      <InputGroup className="h-auto min-h-8 items-end">
+        <InputGroupTextarea
+          ref={textareaRef}
+          value={text}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (event.defaultPrevented) return;
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              send();
+            }
+          }}
+          {...aria}
+        />
+        <InputGroupAddon align="end" className="self-stretch items-end pb-1">
+          <InputGroupButton type="submit" icon={text.trim() ? "arrow-up" : "minus"} loading={busy} disabled={!text.trim()} aria-label="Send (Enter). New line with Shift+Enter." />
+        </InputGroupAddon>
+      </InputGroup>
     </form>
   );
 }
