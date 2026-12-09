@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import * as d3 from "d3";
+import { useMemo } from "react";
+import { area as d3Area, curveMonotoneX, line as d3Line } from "d3";
 import { CHART_COLORS, withAlpha } from "./colors";
-
-type Margin = { top: number; right: number; bottom: number; left: number };
+import { GraphTooltip, TooltipRow } from "./graph-tooltip";
+import { TimeSeriesFrame } from "./time-frame";
 
 export type AreaPoint = {
   x: Date | number | string;
@@ -12,134 +12,73 @@ export type AreaPoint = {
 
 export type AreaChartProps = {
   data: AreaPoint[];
+  /** "area" fills under the line; "line" is the line alone. */
+  variant?: "area" | "line";
   height?: number;
-  xScaleType?: "time" | "linear";
+  /** Follow the host's height instead of `height`. */
+  fillHeight?: boolean;
+  /** Any CSS colour. Default: the first chart grey. */
+  color?: string;
+  /** Caption above the y axis; also the tooltip's metric name. */
+  yLabel?: string;
+  /** Dots on every point (the hovered point always gets one). */
   showPoints?: boolean;
-  margin?: Margin;
+  formatX?: (d: Date) => string;
+  formatY?: (v: number) => string;
   className?: string;
 };
 
-export function AreaChart({
-  data,
-  height = 280,
-  xScaleType = "time",
-  showPoints = true,
-  margin = { top: 20, right: 20, bottom: 40, left: 56 },
-  className,
-}: AreaChartProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [width, setWidth] = useState(0);
+const fullDate = (d: Date) => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-
-    const observer = new ResizeObserver((entries) => {
-      const nextWidth = Math.floor(entries[0]?.contentRect.width ?? 0);
-      setWidth((prev) => (prev === nextWidth ? prev : nextWidth));
-    });
-
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!svgRef.current || width <= 0 || height <= 0) return;
-
-    const svg = d3.select(svgRef.current);
-    svg.selectAll("*").remove();
-    svg
-      .attr("viewBox", `0 0 ${width} ${height}`)
-      .attr("preserveAspectRatio", "xMidYMid meet")
-      .style("color", "var(--color-muted-foreground)");
-
-    if (!data.length) return;
-
-    const innerWidth = Math.max(width - margin.left - margin.right, 0);
-    const innerHeight = Math.max(height - margin.top - margin.bottom, 0);
-    if (innerWidth <= 0 || innerHeight <= 0) return;
-
-    const root = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
-    const xValues = data.map((d) => d.x);
-
-    const x =
-      xScaleType === "time"
-        ? d3
-            .scaleTime()
-            .domain(d3.extent(xValues, (value) => new Date(value)) as [Date, Date])
-            .range([0, innerWidth])
-        : d3
-            .scaleLinear()
-            .domain(d3.extent(xValues, (value) => Number(value)) as [number, number])
-            .nice()
-            .range([0, innerWidth]);
-
-    const maxY = d3.max(data, (d) => (Number.isFinite(d.y) ? d.y : 0)) ?? 0;
-    const y = d3.scaleLinear().domain([0, maxY * 1.05 || 1]).nice().range([innerHeight, 0]);
-
-    const area = d3
-      .area<AreaPoint>()
-      .x((d) => (xScaleType === "time" ? (x(new Date(d.x)) ?? 0) : (x(Number(d.x)) ?? 0)))
-      .y0(innerHeight)
-      .y1((d) => y(d.y))
-      .curve(d3.curveMonotoneX);
-
-    const line = d3
-      .line<AreaPoint>()
-      .x((d) => (xScaleType === "time" ? (x(new Date(d.x)) ?? 0) : (x(Number(d.x)) ?? 0)))
-      .y((d) => y(d.y))
-      .curve(d3.curveMonotoneX);
-
-    root
-      .append("g")
-      .attr("transform", `translate(0,${innerHeight})`)
-      .call(
-        xScaleType === "time"
-          ? d3.axisBottom(x as d3.ScaleTime<number, number>).ticks(Math.min(6, data.length))
-          : d3.axisBottom(x as d3.ScaleLinear<number, number>).ticks(6),
-      )
-      .call((g) => g.selectAll("text").attr("fill", "var(--color-muted-foreground)"));
-
-    root
-      .append("g")
-      .call(d3.axisLeft(y).ticks(5))
-      .call((g) => g.selectAll("text").attr("fill", "var(--color-muted-foreground)"));
-
-    root
-      .append("path")
-      .datum(data)
-      .attr("fill", withAlpha("var(--color-chart-1)", 0.26))
-      .attr("d", area as never);
-
-    root
-      .append("path")
-      .datum(data)
-      .attr("fill", "none")
-      .attr("stroke", CHART_COLORS[0])
-      .attr("stroke-width", 2.5)
-      .attr("d", line as never);
-
-    if (showPoints) {
-      root
-        .selectAll("circle")
-        .data(data)
-        .join("circle")
-        .attr("cx", (d) => (xScaleType === "time" ? (x(new Date(d.x)) ?? 0) : (x(Number(d.x)) ?? 0)))
-        .attr("cy", (d) => y(d.y))
-        .attr("r", 3.5)
-        .attr("fill", CHART_COLORS[1])
-        .attr("stroke", "var(--color-background)")
-        .attr("stroke-width", 1.5);
-    }
-  }, [data, height, margin.bottom, margin.left, margin.right, margin.top, showPoints, width, xScaleType]);
+/** One series over time, as a line or a filled area, with a hover guide and tooltip. */
+export function AreaChart({ data, variant = "area", height = 240, fillHeight, color = CHART_COLORS[0], yLabel, showPoints = false, formatX, formatY, className }: AreaChartProps) {
+  const pts = useMemo(
+    () => data.map((d) => ({ date: new Date(d.x), value: Number.isFinite(d.y) ? d.y : 0 })).sort((a, b) => a.date.getTime() - b.date.getTime()),
+    [data],
+  );
+  const dates = useMemo(() => pts.map((p) => p.date), [pts]);
+  const yMax = useMemo(() => Math.max(0, ...pts.map((p) => p.value)), [pts]);
 
   return (
-    <div ref={hostRef} className={`h-full w-full ${className ?? ""}`}>
-      <svg ref={svgRef} className="block h-full w-full" />
-    </div>
+    <TimeSeriesFrame
+      dates={dates}
+      yMax={yMax}
+      height={height}
+      fillHeight={fillHeight}
+      yLabel={yLabel}
+      formatX={formatX}
+      formatY={formatY}
+      className={className}
+      overlay={({ x, y, iw, ih, hover }) => {
+        const p = hover != null ? pts[hover] : null;
+        if (!p) return null;
+        const px = x(p.date);
+        const py = y(p.value);
+        return (
+          <>
+            <circle cx={px} cy={py} r={4} fill={color} stroke="var(--color-background)" strokeWidth={2} />
+            <GraphTooltip x={px + 8} y={py - 56} width={170} height={70} containerWidth={iw} containerHeight={ih}>
+              <div className="font-semibold">{yLabel ?? "Count"}</div>
+              <div className="text-muted-foreground">{fullDate(p.date)}</div>
+              <TooltipRow label="" value={formatY ? formatY(p.value) : p.value.toLocaleString()} />
+            </GraphTooltip>
+          </>
+        );
+      }}
+    >
+      {({ x, y, ih }) => {
+        const line = d3Line<(typeof pts)[number]>().x((d) => x(d.date)).y((d) => y(d.value)).curve(curveMonotoneX)(pts) ?? undefined;
+        const fill = d3Area<(typeof pts)[number]>().x((d) => x(d.date)).y0(ih).y1((d) => y(d.value)).curve(curveMonotoneX)(pts) ?? undefined;
+        return (
+          <>
+            {variant === "area" && <path d={fill} fill={withAlpha(color, 0.22)} />}
+            <path d={line} fill="none" stroke={color} strokeWidth={2} />
+            {showPoints && pts.map((p) => <circle key={p.date.getTime()} cx={x(p.date)} cy={y(p.value)} r={3} fill={color} stroke="var(--color-background)" strokeWidth={1.5} />)}
+          </>
+        );
+      }}
+    </TimeSeriesFrame>
   );
 }
 
 export default AreaChart;
-

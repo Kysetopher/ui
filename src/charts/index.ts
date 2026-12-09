@@ -6,3 +6,10 @@ export { GanttChart, type GanttChartProps, type GanttTask } from "./gantt-chart"
 export { ForecastCone, type ForecastConeProps, type ForecastConePoint } from "./forecast-cone";
 export { TimelineGraph, type TimelineEvent, type TimelineYearColumn } from "./timeline-graph";
 export { MechanismFlowGraph, type MechanismNode, type MechanismLink } from "./mechanism-flow-graph";
+export { StackedAreaChart, type StackedAreaChartProps, type StackedRow, type StackedSeries } from "./stacked-area-chart";
+export { PieChart, type PieChartProps, type PieDatum } from "./pie-chart";
+export { Heatmap, type HeatmapProps, type HeatmapDatum } from "./heatmap";
+export { RingGauge, type RingGaugeProps, type RingSegment } from "./ring-gauge";
+export { GraphTooltip, TooltipRow, Dot, type GraphTooltipProps } from "./graph-tooltip";
+export { TimeSeriesFrame, type TimeFrameProps, type TimeFrameContext } from "./time-frame";
+export { useChartSize } from "./use-chart-size";
