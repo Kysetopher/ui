@@ -86,16 +86,32 @@ export type ChatMessageProps = {
   className?: string;
 };
 
+/** Bevel size of a message bubble's cut corners. */
+const BEVEL = "0.625rem";
+/** Left-aligned (assistant or another user): top-left and bottom-right corners cut. */
+const BEVEL_LEFT = `polygon(${BEVEL} 0, 100% 0, 100% calc(100% - ${BEVEL}), calc(100% - ${BEVEL}) 100%, 0 100%, 0 ${BEVEL})`;
+/** Right-aligned (the user): top-right and bottom-left corners cut. */
+const BEVEL_RIGHT = `polygon(0 0, calc(100% - ${BEVEL}) 0, 100% ${BEVEL}, 100% 100%, ${BEVEL} 100%, 0 calc(100% - ${BEVEL}))`;
+
 /**
- * One message. The user's sits right in a filled bubble; the assistant's sits left as plain text with room
- * for cards underneath (children can be a paragraph plus <ChatSuggestions /> or <ChatChoices />).
+ * One message in a bubble with two opposite corners bevelled. The user's sits right (top-right and
+ * bottom-left cut) in a filled bubble; the assistant's, or another person's, sits left (top-left and
+ * bottom-right cut) with room for cards inside (a paragraph plus <ChatSuggestions /> or <ChatChoices />).
  * Text wraps anywhere, so a long word never widens the panel.
  */
 export function ChatMessage({ role, children, className }: ChatMessageProps) {
-  return role === "user" ? (
-    <div className={cn("max-w-[85%] self-end whitespace-pre-wrap rounded-md bg-secondary px-3 py-2 text-foreground [overflow-wrap:anywhere]", className)}>{children}</div>
-  ) : (
-    <div className={cn("flex max-w-[92%] flex-col gap-2 self-start whitespace-pre-wrap [overflow-wrap:anywhere]", className)}>{children}</div>
+  const mine = role === "user";
+  return (
+    <div
+      style={{ clipPath: mine ? BEVEL_RIGHT : BEVEL_LEFT }}
+      className={cn(
+        "flex flex-col gap-2 whitespace-pre-wrap px-4 py-2.5 text-foreground [overflow-wrap:anywhere]",
+        mine ? "max-w-[85%] self-end bg-secondary" : "max-w-[92%] self-start bg-card",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
