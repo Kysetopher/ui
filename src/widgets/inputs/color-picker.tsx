@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { cn } from "./cn";
-import { Icon } from "./icon";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { cn } from "../../cn";
+import { Icon } from "../../icon";
+import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
 
 export type ColorOption = {
   key: string;

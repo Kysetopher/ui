@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Button } from "./button";
-import { cn } from "./cn";
-import { ScrollArea } from "./scroll-area";
+import { Button } from "../../button";
+import { cn } from "../../cn";
+import { ScrollArea } from "../../scroll-area";
 
 export type SlideSelectorItem = { value: string; label: ReactNode };
 

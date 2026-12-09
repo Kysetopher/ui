@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Card, CardHeader, CardTitle } from "./card";
-import { cn } from "./cn";
-import { ScrollArea } from "./scroll-area";
+import { Card, CardHeader, CardTitle } from "../../card";
+import { cn } from "../../cn";
+import { ScrollArea } from "../../scroll-area";
 
 export type ScrollableCardProps = Omit<ComponentProps<typeof Card>, "children" | "title"> & {
   /** Title in the fixed header above the scrolling body. */

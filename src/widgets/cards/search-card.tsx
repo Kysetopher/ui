@@ -1,5 +1,5 @@
 import { ScrollableCard, type ScrollableCardProps } from "./scrollable-card";
-import { SearchField } from "./search-field";
+import { SearchField } from "../../search-field";
 
 export type SearchCardProps = Omit<ScrollableCardProps, "actions"> & {
   search: string;

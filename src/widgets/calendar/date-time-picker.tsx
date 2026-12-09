@@ -4,7 +4,7 @@ import { Button } from "../../button";
 import { cn } from "../../cn";
 import { Icon } from "../../icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
-import { SlideSelector } from "../../slide-selector";
+import { SlideSelector } from "../inputs/slide-selector";
 import { Calendar } from "./date-picker";
 
 export type DateTimePickerProps = {

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Card } from "./card";
-import { cn } from "./cn";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
-import { Icon } from "./icon";
-import { Tag, type TagProps } from "./tag";
+import { Card } from "../../card";
+import { cn } from "../../cn";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../hover-card";
+import { Icon } from "../../icon";
+import { Tag, type TagProps } from "../../tag";
 
 export type ReferenceSection = {
   title: string;

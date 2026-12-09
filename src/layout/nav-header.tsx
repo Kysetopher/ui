@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
 import type { BreadcrumbItem } from "../breadcrumb";
-import { PathBar } from "../path-bar";
+import { PathBar } from "../widgets/inputs/path-bar";
 import { Button } from "../button";
 import { cn } from "../cn";
 import { Icon } from "../icon";

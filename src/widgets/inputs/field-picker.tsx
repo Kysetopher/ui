@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { cn } from "./cn";
-import { ScrollArea } from "./scroll-area";
-import { Icon } from "./icon";
-import type { IconName } from "./icons";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { cn } from "../../cn";
+import { ScrollArea } from "../../scroll-area";
+import { Icon } from "../../icon";
+import type { IconName } from "../../icons";
+import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
 
 export type FieldOption = {
   id: string;

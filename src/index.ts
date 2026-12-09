@@ -61,7 +61,7 @@ export { AuthForm, type AuthFormProps, type AuthMode, type AuthValues } from "./
 export { NewPasswordField, DEFAULT_PASSWORD_RULES, passwordMeetsRules, type NewPasswordFieldProps, type PasswordRule } from "./widgets/auth/password-rules";
 
 export { ResizeHandle, type ResizeHandleProps } from "./resize-handle";
-export { PageHeader, SectionCard, EmptyState } from "./page";
+export { PageHeader, SectionCard, EmptyState } from "./layout/sections";
 export { Markdown, type MarkdownProps } from "./widgets/markdown/markdown";
 
 // layout
@@ -71,19 +71,19 @@ export { SearchField, type SearchFieldProps } from "./search-field";
 export { Collapsible, type CollapsibleProps } from "./collapsible";
 export { Tag, type TagProps } from "./tag";
 export { Tree, type TreeNode, type TreeProps } from "./tree";
-export { PathBar, type PathBarProps, type PathBarStatus, type PathSuggestion } from "./path-bar";
+export { PathBar, type PathBarProps, type PathBarStatus, type PathSuggestion } from "./widgets/inputs/path-bar";
 export { NavHeader, useNavHistory, type NavHeaderProps } from "./layout/nav-header";
 export { DialogBody } from "./dialog";
 
 // inputs
-export { PhoneInput, flagEmoji, type PhoneInputProps } from "./phone-input";
-export { PHONE_COUNTRIES, findPhoneCountryByDial, getDefaultPhoneCountry, type PhoneCountry } from "./phone-countries";
-export { TagSelect, type TagSelectOption, type TagSelectProps } from "./tag-select";
+export { PhoneInput, flagEmoji, type PhoneInputProps } from "./widgets/inputs/phone-input";
+export { PHONE_COUNTRIES, findPhoneCountryByDial, getDefaultPhoneCountry, type PhoneCountry } from "./widgets/inputs/phone-countries";
+export { TagSelect, type TagSelectOption, type TagSelectProps } from "./widgets/inputs/tag-select";
 export { RadioGroup, RadioGroupItem, RadioCard } from "./radio-group";
-export { CopyableCell, type CopyableCellProps } from "./copyable-cell";
-export { ColorPicker, swatchStyle, type ColorOption, type ColorPickerProps } from "./color-picker";
-export { FieldPicker, type FieldOption, type FieldTab, type FieldPickerProps } from "./field-picker";
-export { SlideSelector, type SlideSelectorItem, type SlideSelectorProps } from "./slide-selector";
+export { CopyableCell, type CopyableCellProps } from "./widgets/cards/copyable-cell";
+export { ColorPicker, swatchStyle, type ColorOption, type ColorPickerProps } from "./widgets/inputs/color-picker";
+export { FieldPicker, type FieldOption, type FieldTab, type FieldPickerProps } from "./widgets/inputs/field-picker";
+export { SlideSelector, type SlideSelectorItem, type SlideSelectorProps } from "./widgets/inputs/slide-selector";
 export { DateTimePicker, type DateTimePickerProps } from "./widgets/calendar/date-time-picker";
 export { YearPicker, type YearPickerProps } from "./widgets/calendar/year-picker";
 
@@ -91,6 +91,6 @@ export { YearPicker, type YearPickerProps } from "./widgets/calendar/year-picker
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./accordion";
 export { HoverCard, HoverCardContent, HoverCardLink, HoverCardTrigger } from "./hover-card";
 export { ProgressBar, type ProgressBarProps } from "./progress-bar";
-export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./reference-chip";
-export { ScrollableCard, type ScrollableCardProps } from "./scrollable-card";
-export { SearchCard, type SearchCardProps } from "./search-card";
+export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
+export { ScrollableCard, type ScrollableCardProps } from "./widgets/cards/scrollable-card";
+export { SearchCard, type SearchCardProps } from "./widgets/cards/search-card";

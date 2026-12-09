@@ -10,7 +10,9 @@
     "./charts": "./src/charts/index.ts",
     "./splash": "./src/splash/index.tsx",
     "./billing": "./src/billing.ts",
-    "./chat": "./src/chat.ts"
+    "./chat": "./src/chat.ts",
+    "./calendar": "./src/calendar.ts",
+    "./markdown": "./src/markdown.ts"
   },
   "files": [
     "src",

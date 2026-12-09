@@ -1,8 +1,8 @@
-import { Badge } from "./badge";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./command";
-import { cn } from "./cn";
-import { Icon } from "./icon";
-import type { IconName } from "./icons";
+import { Badge } from "../../badge";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../../command";
+import { cn } from "../../cn";
+import { Icon } from "../../icon";
+import type { IconName } from "../../icons";
 
 export type TagSelectOption = { value: string; label: string; icon?: IconName };
 
