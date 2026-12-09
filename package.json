@@ -8,7 +8,9 @@
     ".": "./src/index.ts",
     "./ui.css": "./ui.css",
     "./charts": "./src/charts/index.ts",
-    "./splash": "./src/splash/index.tsx"
+    "./splash": "./src/splash/index.tsx",
+    "./billing": "./src/billing.ts",
+    "./chat": "./src/chat.ts"
   },
   "files": [
     "src",

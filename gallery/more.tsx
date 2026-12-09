@@ -2,11 +2,12 @@ import { createRoot } from "react-dom/client";
 import { useState, type ReactNode } from "react";
 import "./gallery.css";
 import {
-  CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethodMini, PlanBadge, PricingCards, TopupCard, Button as GButton,
-  DiffReview, PlanCard, ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking,
+  Button as GButton,
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, DateTimePicker, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger,
   PhoneInput, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, YearPicker, Segmented,
 } from "../src";
+import { CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethodMini, PlanBadge, PricingCards, TopupCard } from "../src/billing";
+import { ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, DiffReview, PlanCard } from "../src/chat";
 import { SPLASHES, Splash } from "../src/splash";
 
 function ChatDemo() {

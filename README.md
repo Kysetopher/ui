@@ -16,6 +16,14 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 <Button variant="primary" icon="send">Apply</Button>
 ```
 
+## Entry points
+- `@chris/ui`: the primitives and general widgets (calendar, auth, markdown).
+- `@chris/ui/chat`: chat log, messages, composer, suggestions, choices, diff review, plan card. No backend: the app supplies messages and `onSend`.
+- `@chris/ui/billing`: plan badges and coins, credit donut, pricing cards, top-up card, payment method card, notice panel, and a `PaymentForm` shell. No payment-provider code: the app passes the provider's fields as children and `onSubmit`.
+- `@chris/ui/charts`, `@chris/ui/splash`: as before.
+
+The library ships as source, so an app only bundles what it imports; the subpaths keep the main entry small and give a widget its own optional dependencies.
+
 ## Rules
 - Colours, sizes, radii, type scale and icon size come from the tokens; no hard-coded values here.
 - Variants carry meaning, not decoration: Button = default / primary / ghost / danger (+ icon-only size); Badge = neutral + status tones.
