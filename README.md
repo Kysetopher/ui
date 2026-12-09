@@ -42,3 +42,5 @@ src/charts, src/splash   optional subpaths
 ```
 
 Primitives import only primitives and lib; widgets import primitives; layout imports primitives. `src/index.ts` re-exports the main set, so app imports don't change.
+
+`@chris/ui/table` holds `DataTable` (sortable, row selection, context menu); it needs `@tanstack/react-table`, an optional peer.

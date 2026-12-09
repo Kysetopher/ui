@@ -61,7 +61,7 @@ export { AuthForm, type AuthFormProps, type AuthMode, type AuthValues } from "./
 export { NewPasswordField, DEFAULT_PASSWORD_RULES, passwordMeetsRules, type NewPasswordFieldProps, type PasswordRule } from "./widgets/auth/password-rules";
 
 export { ResizeHandle, type ResizeHandleProps } from "./primitives/scroll/resize-handle";
-export { PageHeader, SectionCard, EmptyState } from "./layout/sections";
+export { PageHeader, SectionCard } from "./layout/sections";
 export { Markdown, type MarkdownProps } from "./widgets/markdown/markdown";
 
 // layout
@@ -94,3 +94,8 @@ export { ProgressBar, type ProgressBarProps } from "./primitives/display/progres
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
 export { ScrollableCard, type ScrollableCardProps } from "./widgets/cards/scrollable-card";
 export { SearchCard, type SearchCardProps } from "./widgets/cards/search-card";
+export { Stat, type StatProps } from "./primitives/display/stat";
+export { ScoreMeter, type ScoreMeterProps } from "./primitives/display/score-meter";
+export { EmptyState, type EmptyStateProps } from "./primitives/display/empty-state";
+export { Choice, type ChoiceProps } from "./primitives/form/choice";
+export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./primitives/overlay/sheet";

@@ -35,8 +35,3 @@ export function SectionCard({ title, hint, action, children }: { title: ReactNod
     </Card>
   );
 }
-
-/** Muted one-liner for "nothing here" and loading/error text. */
-export function EmptyState({ children }: { children: ReactNode }) {
-  return <p className="py-2 text-sm text-muted-foreground">{children}</p>;
-}

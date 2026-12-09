@@ -9,6 +9,24 @@ import {
 import { CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethodMini, PlanBadge, PricingCards, TopupCard } from "../src/widgets/billing";
 import { ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, DiffReview, PlanCard } from "../src/widgets/chat";
 import { SPLASHES, Splash } from "../src/splash";
+import { DataTable, type ColumnDef } from "../src/widgets/table";
+import { Choice, EmptyState, ScoreMeter, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, Stat } from "../src";
+
+type Row = { name: string; score: number };
+const ROWS: Row[] = [{ name: "Acme", score: 82 }, { name: "Globex", score: 55 }, { name: "Initech", score: 31 }];
+const COLS: ColumnDef<Row, unknown>[] = [{ accessorKey: "name", header: "Name" }, { accessorKey: "score", header: "Score", cell: (c) => <ScoreMeter value={c.getValue() as number} /> }];
+
+function Lifted() {
+  const [c, setC] = useState("Yes");
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-3"><Stat label="Open" value={12} hint="this week" icon="inbox" /><Stat label="Sent" value={48} /><EmptyState icon="inbox" title="Nothing yet">Items land here.</EmptyState></div>
+      <Choice value={c} onChange={setC} options={["Yes", "No", "Maybe"]} />
+      <div className="h-48 flex flex-col"><DataTable columns={COLS} data={ROWS} contextMenu={(r) => [{ label: `${r.length} row(s)`, onSelect: () => {} }]} /></div>
+      <Sheet><SheetTrigger asChild><GButton>Open sheet</GButton></SheetTrigger><SheetContent><SheetHeader><SheetTitle>Side panel</SheetTitle></SheetHeader></SheetContent></Sheet>
+    </div>
+  );
+}
 
 function ChatDemo() {
   const [msgs, setMsgs] = useState<{ role: "user" | "assistant"; text: string }[]>([
@@ -111,6 +129,8 @@ function App() {
         <div className="h-72"><SearchCard title="Items" search={q} onSearchChange={setQ} searchPlaceholder="Filter">{Array.from({ length: 30 }, (_, i) => `Item ${i + 1}`).filter((s) => s.toLowerCase().includes(q.toLowerCase())).map((s) => <div key={s}>{s}</div>)}</SearchCard></div>
         <div className="h-72"><ScrollableCard title="Scrollable">{Array.from({ length: 30 }, (_, i) => <p key={i}>Row {i + 1}</p>)}</ScrollableCard></div>
       </div>
+      <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Table, stat, sheet, choice</h2>
+      <Lifted />
       <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Splash ({SPLASHES.length})</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SPLASHES.map((s) => (
