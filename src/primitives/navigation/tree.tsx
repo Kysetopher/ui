@@ -22,6 +22,8 @@ export type TreeNode = {
 export type TreeProps = {
   nodes: TreeNode[];
   selectedId?: string;
+  /** Several rows highlighted at once (multi-select); combined with `selectedId`. */
+  selectedIds?: string[];
   /** Row clicked (leaf or branch). Branches also fold/unfold. */
   onSelect?: (node: TreeNode) => void;
   onToggle?: (node: TreeNode, open: boolean) => void;
@@ -32,7 +34,7 @@ export type TreeProps = {
 
 const INDENT = 14;
 
-function Row({ node, depth, selectedId, onSelect, onToggle, renderLabel }: { node: TreeNode; depth: number } & Omit<TreeProps, "nodes" | "className">) {
+function Row({ node, depth, selectedId, selectedIds, onSelect, onToggle, renderLabel }: { node: TreeNode; depth: number } & Omit<TreeProps, "nodes" | "className">) {
   const branch = !!node.children?.length;
   const [own, setOwn] = useState(node.defaultOpen ?? false);
   const open = node.open ?? own;
@@ -41,7 +43,7 @@ function Row({ node, depth, selectedId, onSelect, onToggle, renderLabel }: { nod
     setOwn(!open);
     onToggle?.(node, !open);
   };
-  const selected = node.id === selectedId;
+  const selected = node.id === selectedId || !!selectedIds?.includes(node.id);
   return (
     <div role="treeitem" aria-expanded={branch ? open : undefined} aria-selected={selected} aria-disabled={node.disabled}>
       <div
@@ -80,7 +82,7 @@ function Row({ node, depth, selectedId, onSelect, onToggle, renderLabel }: { nod
         <div className={cn("grid transition-[grid-template-rows] duration-200 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")} inert={!open}>
           <div role="group" className="min-h-0 overflow-hidden">
             {node.children!.map((c) => (
-              <Row key={c.id} node={c} depth={depth + 1} selectedId={selectedId} onSelect={onSelect} onToggle={onToggle} renderLabel={renderLabel} />
+              <Row key={c.id} node={c} depth={depth + 1} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onToggle={onToggle} renderLabel={renderLabel} />
             ))}
           </div>
         </div>

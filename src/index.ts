@@ -14,7 +14,7 @@ export { Tooltip, TooltipProvider, type TooltipProps } from "./primitives/overla
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./primitives/navigation/tabs";
 export { Select, SelectContent, SelectField, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue, type SelectFieldProps } from "./primitives/form/select";
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, type DialogContentProps } from "./primitives/overlay/dialog";
-export { ToastCard, ToastProvider, ToastViewport, useToast, type ToastCardProps, type ToastTone } from "./primitives/overlay/toast";
+export { ToastCard, ToastProvider, ToastViewport, useToast, type ToastCardProps, type ToastTone, type ToastOptions, type ToastPosition } from "./primitives/overlay/toast";
 export { Menu, PointMenu, type MenuItem } from "./primitives/overlay/menu";
 export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "./primitives/overlay/popover";
 export { Textarea, type TextareaProps } from "./primitives/form/textarea";
@@ -100,3 +100,10 @@ export { EmptyState, type EmptyStateProps } from "./primitives/display/empty-sta
 export { Choice, type ChoiceProps } from "./primitives/form/choice";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./primitives/overlay/sheet";
 export { StepFlow, useStepFlow, type Step, type StepFlowApi, type StepFlowProps } from "./primitives/form/step-flow";
+export { ContextMenu, type ContextMenuProps } from "./primitives/overlay/context-menu";
+export { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerClass, type NavigationMenuProps } from "./primitives/navigation/navigation-menu";
+export { BannerHeader, type BannerHeaderProps } from "./primitives/display/banner-header";
+export { IconListItem, type IconListItemProps } from "./primitives/display/icon-list-item";
+export { SocialLink, SocialLinks, type SocialLinkItem, type SocialLinkProps } from "./primitives/display/social-link";
+export { YouTubeEmbed, type YouTubeEmbedProps } from "./primitives/display/youtube-embed";
+export { LogoLinkCard, type LogoLinkCardProps } from "./widgets/cards/logo-link-card";

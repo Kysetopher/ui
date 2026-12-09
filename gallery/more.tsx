@@ -10,7 +10,7 @@ import { CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethod
 import { ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, DiffReview, PlanCard } from "../src/widgets/chat";
 import { SPLASHES, Splash } from "../src/splash";
 import { DataTable, type ColumnDef } from "../src/widgets/table";
-import { Field, Input, StepFlow, useStepFlow, Choice, EmptyState, ScoreMeter, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, Stat } from "../src";
+import { BannerHeader, ContextMenu, IconListItem, LogoLinkCard, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, SocialLinks, YouTubeEmbed, useToast, ToastProvider, Tree, Field, Input, StepFlow, useStepFlow, Choice, EmptyState, ScoreMeter, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, Stat } from "../src";
 
 type Row = { name: string; score: number };
 const ROWS: Row[] = [{ name: "Acme", score: 82 }, { name: "Globex", score: 55 }, { name: "Initech", score: 31 }];
@@ -43,6 +43,31 @@ function StepFlowDemo() {
         />
       </div>
       {done && <p className="text-xs text-muted-foreground">onFinish: {done}</p>}
+    </div>
+  );
+}
+
+function MoreLifted() {
+  const toast = useToast();
+  return (
+    <div className="space-y-4">
+      <BannerHeader className="text-3xl md:text-4xl">Banner header</BannerHeader>
+      <ContextMenu items={[{ label: "Open" }, { label: "Rename", shortcut: "F2" }, { separator: true }, { label: "Delete" }]} className="border border-dashed border-border p-6 text-sm text-muted-foreground">Right-click (or long-press) here</ContextMenu>
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+            <NavigationMenuContent><ul className="grid w-56 gap-1 p-2 text-sm"><li><NavigationMenuLink href="#a">Alpha</NavigationMenuLink></li><li><NavigationMenuLink href="#b">Beta</NavigationMenuLink></li></ul></NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem><NavigationMenuLink href="#c" className="px-3 text-sm">Docs</NavigationMenuLink></NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
+      <ul className="space-y-1 text-sm"><IconListItem icon="check">Square corners, theme tokens</IconListItem><IconListItem icon="mail">hello@example.com</IconListItem></ul>
+      <SocialLinks showLabel links={[{ label: "GitHub", href: "https://github.com", icon: "github" }, { label: "Mail", href: "mailto:a@b.c", icon: "mail" }]} />
+      <div className="max-w-xs"><LogoLinkCard href="https://example.com" title="Example" subtitle="Partner" description="A link card with a logo badge." logo={<span className="text-xs">LOGO</span>} /></div>
+      <div className="max-w-sm"><YouTubeEmbed url="https://youtu.be/dQw4w9WgXcQ" /></div>
+      <Tree selectedIds={["a2", "b"]} nodes={[{ id: "a", label: "Folder", defaultOpen: true, children: [{ id: "a1", label: "One" }, { id: "a2", label: "Two (multi-selected)" }] }, { id: "b", label: "Leaf" }]} />
+      <div className="flex gap-2"><GButton onClick={() => toast.push({ title: "Top centre", body: "Positioned toast", position: "top-center", durationMs: 2500 })}>Toast top-center</GButton><GButton onClick={() => toast.push({ title: "Bottom right", tone: "good" })}>Toast bottom-right</GButton></div>
     </div>
   );
 }
@@ -162,6 +187,8 @@ function App() {
       </div>
       <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Table, stat, sheet, choice</h2>
       <Lifted />
+      <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Menus, links, toast positions, tree</h2>
+      <ToastProvider><MoreLifted /></ToastProvider>
       <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">StepFlow (tabbed questionnaire)</h2>
       <StepFlowDemo />
       <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Splash ({SPLASHES.length})</h2>

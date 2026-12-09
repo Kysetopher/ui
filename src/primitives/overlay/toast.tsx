@@ -31,7 +31,7 @@ export function ToastCard({ title, body, tone = "info", onClose, className }: To
       <Icon name={t.icon} className={cn("mt-0.5", t.icon_class)} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{title}</p>
-        {body && <p className="mt-0.5 whitespace-pre-line text-xs text-muted-foreground">{body}</p>}
+        {body && <div className="mt-0.5 whitespace-pre-line text-xs text-muted-foreground">{body}</div>}
       </div>
       {onClose && (
         <button
@@ -47,31 +47,59 @@ export function ToastCard({ title, body, tone = "info", onClose, className }: To
   );
 }
 
-/** Fixed stack in the bottom-right corner. */
-export function ToastViewport({ children }: { children: ReactNode }) {
-  return <div className="pointer-events-none fixed bottom-4 right-4 z-[80] flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2">{children}</div>;
+export type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
+
+const POSITION_CLASS: Record<ToastPosition, string> = {
+  "top-left": "left-4 top-4 items-start",
+  "top-center": "left-1/2 top-4 -translate-x-1/2 items-center",
+  "top-right": "right-4 top-4 items-end",
+  "bottom-left": "bottom-4 left-4 items-start",
+  "bottom-center": "bottom-4 left-1/2 -translate-x-1/2 items-center",
+  "bottom-right": "bottom-4 right-4 items-end",
+};
+const POSITIONS = Object.keys(POSITION_CLASS) as ToastPosition[];
+
+/** Fixed stack in a screen corner or edge (bottom-right by default). */
+export function ToastViewport({ children, position = "bottom-right" }: { children: ReactNode; position?: ToastPosition }) {
+  return <div className={cn("pointer-events-none fixed z-[80] flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2", POSITION_CLASS[position])}>{children}</div>;
 }
 
-type Toast = { id: number; title: ReactNode; body?: ReactNode; tone?: ToastTone };
-const Ctx = createContext<{ push: (t: Omit<Toast, "id">) => void }>({ push: () => {} });
+export type ToastOptions = {
+  title: ReactNode;
+  body?: ReactNode;
+  tone?: ToastTone;
+  /** How long it stays, in ms. Default 6000 (12000 for errors). */
+  durationMs?: number;
+  /** Which part of the screen. Default bottom-right. */
+  position?: ToastPosition;
+  /** Rich content shown in place of `body`. */
+  content?: ReactNode;
+};
+type Toast = ToastOptions & { id: number };
+const Ctx = createContext<{ push: (t: ToastOptions) => void }>({ push: () => {} });
 
-/** Wrap the app once; then `useToast().push({ title, body, tone })`. Errors stay longer. */
+/** Wrap the app once; then `useToast().push({ title, body, tone, position, durationMs })`. Errors stay longer. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const dismiss = (id: number) => setToasts((s) => s.filter((x) => x.id !== id));
-  const push = useCallback((t: Omit<Toast, "id">) => {
+  const push = useCallback((t: ToastOptions) => {
     const id = Date.now() + Math.random();
     setToasts((s) => [...s, { ...t, id }]);
-    setTimeout(() => setToasts((s) => s.filter((x) => x.id !== id)), t.tone === "bad" ? 12000 : 6000);
+    setTimeout(() => setToasts((s) => s.filter((x) => x.id !== id)), t.durationMs ?? (t.tone === "bad" ? 12000 : 6000));
   }, []);
   return (
     <Ctx.Provider value={{ push }}>
       {children}
-      <ToastViewport>
-        {toasts.map((t) => (
-          <ToastCard key={t.id} title={t.title} body={t.body} tone={t.tone} onClose={() => dismiss(t.id)} />
-        ))}
-      </ToastViewport>
+      {POSITIONS.map((pos) => {
+        const here = toasts.filter((t) => (t.position ?? "bottom-right") === pos);
+        return here.length ? (
+          <ToastViewport key={pos} position={pos}>
+            {here.map((t) => (
+              <ToastCard key={t.id} title={t.title} body={t.content ?? t.body} tone={t.tone} onClose={() => dismiss(t.id)} />
+            ))}
+          </ToastViewport>
+        ) : null;
+      })}
     </Ctx.Provider>
   );
 }
