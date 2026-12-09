@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
-import { Separator } from "../separator";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../primitives/display/card";
+import { Separator } from "../primitives/display/separator";
 
 /** Page title row with optional controls on the right. */
 export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {

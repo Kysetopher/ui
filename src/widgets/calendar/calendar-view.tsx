@@ -1,6 +1,6 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { Icon } from "../../icon";
+import { Icon } from "../../primitives/display/icon";
 import { addDays, addMonths, endOfWeek, format, isSameMonth, isSameYear, startOfWeek } from "date-fns";
 
 import { DayCalendar } from "./day-calendar";
@@ -8,9 +8,9 @@ import { EventCard } from "./event-card";
 import { MonthCalendar } from "./month-calendar";
 import { UpcomingSidebar } from "./upcoming-sidebar";
 import { WeekCalendar } from "./week-calendar";
-import { Button } from "../../button";
-import { ButtonGroup } from "../../button-group";
-import { Dialog, DialogContent, DialogTitle } from "../../dialog";
+import { Button } from "../../primitives/action/button";
+import { ButtonGroup } from "../../primitives/action/button-group";
+import { Dialog, DialogContent, DialogTitle } from "../../primitives/overlay/dialog";
 import { useNow } from "./use-now";
 import type {
   CalendarCategories,
@@ -21,7 +21,7 @@ import type {
   WeekStartsOn,
 } from "./types";
 import { DEFAULT_CALENDAR_LABELS } from "./utils";
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 const ALL_VIEWS: CalendarViewMode[] = ["month", "week", "day"];
 const DESKTOP_QUERY = "(min-width: 768px)";

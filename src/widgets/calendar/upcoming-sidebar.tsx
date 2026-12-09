@@ -1,8 +1,8 @@
 
 import { useMemo, useState } from "react";
-import { Icon } from "../../icon";
+import { Icon } from "../../primitives/display/icon";
 import { startOfDay } from "date-fns";
-import { ScrollArea } from "../../scroll-area";
+import { ScrollArea } from "../../primitives/scroll/scroll-area";
 
 import type { CalendarCategories, CalendarEvent, CalendarLabels, RenderCalendarEvent } from "./types";
 import {
@@ -13,7 +13,7 @@ import {
   getEventEnd,
   getEventStart,
 } from "./utils";
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 export type UpcomingSidebarProps<TMeta = unknown> = {
   events: readonly CalendarEvent<TMeta>[];

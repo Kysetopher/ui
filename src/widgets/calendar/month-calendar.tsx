@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addMonths, format, startOfMonth } from "date-fns";
-import { ScrollArea, type ScrollAreaHandle } from "../../scroll-area";
+import { ScrollArea, type ScrollAreaHandle } from "../../primitives/scroll/scroll-area";
 
 import type {
   CalendarCategories,
@@ -22,7 +22,7 @@ import {
   groupEventsByDay,
   monthKey,
 } from "./utils";
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 export type MonthCalendarProps<TMeta = unknown> = {
   events: readonly CalendarEvent<TMeta>[];

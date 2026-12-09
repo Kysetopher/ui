@@ -1,9 +1,9 @@
 import { format, startOfToday } from "date-fns";
 import { useState } from "react";
-import { Button } from "../../button";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
-import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
+import { Button } from "../../primitives/action/button";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
+import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/overlay/popover";
 import { SlideSelector } from "../inputs/slide-selector";
 import { Calendar } from "./date-picker";
 

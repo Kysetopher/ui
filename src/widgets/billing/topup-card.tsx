@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Button } from "../../button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../../dialog";
-import { Slider } from "../../slider";
+import { Button } from "../../primitives/action/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../../primitives/overlay/dialog";
+import { Slider } from "../../primitives/form/slider";
 import { CreditDonut, type DonutSegment } from "./credit-donut";
 
 /**

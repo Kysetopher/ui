@@ -1,7 +1,7 @@
 
 import { Fragment, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { format, isSameDay } from "date-fns";
-import { ScrollArea, type ScrollAreaHandle } from "../../scroll-area";
+import { ScrollArea, type ScrollAreaHandle } from "../../primitives/scroll/scroll-area";
 
 import { CurrentTimeIndicator } from "./current-time-indicator";
 import type {
@@ -19,7 +19,7 @@ import {
   groupEventsByDay,
   layoutTimedEvents,
 } from "./utils";
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 const SLOTS = 48;
 const MAX_ALL_DAY = 3;

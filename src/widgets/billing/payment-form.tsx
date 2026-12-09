@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Button } from "../../button";
+import { Button } from "../../primitives/action/button";
 
 export type PaymentFormProps = {
   /** The payment fields: your provider's element, or plain inputs. This form doesn't know what they are. */

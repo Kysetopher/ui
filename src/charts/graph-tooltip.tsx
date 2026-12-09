@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 
 export type GraphTooltipProps = {
   /** Wanted top-left corner, in the chart's inner coordinates; the box is kept inside the container. */

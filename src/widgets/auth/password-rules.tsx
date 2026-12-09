@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
-import { PasswordInput } from "../../password-input";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
+import { PasswordInput } from "../../primitives/form/password-input";
 
 export type PasswordRule = { label: string; test: (password: string) => boolean };
 

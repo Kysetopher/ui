@@ -1,10 +1,10 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { cn } from "../cn";
-import { Icon } from "../icon";
-import type { IconName } from "../icons";
-import { NavItem, type NavItemProps } from "../nav-item";
-import { ScrollArea } from "../scroll-area";
-import { SearchField } from "../search-field";
+import { cn } from "../lib/cn";
+import { Icon } from "../primitives/display/icon";
+import type { IconName } from "../lib/icons";
+import { NavItem, type NavItemProps } from "../primitives/navigation/nav-item";
+import { ScrollArea } from "../primitives/scroll/scroll-area";
+import { SearchField } from "../primitives/form/search-field";
 
 /* The one sidebar every app uses. Same width default, background, borders and spacing everywhere:
    <Sidebar>

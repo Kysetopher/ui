@@ -9,10 +9,10 @@
     "./ui.css": "./ui.css",
     "./charts": "./src/charts/index.ts",
     "./splash": "./src/splash/index.tsx",
-    "./billing": "./src/billing.ts",
-    "./chat": "./src/chat.ts",
-    "./calendar": "./src/calendar.ts",
-    "./markdown": "./src/markdown.ts"
+    "./billing": "./src/widgets/billing/index.ts",
+    "./chat": "./src/widgets/chat/index.ts",
+    "./calendar": "./src/widgets/calendar/index.ts",
+    "./markdown": "./src/widgets/markdown/index.ts"
   },
   "files": [
     "src",

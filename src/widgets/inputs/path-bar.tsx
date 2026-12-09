@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Breadcrumb, type BreadcrumbItem } from "../../breadcrumb";
-import { cn } from "../../cn";
-import { ScrollArea } from "../../scroll-area";
-import { Icon } from "../../icon";
-import type { IconName } from "../../icons";
+import { Breadcrumb, type BreadcrumbItem } from "../../primitives/navigation/breadcrumb";
+import { cn } from "../../lib/cn";
+import { ScrollArea } from "../../primitives/scroll/scroll-area";
+import { Icon } from "../../primitives/display/icon";
+import type { IconName } from "../../lib/icons";
 
 export type PathSuggestion = {
   id: string;

@@ -5,7 +5,7 @@ import { addDays } from "date-fns";
 import { DayView, type DayViewProps } from "./day-view";
 import { useSwipeCarousel } from "./use-swipe-carousel";
 import { dayKey } from "./utils";
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 export type DayCalendarProps<TMeta = unknown> = DayViewProps<TMeta> & {
   /** Called with the new date when the viewer swipes to another day. */

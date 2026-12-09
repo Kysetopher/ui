@@ -1,11 +1,11 @@
 import { getIcon } from "@iconify/react";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
-import { Button } from "../../button";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
-import { ScrollArea } from "../../scroll-area";
-import { Spinner } from "../../spinner";
-import { InputGroup, InputGroupAddon, InputGroupTextarea } from "../../input-group";
+import { Button } from "../../primitives/action/button";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
+import { ScrollArea } from "../../primitives/scroll/scroll-area";
+import { Spinner } from "../../primitives/display/spinner";
+import { InputGroup, InputGroupAddon, InputGroupTextarea } from "../../primitives/form/input-group";
 
 /** How close to the bottom (px) still counts as "at the bottom", so a pixel of rounding doesn't unpin the view. */
 const PIN_THRESHOLD_PX = 48;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { cn } from "../cn";
-import { Icon } from "../icon";
+import { cn } from "../lib/cn";
+import { Icon } from "../primitives/display/icon";
 import { Sidebar, type SidebarProps } from "./sidebar";
 
 export type ResizableSidebarProps = {

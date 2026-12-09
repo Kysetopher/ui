@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
-import { cn } from "../cn";
-import { Icon } from "../icon";
+import { cn } from "../lib/cn";
+import { Icon } from "../primitives/display/icon";
 import { ShellCtx } from "./shell-context";
 
 export type AppShellProps = ComponentProps<"div"> & {

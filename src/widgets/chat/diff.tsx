@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Button } from "../../button";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
+import { Button } from "../../primitives/action/button";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
 
 type DiffLine = { type: "same" | "add" | "remove"; oldNo?: number; newNo?: number; text: string };
 

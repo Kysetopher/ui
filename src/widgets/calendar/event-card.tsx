@@ -1,4 +1,4 @@
-import { Icon } from "../../icon";
+import { Icon } from "../../primitives/display/icon";
 
 import type { CalendarCategories, CalendarEvent, CalendarLabels } from "./types";
 import {
@@ -9,7 +9,7 @@ import {
   isExternalUrl,
 } from "./utils";
 import { useCalendarLinkHandler } from "./link-context";
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 export type EventCardProps<TMeta = unknown> = {
   event: CalendarEvent<TMeta>;

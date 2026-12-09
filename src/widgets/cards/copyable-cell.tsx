@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
 
 export type CopyableCellProps = {
   /** The text shown, and copied. */

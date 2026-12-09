@@ -30,3 +30,15 @@ The library ships as source, so an app only bundles what it imports; the subpath
 - Variants carry meaning, not decoration: Button = default / primary / ghost / danger (+ icon-only size); Badge = neutral + status tones.
 - Icons: `<Icon name="…" />` with a Lucide name from `scripts/icons.txt`. To add one: a line in `scripts/icons.txt`, then `npm run icons`.
 - The same component serves the same job everywhere (a sidebar row is a `NavItem` in browse and in the harness).
+
+## Source layout
+
+```
+src/lib/                 cn, selection, icons (generated)
+src/primitives/          action, form, overlay, display, navigation, scroll
+src/layout/              app shell, sidebar, header, page, sections
+src/widgets/             auth, billing, calendar, cards, chat, inputs, markdown (billing, chat, calendar, markdown are subpath entries)
+src/charts, src/splash   optional subpaths
+```
+
+Primitives import only primitives and lib; widgets import primitives; layout imports primitives. `src/index.ts` re-exports the main set, so app imports don't change.

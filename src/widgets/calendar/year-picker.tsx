@@ -1,4 +1,4 @@
-import { SelectField } from "../../select";
+import { SelectField } from "../../primitives/form/select";
 
 export type YearPickerProps = {
   value: number | undefined;

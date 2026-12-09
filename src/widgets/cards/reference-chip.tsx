@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Card } from "../../card";
-import { cn } from "../../cn";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../hover-card";
-import { Icon } from "../../icon";
-import { Tag, type TagProps } from "../../tag";
+import { Card } from "../../primitives/display/card";
+import { cn } from "../../lib/cn";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../primitives/overlay/hover-card";
+import { Icon } from "../../primitives/display/icon";
+import { Tag, type TagProps } from "../../primitives/display/tag";
 
 export type ReferenceSection = {
   title: string;

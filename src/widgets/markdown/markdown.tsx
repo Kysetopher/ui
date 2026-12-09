@@ -1,9 +1,9 @@
 import { Children, Fragment, isValidElement, useState, type ComponentProps, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
-import { ScrollArea } from "../../scroll-area";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
+import { ScrollArea } from "../../primitives/scroll/scroll-area";
 
 /** Absolute paths: /a/b/c.ext or C:\a\b\c.ext (at least two segments). */
 const FILE_PATH = /(?:\/(?:[a-zA-Z0-9._-]+\/)+[a-zA-Z0-9._-]+)|(?:[A-Za-z]:[/\\](?:[^\s:*?"<>|]+[/\\])*[^\s:*?"<>|]+)/g;

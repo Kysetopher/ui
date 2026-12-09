@@ -1,9 +1,9 @@
 import { useCallback, useState, type ReactNode } from "react";
-import type { BreadcrumbItem } from "../breadcrumb";
+import type { BreadcrumbItem } from "../primitives/navigation/breadcrumb";
 import { PathBar } from "../widgets/inputs/path-bar";
-import { Button } from "../button";
-import { cn } from "../cn";
-import { Icon } from "../icon";
+import { Button } from "../primitives/action/button";
+import { cn } from "../lib/cn";
+import { Icon } from "../primitives/display/icon";
 import { AppHeader } from "./page";
 
 /** Back/forward history over any list of locations (page ids, paths). */

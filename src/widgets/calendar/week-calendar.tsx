@@ -5,7 +5,7 @@ import { addDays, startOfWeek } from "date-fns";
 import { WeekView, type WeekViewProps } from "./week-view";
 import { useSwipeCarousel } from "./use-swipe-carousel";
 import { dayKey } from "./utils";
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 export type WeekCalendarProps<TMeta = unknown> = WeekViewProps<TMeta> & {
   /** Called with the new anchor date when the viewer swipes to another week. */

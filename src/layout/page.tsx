@@ -1,8 +1,8 @@
 import { useEffect, type ComponentProps, type ReactNode } from "react";
-import { cn } from "../cn";
-import { ScrollArea } from "../scroll-area";
+import { cn } from "../lib/cn";
+import { ScrollArea } from "../primitives/scroll/scroll-area";
 import { useShell } from "./shell-context";
-import { Icon } from "../icon";
+import { Icon } from "../primitives/display/icon";
 
 /**
  * The one header bar: leading slot, title (+ subtitle), a centre slot for search/filters, and actions on the right.

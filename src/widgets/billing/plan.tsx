@@ -1,4 +1,4 @@
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 /** How one plan looks. The app owns the table of these; every component below takes one. */
 export type PlanStyle = {

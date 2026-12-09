@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 
-import { cn } from "../../cn";
+import { cn } from "../../lib/cn";
 
 type CurrentTimeIndicatorProps = {
   now: Date;

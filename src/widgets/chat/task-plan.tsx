@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
-import type { IconName } from "../../icons";
-import { ProgressBar } from "../../progress-bar";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
+import type { IconName } from "../../lib/icons";
+import { ProgressBar } from "../../primitives/display/progress-bar";
 
 export type PlanStepStatus = "pending" | "running" | "done" | "failed" | "skipped";
 export type PlanStep = { id: string; title: ReactNode; status: PlanStepStatus; /** A line under the title (the result, the error). */ detail?: ReactNode };

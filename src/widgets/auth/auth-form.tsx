@@ -1,8 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Button } from "../../button";
-import { Icon } from "../../icon";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../../input-group";
-import { PasswordInput } from "../../password-input";
+import { Button } from "../../primitives/action/button";
+import { Icon } from "../../primitives/display/icon";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../../primitives/form/input-group";
+import { PasswordInput } from "../../primitives/form/password-input";
 import { NewPasswordField, passwordMeetsRules, type PasswordRule, DEFAULT_PASSWORD_RULES } from "./password-rules";
 
 export type AuthMode = "sign-in" | "sign-up" | "reset";

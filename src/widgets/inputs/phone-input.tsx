@@ -1,10 +1,10 @@
 import { useMemo, useState, type ChangeEvent, type ClipboardEventHandler, type ComponentProps } from "react";
-import { Button } from "../../button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../../command";
-import { cn } from "../../cn";
-import { Icon } from "../../icon";
-import { Input } from "../../input";
-import { Popover, PopoverContent, PopoverTrigger } from "../../popover";
+import { Button } from "../../primitives/action/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../../primitives/overlay/command";
+import { cn } from "../../lib/cn";
+import { Icon } from "../../primitives/display/icon";
+import { Input } from "../../primitives/form/input";
+import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/overlay/popover";
 import { PHONE_COUNTRIES, findPhoneCountryByDial, getDefaultPhoneCountry, type PhoneCountry } from "./phone-countries";
 
 export type PhoneInputProps = Omit<ComponentProps<"input">, "value" | "onChange" | "type" | "defaultValue"> & {
