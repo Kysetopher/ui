@@ -13,7 +13,8 @@
     "./chat": "./src/widgets/chat/index.ts",
     "./calendar": "./src/widgets/calendar/index.ts",
     "./markdown": "./src/widgets/markdown/index.ts",
-    "./table": "./src/widgets/table/index.ts"
+    "./table": "./src/widgets/table/index.ts",
+    "./audio": "./src/widgets/audio/index.ts"
   },
   "files": [
     "src",

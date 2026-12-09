@@ -136,3 +136,10 @@ menu
 arrow-left
 rotate-cw
 minus
+pause
+skip-back
+skip-forward
+shuffle
+zoom-out
+music
+share-2

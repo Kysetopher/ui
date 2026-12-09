@@ -22,6 +22,7 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 - `@chris/ui/chat`: chat log, messages, composer, suggestions, choices, diff review, plan card. No backend: the app supplies messages and `onSend`.
 - `@chris/ui/billing`: plan badges and coins, credit donut, pricing cards, top-up card, payment method card, notice panel, and a `PaymentForm` shell. No payment-provider code: the app passes the provider's fields as children and `onSubmit`.
 - `@chris/ui/charts`, `@chris/ui/splash`: as before.
+- `@chris/ui/audio`: sound. `AudioScrubber` is the one seek control in three variants: `line` (plain bar), `bars` (compact waveform; a free pattern from the track id, or real peaks with `real`) and `waveform` (tall trace of the real audio, drag across to zoom in on a glitch). `AudioPlayer` = one sound inline (same variants). `AudioProvider` + `NowPlayingBar` + `TrackList`/`TrackRow` = an app-wide playlist; `useAudioPlayback` (controls, no per-frame re-renders), `useAudioProgress` (time), `useTrack(id)` (a play button elsewhere). Plain `<audio>` playback, peaks decoded with Web Audio; no extra dependency. Only one sound plays at a time. Gallery: `/audio.html`. Taken from worldmusic-landing (2026-12-09).
 
 The library ships as source, so an app only bundles what it imports; the subpaths keep the main entry small and give a widget its own optional dependencies.
 
@@ -37,7 +38,7 @@ The library ships as source, so an app only bundles what it imports; the subpath
 src/lib/                 cn, selection, icons (generated)
 src/primitives/          action, form, overlay, display, navigation, scroll
 src/layout/              app shell, sidebar, header, page, sections
-src/widgets/             auth, billing, calendar, cards, chat, inputs, markdown (billing, chat, calendar, markdown are subpath entries)
+src/widgets/             audio, auth, billing, calendar, cards, chat, inputs, markdown (audio, billing, chat, calendar, markdown are subpath entries)
 src/charts, src/splash   optional subpaths
 ```
 
