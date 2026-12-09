@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { useState, type ReactNode } from "react";
 import "./gallery.css";
 import {
+  CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethodMini, PlanBadge, PricingCards, TopupCard, Button as GButton,
   DiffReview, PlanCard, ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking,
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, DateTimePicker, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger,
   PhoneInput, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, YearPicker, Segmented,
@@ -36,6 +37,7 @@ function ChatDemo() {
 }
 const OLD = "function greet(name) {\n  console.log('hello ' + name);\n  return true;\n}\n\nexport default greet;";
 const NEW = "function greet(name, loud = false) {\n  const text = `hello ${name}`;\n  console.log(loud ? text.toUpperCase() : text);\n  return true;\n}\n\nexport default greet;";
+const PLANS = { steel: { label: "Steel", chevrons: 1 as const, color: "#7d8799", deep: "#555e6e", ink: "#10131a" }, silver: { label: "Silver", chevrons: 2 as const, color: "#e4e7ec", deep: "#aab0bb", ink: "#1d2127" }, platinum: { label: "Platinum", chevrons: 3 as const, color: "#cbc0f0", deep: "#9a8bd0", ink: "#24183f" } };
 const THEMES = ["mono", "light", "midnight", "daybreak", "oasis", "ember", "arcana", "lunar-bloom", "saturnine", "solar-oracle", "nord", "dracula"];
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="border border-border bg-card p-4"><h2 className="mb-3 text-xs uppercase tracking-wide text-muted-foreground">{title}</h2>{children}</section>
@@ -82,6 +84,17 @@ function App() {
         <Card title="Chat (ChatLog · ChatMessage · ChatSuggestions · ChatChoices · ChatComposer)"><ChatDemo /></Card>
         <Card title="DiffReview"><DiffReview files={[{ path: "/src/greet.ts", before: OLD, after: NEW }, { path: "/src/util.ts", before: "export const a = 1;", after: "export const a = 2;\nexport const b = 3;" }]} onAccept={() => {}} onReject={() => {}} onAcceptAll={() => {}} onRejectAll={() => {}} onEdit={() => {}} /></Card>
         <Card title="PlanCard"><PlanCard title="Organise Downloads" steps={[{ id: "1", title: "Scan 214 files", status: "done", detail: "Found 12 types" }, { id: "2", title: "Create folders", status: "done" }, { id: "3", title: "Move images", status: "running" }, { id: "4", title: "Move documents", status: "pending" }, { id: "5", title: "Delete empty folders", status: "skipped" }, { id: "6", title: "Write summary", status: "failed", detail: "Permission denied: /root" }]} /></Card>
+        <Card title="Billing: PlanBadge, CreditDonut, PaymentMethod, NoticePanel">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2"><PlanBadge plan={PLANS.steel} size="sm" /><PlanBadge plan={PLANS.silver} /><PlanBadge plan={PLANS.platinum} size="lg" meter={0.62} /></div>
+            <div className="flex items-center gap-6"><CreditDonut total={1000} segments={[{ color: PLANS.platinum.color, value: 600 }, { color: "#eab308", value: 200 }]} /><CreditDonut total={1000} size={72} strokeWidth={8} segments={[{ color: PLANS.silver.color, value: 1000 }, { color: "#eab308", value: 400 }]} /></div>
+            <PaymentMethodCard value={{ brand: "visa", last4: "4242", expMonth: 8, expYear: 2031 }} />
+            <PaymentMethodMini value={{ brand: "visa", last4: "4242", expMonth: 1, expYear: 2020 }} />
+            <NoticePanel compact title="Your last payment didn't go through" body="New searches are paused until it's paid."><div><GButton variant="primary">Pay now</GButton></div></NoticePanel>
+          </div>
+        </Card>
+        <Card title="PricingCards"><PricingCards currentId="silver" plans={[{ id: "steel", name: "Steel", style: PLANS.steel, price: "USD 29", period: "/mo", allowance: "1,000 credits a month", note: "2.9c per credit" }, { id: "silver", name: "Silver", style: PLANS.silver, price: "USD 79", period: "/mo", allowance: "3,500 credits a month", note: "2.3c per credit", highlight: true }, { id: "platinum", name: "Platinum", style: PLANS.platinum, price: "USD 199", period: "/mo", allowance: "10,000 credits a month", note: "2.0c per credit" }]} renderAction={(p, cur) => cur ? <span className="block text-center text-sm text-muted-foreground">Current plan</span> : <GButton className="w-full">Choose {p.name}</GButton>} /></Card>
+        <Card title="TopupCard and PaymentForm"><TopupCard segments={[{ color: PLANS.platinum.color, value: 500 }]} total={1000} previewColor="#eab308" rate={0.05} renderPayment={(d) => <PaymentForm submitLabel={"Pay " + d} onSubmit={async () => ({ error: "Your card was declined (demo)." })}><div className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">Your provider's card field goes here.</div></PaymentForm>}><div className="text-sm">500 of 1,000 credits left</div></TopupCard></Card>
         <Card title="Accordion">
           <Accordion type="single" collapsible defaultValue="a">
             <AccordionItem value="a"><AccordionTrigger icon="file-text">First section</AccordionTrigger><AccordionContent>Content of the first section.</AccordionContent></AccordionItem>

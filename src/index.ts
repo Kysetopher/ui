@@ -99,3 +99,12 @@ export { SearchCard, type SearchCardProps } from "./search-card";
 export { ChatComposer, ChatChoices, ChatError, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, type ChatChoice, type ChatChoicesProps, type ChatComposerProps, type ChatLogProps, type ChatMessageProps, type ChatSuggestionsProps } from "./widgets/chat/chat";
 export { DiffReview, DiffView, diffLines, type DiffDecision, type DiffReviewFile, type DiffReviewProps, type DiffViewProps } from "./widgets/chat/diff";
 export { PlanCard, type PlanCardProps, type PlanStep, type PlanStepStatus } from "./widgets/chat/plan";
+
+// widgets: billing (display only; the app supplies the data, the payment fields and the actions)
+export { PlanBadge, PlanCoin, PlanMark, type PlanBadgeProps, type PlanStyle } from "./widgets/billing/plan";
+export { CreditDonut, type CreditDonutProps, type DonutSegment } from "./widgets/billing/credit-donut";
+export { PricingCards, type PricingCardsProps, type PricingPlan } from "./widgets/billing/pricing-cards";
+export { TopupCard, TOPUP_AMOUNTS, type TopupCardProps } from "./widgets/billing/topup-card";
+export { PaymentMethodCard, PaymentMethodMini, type PaymentMethod } from "./widgets/billing/payment-method";
+export { NoticePanel, type NoticePanelProps } from "./widgets/billing/notice-panel";
+export { PaymentForm, type PaymentFormProps } from "./widgets/billing/payment-form";
