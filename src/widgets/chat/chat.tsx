@@ -1,10 +1,11 @@
+import { getIcon } from "@iconify/react";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../button";
 import { cn } from "../../cn";
 import { Icon } from "../../icon";
 import { ScrollArea } from "../../scroll-area";
 import { Spinner } from "../../spinner";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "../../input-group";
+import { InputGroup, InputGroupAddon, InputGroupTextarea } from "../../input-group";
 
 /** How close to the bottom (px) still counts as "at the bottom", so a pixel of rounding doesn't unpin the view. */
 const PIN_THRESHOLD_PX = 48;
@@ -280,16 +281,33 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
         />
         {/* The whole right end is the button, so hovering anywhere on it lights the full height, not just the icon. */}
         <InputGroupAddon align="end" className="self-stretch p-0">
-          <InputGroupButton
-            type="submit"
-            icon={text.trim() ? "arrow-up" : "minus"}
-            loading={busy}
-            disabled={!text.trim()}
-            aria-label="Send (Enter). New line with Shift+Enter."
-            className="h-full w-10 rounded-l-none rounded-r-md px-0 hover:bg-primary hover:text-primary-foreground pointer-coarse:h-full pointer-coarse:px-0"
-          />
+          <SendButton ready={!!text.trim()} busy={busy} />
         </InputGroupAddon>
       </InputGroup>
     </form>
+  );
+}
+
+/**
+ * The send button. On hover the whole right end fills with the theme's primary colour and the arrow is
+ * cut out of it (hollow), so the bar's own background shows through the arrow.
+ */
+function SendButton({ ready, busy }: { ready: boolean; busy?: boolean }) {
+  const name = ready ? "arrow-up" : "minus";
+  const [stroke, setStroke] = useState("2");
+  useEffect(() => setStroke(getComputedStyle(document.documentElement).getPropertyValue("--icon-stroke").trim() || "2"), []);
+  const body = getIcon(`lucide:${name}`)?.body ?? "";
+  const url = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="stroke-width:${stroke}">${body}</svg>`)}")`;
+  const hole = { WebkitMaskImage: `${url}, linear-gradient(#000 0 0)`, maskImage: `${url}, linear-gradient(#000 0 0)`, WebkitMaskSize: "16px 16px, 100% 100%", maskSize: "16px 16px, 100% 100%", WebkitMaskPosition: "center, 0 0", maskPosition: "center, 0 0", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskComposite: "xor", maskComposite: "exclude" } as const;
+  return (
+    <button
+      type="submit"
+      disabled={!ready || busy}
+      aria-label="Send (Enter). New line with Shift+Enter."
+      className="group relative flex h-full w-10 items-center justify-center rounded-r-md text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none"
+    >
+      {busy ? <Spinner /> : <Icon name={name} className="group-hover:invisible" />}
+      {!busy && <span aria-hidden="true" style={hole} className="absolute inset-0 rounded-r-md bg-primary opacity-0 transition-opacity group-hover:opacity-100" />}
+    </button>
   );
 }
