@@ -286,7 +286,7 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
             loading={busy}
             disabled={!text.trim()}
             aria-label="Send (Enter). New line with Shift+Enter."
-            className="h-full w-10 rounded-l-none rounded-r-md px-0 hover:bg-accent pointer-coarse:h-full pointer-coarse:px-0"
+            className="h-full w-10 rounded-l-none rounded-r-md px-0 hover:bg-primary hover:text-primary-foreground pointer-coarse:h-full pointer-coarse:px-0"
           />
         </InputGroupAddon>
       </InputGroup>
