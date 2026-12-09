@@ -6,7 +6,8 @@
   "description": "Shared React primitives (Tailwind v4 + @chris/tokens) for the desktop's apps",
   "exports": {
     ".": "./src/index.ts",
-    "./ui.css": "./ui.css"
+    "./ui.css": "./ui.css",
+    "./charts": "./src/charts/index.ts"
   },
   "files": [
     "src",
@@ -20,7 +21,8 @@
   },
   "peerDependencies": {
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "d3": "^7"
   },
   "dependencies": {
     "@iconify/react": "^6.0.5",
@@ -53,6 +55,13 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "d3": "^7.9.0",
+    "@types/d3": "^7.4.3"
+  },
+  "peerDependenciesMeta": {
+    "d3": {
+      "optional": true
+    }
   }
 }
