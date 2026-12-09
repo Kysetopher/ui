@@ -19,6 +19,19 @@ createRoot(document.getElementById("root")!).render(
     <Card title="AreaChart (variant: line)">
       <AreaChart height={220} variant="line" yLabel="Visits" data={[3, 5, 4, 8, 7, 11, 9, 14].map((y, i) => ({ x: d(i), y }))} />
     </Card>
+    <Card title="AreaChart (several series)">
+      <AreaChart height={220} variant="line" yLabel="Requests" series={[
+        { id: "web", label: "Web", data: [3, 5, 4, 8, 7, 11, 9, 14].map((y, i) => ({ x: d(i), y })) },
+        { id: "api", label: "API", data: [6, 4, 7, 5, 9, 8, 12, 10].map((y, i) => ({ x: d(i), y })) },
+        { id: "mobile", label: "Mobile", data: [1, 2, 2, 4, 3, 6, 5, 7].map((y, i) => ({ x: d(i), y })) },
+      ]} />
+    </Card>
+    <Card title="BarChart (stacked)">
+      <BarChart height={220} stacked categoryKey="name" valueKey="v" groupKey="g" data={["Mon", "Tue", "Wed", "Thu"].flatMap((name, i) => ["Direct", "Search", "Social"].map((g, j) => ({ name, g, v: 4 + ((i * 3 + j * 5) % 9) })))} />
+    </Card>
+    <Card title="BarChart (composition: stacked, horizontal, no axes)">
+      <BarChart height={28} stacked horizontal showAxes={false} legend categoryKey="all" valueKey="v" groupKey="g" data={[{ all: "x", g: "Qualified", v: 48 }, { all: "x", g: "Contacted", v: 30 }, { all: "x", g: "Replied", v: 14 }, { all: "x", g: "Won", v: 8 }]} />
+    </Card>
     <Card title="StackedAreaChart">
       <StackedAreaChart height={220} yLabel="Events" series={["web", { key: "api", label: "API" }, "mobile"]} data={[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: d(i), web: 4 + i, api: 2 + (i % 3) * 2, mobile: 1 + i / 2 }))} />
     </Card>

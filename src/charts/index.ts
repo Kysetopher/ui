@@ -1,5 +1,5 @@
 export { CHART_COLORS, withAlpha } from "./colors";
-export { AreaChart, type AreaChartProps, type AreaPoint } from "./area-chart";
+export { AreaChart, type AreaChartProps, type AreaPoint, type AreaSeries } from "./area-chart";
 export { BarChart, type BarChartProps } from "./bar-chart";
 export { RadarChart, type RadarChartProps, type RadarPoint, type RadarSeries } from "./radar-chart";
 export { GanttChart, type GanttChartProps, type GanttTask } from "./gantt-chart";
