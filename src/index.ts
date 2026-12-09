@@ -68,6 +68,8 @@ export { Markdown, type MarkdownProps } from "./widgets/markdown/markdown";
 export { ResizableSidebar, type ResizableSidebarProps } from "./layout/resizable-sidebar";
 export { AppHeader, Page, type AppHeaderProps, type PageProps } from "./layout/page";
 export { SearchField, type SearchFieldProps } from "./search-field";
+export { Collapsible, type CollapsibleProps } from "./collapsible";
+export { Tree, type TreeNode, type TreeProps } from "./tree";
 export { PathBar, type PathBarProps, type PathBarStatus, type PathSuggestion } from "./path-bar";
 export { NavHeader, useNavHistory, type NavHeaderProps } from "./layout/nav-header";
 export { DialogBody } from "./dialog";
