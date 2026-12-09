@@ -25,7 +25,8 @@ export function Sidebar({ width = 224, className, style, children, ...props }: S
     <aside
       // Spacing is pinned to px so rows are the same height in every app, whatever the page's root font size.
       style={{ width, "--spacing": "3.5px", ...style } as CSSProperties}
-      className={cn("flex min-h-0 shrink-0 flex-col overflow-hidden border-r border-border bg-muted text-sm", className)}
+      // Scrolls vertically when the window is too short for everything; sections keep their height (shrink-0) instead of being squashed.
+      className={cn("flex min-h-0 shrink-0 flex-col overflow-y-auto overflow-x-hidden border-r border-border bg-muted text-sm [&>*]:shrink-0", className)}
       {...props}
     >
       {children}
