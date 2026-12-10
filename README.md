@@ -17,8 +17,8 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 ```
 
 ## Entry points
-- `@chris/ui`: the primitives, layout and general widgets (inputs, cards, auth). Calendar and markdown are also exported here for older imports; new code imports them from the subpaths below (moving the apps over is a planner task).
-- `@chris/ui/calendar`, `@chris/ui/markdown`: calendar views and pickers (date-fns); the Markdown renderer (react-markdown).
+- `@chris/ui`: the primitives, layout and general widgets (inputs, cards, auth). Calendar and markdown are not here: import them from their subpaths.
+- `@chris/ui/calendar`, `@chris/ui/markdown`: calendar views and pickers; the Markdown renderer. Their libraries are optional peers, so an app that uses one installs it: `date-fns` for calendar, `react-markdown` + `remark-gfm` for markdown.
 - `@chris/ui/chat`: chat log, messages, composer, suggestions, choices, diff review, plan card. No backend: the app supplies messages and `onSend`.
 - `@chris/ui/billing`: plan badges and coins, credit donut, pricing cards, top-up card, payment method card, notice panel, and a `PaymentForm` shell. No payment-provider code: the app passes the provider's fields as children and `onSubmit`.
 - `@chris/ui/charts`, `@chris/ui/splash`: as before.

@@ -1,2 +1,2 @@
-// @chris/ui/markdown: Markdown renderer (needs react-markdown + remark-gfm). Also still exported from "@chris/ui" until every app has moved its import here.
+// @chris/ui/markdown: Markdown renderer (needs react-markdown + remark-gfm).
 export { Markdown, type MarkdownProps } from "./markdown";

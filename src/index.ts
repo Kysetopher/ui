@@ -35,21 +35,6 @@ export { Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSearch, Sid
 export { AppShell, type AppShellProps } from "./layout/app-shell";
 export { ButtonGroup, ButtonGroupText } from "./primitives/action/button-group";
 
-// widgets: calendar (needs date-fns)
-export { Calendar, DatePicker, DateRangePicker, type CalendarProps, type DatePickerProps, type DateRangePickerProps, type DateRange } from "./widgets/calendar/date-picker";
-export { CalendarView, type CalendarViewProps } from "./widgets/calendar/calendar-view";
-export { MonthCalendar, type MonthCalendarProps } from "./widgets/calendar/month-calendar";
-export { WeekCalendar, type WeekCalendarProps } from "./widgets/calendar/week-calendar";
-export { DayCalendar, type DayCalendarProps } from "./widgets/calendar/day-calendar";
-export { WeekView, type WeekViewProps } from "./widgets/calendar/week-view";
-export { DayView, type DayViewProps } from "./widgets/calendar/day-view";
-export { TimeGrid, type TimeGridProps } from "./widgets/calendar/time-grid";
-export { EventCard, type EventCardProps } from "./widgets/calendar/event-card";
-export { UpcomingSidebar, type UpcomingSidebarProps } from "./widgets/calendar/upcoming-sidebar";
-export { CalendarLinkProvider } from "./widgets/calendar/link-context";
-export * from "./widgets/calendar/types";
-export { DEFAULT_CALENDAR_LABELS, dayKey, getCategoryColorClass, getEventColorClasses, formatEventWhen, formatTime, formatTimeRange } from "./widgets/calendar/utils";
-
 // input bars + search
 export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea } from "./primitives/form/input-group";
 export { PasswordInput, type PasswordInputProps } from "./primitives/form/password-input";
@@ -62,7 +47,6 @@ export { NewPasswordField, DEFAULT_PASSWORD_RULES, passwordMeetsRules, type NewP
 
 export { ResizeHandle, type ResizeHandleProps } from "./primitives/scroll/resize-handle";
 export { PageHeader, SectionCard } from "./layout/sections";
-export { Markdown, type MarkdownProps } from "./widgets/markdown/markdown";
 
 // layout
 export { ResizableSidebar, type ResizableSidebarProps } from "./layout/resizable-sidebar";
@@ -84,8 +68,6 @@ export { CopyableCell, type CopyableCellProps } from "./widgets/cards/copyable-c
 export { ColorPicker, swatchStyle, type ColorOption, type ColorPickerProps } from "./widgets/inputs/color-picker";
 export { FieldPicker, type FieldOption, type FieldTab, type FieldPickerProps } from "./widgets/inputs/field-picker";
 export { SlideSelector, type SlideSelectorItem, type SlideSelectorProps } from "./widgets/inputs/slide-selector";
-export { DateTimePicker, type DateTimePickerProps } from "./widgets/calendar/date-time-picker";
-export { YearPicker, type YearPickerProps } from "./widgets/calendar/year-picker";
 
 // display
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./primitives/navigation/accordion";

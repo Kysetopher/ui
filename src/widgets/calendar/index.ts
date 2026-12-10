@@ -1,4 +1,4 @@
-// @chris/ui/calendar: month/week/day calendars, pickers, event card (needs date-fns). Also still exported from "@chris/ui" until every app has moved its import here.
+// @chris/ui/calendar: month/week/day calendars, pickers, event card (needs date-fns).
 export { Calendar, DatePicker, DateRangePicker, type CalendarProps, type DatePickerProps, type DateRangePickerProps, type DateRange } from "./date-picker";
 export { CalendarView, type CalendarViewProps } from "./calendar-view";
 export { MonthCalendar, type MonthCalendarProps } from "./month-calendar";
