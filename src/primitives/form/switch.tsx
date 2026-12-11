@@ -9,12 +9,15 @@ export type SwitchProps = {
   /** Middle position: some on, some off. */
   mixed?: boolean;
   title?: string;
+  /** DOM id (e.g. for a <label htmlFor>). */
+  id?: string;
 };
 
 /** An on/off toggle. Clicks don't reach a row or header behind it. */
-export function Switch({ checked, onChange, label, disabled, mixed, title }: SwitchProps) {
+export function Switch({ checked, onChange, label, disabled, mixed, title, id }: SwitchProps) {
   return (
     <button
+      id={id}
       type="button"
       role="switch"
       aria-checked={mixed ? "mixed" : checked}
