@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { startOfDay } from "date-fns";
 import { cn } from "../../lib/cn";
 import { GanttBackground } from "./gantt-background";
@@ -17,6 +17,8 @@ export type GanttProps = TaskTreeOptions & {
   /** Extra task-list columns after the name (duration, slack, warnings…). */
   columns?: GanttColumn[];
   onTaskClick?: (row: Row) => void;
+  /** Right-click on a row (name or bar): open your own menu at `e.clientX/Y`. */
+  onTaskContextMenu?: (row: Row, e: MouseEvent) => void;
   /** Left side of the toolbar (title, legend). The right side holds the zoom controls. `toolbar={false}` hides it. */
   toolbar?: ReactNode | false;
   /** Shown instead of the chart when there are no tasks. */
@@ -50,6 +52,7 @@ export function Gantt({
   dependencies = [],
   columns,
   onTaskClick,
+  onTaskContextMenu,
   toolbar,
   empty,
   startDate,
@@ -131,6 +134,7 @@ export function Gantt({
                 columns={columns}
                 onToggle={toggle}
                 onTaskClick={onTaskClick}
+                onTaskContextMenu={onTaskContextMenu}
                 dataDate={dataDate ?? (today || now)}
               />
             ))}

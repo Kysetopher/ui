@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { GanttRowBar } from "./gantt-bars";
 import { GanttTaskCell } from "./gantt-task-list";
 import type { GanttScale } from "./time-scale";
@@ -13,13 +14,19 @@ export type GanttRowProps = {
   onToggle: (id: string) => void;
   onTaskClick?: (row: Row) => void;
   dataDate?: Date;
+  /** Right-click (anywhere on the row: its name or its bar). */
+  onTaskContextMenu?: (row: Row, e: MouseEvent) => void;
 };
 
 /** One line of the chart: the task cell (pinned left) and its bar on the timeline. */
-export function GanttRow({ row, scale, top, rowHeight, listWidth, columns, onToggle, onTaskClick, dataDate }: GanttRowProps) {
+export function GanttRow({ row, scale, top, rowHeight, listWidth, columns, onToggle, onTaskClick, dataDate, onTaskContextMenu }: GanttRowProps) {
   const click = onTaskClick ? () => onTaskClick(row) : undefined;
   return (
-    <div className="group absolute left-0 flex items-center hover:bg-muted/30" style={{ top, height: rowHeight, width: listWidth + scale.width }}>
+    <div
+      className="group absolute left-0 flex items-center hover:bg-muted/30"
+      style={{ top, height: rowHeight, width: listWidth + scale.width }}
+      onContextMenu={onTaskContextMenu ? (e) => (e.preventDefault(), onTaskContextMenu(row, e)) : undefined}
+    >
       <GanttTaskCell row={row} width={listWidth} columns={columns} onToggle={onToggle} onTaskClick={onTaskClick} />
       <div className="absolute" style={{ left: listWidth, top: 0, height: rowHeight, width: scale.width }}>
         <GanttRowBar row={row} scale={scale} rowHeight={rowHeight} onClick={click} dataDate={dataDate} />
