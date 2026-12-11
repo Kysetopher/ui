@@ -33,6 +33,9 @@ export type GanttProps = TaskTreeOptions & {
   listTitle?: ReactNode;
   /** px per day before zooming; never narrower than fitting the window. */
   dayWidth?: number;
+  /** What to show first, zoomed to fill the timeline. Default: the tasks not yet done (all of them when every
+   * task is done); `false`: the axis at `dayWidth`. "Fit" always zooms out to everything. */
+  focus?: { start: GanttDate; end: GanttDate } | false;
   maxDayWidth?: number;
   className?: string;
 };
@@ -56,7 +59,8 @@ export function Gantt({
   listWidth = 280,
   listTitle,
   dayWidth: defaultDayWidth = 34,
-  maxDayWidth = 400,
+  maxDayWidth = 2400,
+  focus,
   className,
   ...tree
 }: GanttProps) {
@@ -74,7 +78,24 @@ export function Gantt({
     return { first, days: Math.max(1, Math.round((last.getTime() - first.getTime()) / 864e5) + 1) };
   }, [rows, startDate, endDate, today]);
 
-  const zoom = useGanttZoom({ scroller, days: range.days, listWidth, defaultDayWidth, maxDayWidth });
+  const focusDays = useMemo(() => {
+    if (focus === false) return null;
+    let times: number[];
+    if (focus) times = [toDate(focus.start), toDate(focus.end)].flatMap((d) => (d ? [d.getTime()] : []));
+    else {
+      const bars = rows.filter((r) => r.start && (!r.hasChildren || r.collapsed));
+      const active = bars.filter((r) => !r.task.done);
+      times = (active.length ? active : bars).flatMap((r) => [r.start!.getTime(), (r.end ?? r.start)!.getTime()]);
+    }
+    if (times.length === 0) return null;
+    const t0 = range.first.getTime();
+    const from = (Math.min(...times) - t0) / 864e5;
+    const to = (Math.max(...times) - t0) / 864e5;
+    const pad = Math.max((to - from) * 0.08, 1 / 24); // a little room either side, at least an hour
+    return { from: Math.max(0, from - pad), to: Math.min(range.days, to + pad) };
+  }, [focus, rows, range]);
+
+  const zoom = useGanttZoom({ scroller, days: range.days, listWidth, defaultDayWidth, maxDayWidth, focus: focusDays });
   const scale = useMemo(() => createScale(range.first, range.days, zoom.dayWidth), [range, zoom.dayWidth]);
 
   return (
@@ -92,7 +113,7 @@ export function Gantt({
           <div className="relative" style={{ width: listWidth + scale.width, height: headerHeight + rows.length * rowHeight }}>
             <div className="sticky top-0 z-20 flex border-b border-border bg-background" style={{ width: listWidth + scale.width, height: headerHeight }}>
               <GanttTaskListHeader width={listWidth} columns={columns} title={listTitle} />
-              <GanttTimeHeader scale={scale} isNonWorking={isNonWorking} {...zoom.headerHandlers} />
+              <GanttTimeHeader scale={scale} isNonWorking={isNonWorking} stickyLeft={listWidth} {...zoom.headerHandlers} />
             </div>
             <GanttBackground scale={scale} rows={rows} dependencies={dependencies} rowHeight={rowHeight} top={headerHeight} left={listWidth} isNonWorking={isNonWorking} today={today} />
             {rows.map((row) => (

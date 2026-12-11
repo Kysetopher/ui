@@ -9,12 +9,15 @@ export type GanttZoomOptions = {
   /** px per day before any zooming. */
   defaultDayWidth?: number;
   maxDayWidth?: number;
+  /** Days from the axis start to show first (zoomed to fill the timeline, scrolled to it). Applied once, when the
+   * chart first has a width; `fit()` still shows everything. */
+  focus?: { from: number; to: number } | null;
 };
 
 /** Zoom = px per day. It never goes narrower than "every day fits the window"; wider scrolls sideways.
  * Dragging the date header stretches the scale (the date at the left edge stays, the grabbed date follows the
  * pointer); Ctrl + wheel zooms around the pointer; `fit()` zooms out to everything. */
-export function useGanttZoom({ scroller, days, listWidth, defaultDayWidth = 34, maxDayWidth = 400 }: GanttZoomOptions) {
+export function useGanttZoom({ scroller, days, listWidth, defaultDayWidth = 34, maxDayWidth = 2400, focus }: GanttZoomOptions) {
   const [zoom, setZoom] = useState<number | null>(null);
   const [viewWidth, setViewWidth] = useState(0);
   const pendingScroll = useRef<number | null>(null);
@@ -45,6 +48,15 @@ export function useGanttZoom({ scroller, days, listWidth, defaultDayWidth = 34, 
   }, []);
 
   const fit = useCallback(() => zoomTo(0, 0), [zoomTo]);
+
+  // the first view: the focus span across the timeline
+  const focused = useRef(false);
+  useLayoutEffect(() => {
+    if (focused.current || !focus || viewWidth <= listWidth || focus.to <= focus.from) return;
+    focused.current = true;
+    const w = (viewWidth - listWidth) / (focus.to - focus.from);
+    zoomTo(w, focus.from * Math.min(maxDayWidth, Math.max(fitWidth, w)));
+  }, [focus, viewWidth, listWidth, fitWidth, maxDayWidth, zoomTo]);
 
   /** Zoom by a factor around the middle of the visible timeline. */
   const zoomBy = useCallback(
