@@ -14,6 +14,7 @@
     "./calendar": "./src/widgets/calendar/index.ts",
     "./markdown": "./src/widgets/markdown/index.ts",
     "./table": "./src/widgets/table/index.ts",
+    "./gantt": "./src/widgets/gantt/index.ts",
     "./audio": "./src/widgets/audio/index.ts"
   },
   "files": [

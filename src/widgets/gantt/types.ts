@@ -1,0 +1,59 @@
+import type { ReactNode } from "react";
+
+/** Dates may be Date objects or ISO strings ("2026-12-11" or "2026-12-11T09:00"). */
+export type GanttDate = Date | string;
+
+/** How a dependency ties its two tasks: Finish-to-Start (the usual), Start-to-Start, Finish-to-Finish, Start-to-Finish. */
+export type GanttLinkType = "FS" | "SS" | "FF" | "SF";
+
+export type GanttTask = {
+  id: string;
+  name: string;
+  /** Parent task id: the Gantt draws the tasks as a tree; a task with children is a summary. */
+  parentId?: string | null;
+  /** The bar. A summary without dates spans its children. A task without a start has a row but no bar. */
+  start?: GanttDate | null;
+  end?: GanttDate | null;
+  /** Drawn as a diamond at `start`. Default: a leaf whose start equals its end. */
+  milestone?: boolean;
+  /** 0…1, shaded inside the bar. */
+  percentDone?: number;
+  /** On the critical path: bar and links drawn in the danger colour. */
+  critical?: boolean;
+  /** Latest finish that doesn't delay the project (total slack), drawn as a thin tail after the bar. */
+  slackEnd?: GanttDate | null;
+  /** Finished: name struck through, bar faded. */
+  done?: boolean;
+  /** Hover text for the bar; defaults to the name and the dates. */
+  tooltip?: string;
+};
+
+export type GanttDependency = {
+  /** Predecessor task id. */
+  from: string;
+  /** Successor task id. */
+  to: string;
+  type?: GanttLinkType;
+};
+
+/** A task as drawn: its place in the tree and its resolved dates. */
+export type GanttRow = {
+  task: GanttTask;
+  index: number;
+  depth: number;
+  hasChildren: boolean;
+  collapsed: boolean;
+  start: Date | null;
+  end: Date | null;
+  slackEnd: Date | null;
+  milestone: boolean;
+};
+
+/** An extra column in the task list, after the name. */
+export type GanttColumn = {
+  id: string;
+  header?: ReactNode;
+  width: number;
+  align?: "left" | "right" | "center";
+  render: (row: GanttRow) => ReactNode;
+};

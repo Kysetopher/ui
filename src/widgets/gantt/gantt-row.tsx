@@ -1,0 +1,28 @@
+import { GanttRowBar } from "./gantt-bars";
+import { GanttTaskCell } from "./gantt-task-list";
+import type { GanttScale } from "./time-scale";
+import type { GanttColumn, GanttRow as Row } from "./types";
+
+export type GanttRowProps = {
+  row: Row;
+  scale: GanttScale;
+  top: number;
+  rowHeight: number;
+  listWidth: number;
+  columns?: GanttColumn[];
+  onToggle: (id: string) => void;
+  onTaskClick?: (row: Row) => void;
+};
+
+/** One line of the chart: the task cell (pinned left) and its bar on the timeline. */
+export function GanttRow({ row, scale, top, rowHeight, listWidth, columns, onToggle, onTaskClick }: GanttRowProps) {
+  const click = onTaskClick ? () => onTaskClick(row) : undefined;
+  return (
+    <div className="group absolute left-0 flex items-center hover:bg-muted/30" style={{ top, height: rowHeight, width: listWidth + scale.width }}>
+      <GanttTaskCell row={row} width={listWidth} columns={columns} onToggle={onToggle} onTaskClick={onTaskClick} />
+      <div className="absolute" style={{ left: listWidth, top: 0, height: rowHeight, width: scale.width }}>
+        <GanttRowBar row={row} scale={scale} rowHeight={rowHeight} onClick={click} />
+      </div>
+    </div>
+  );
+}

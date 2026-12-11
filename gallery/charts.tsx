@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import type { ReactNode } from "react";
 import "./gallery.css";
-import { AreaChart, BarChart, ForecastCone, GanttChart, Heatmap, MechanismFlowGraph, PieChart, RadarChart, RingGauge, StackedAreaChart, TimelineGraph } from "../src/charts";
+import { AreaChart, BarChart, ForecastCone, Heatmap, MechanismFlowGraph, PieChart, RadarChart, RingGauge, StackedAreaChart, TimelineGraph } from "../src/charts";
 
 const d = (m: number, day = 1) => new Date(2026, m, day);
 const Card = ({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) => (
@@ -62,14 +62,6 @@ createRoot(document.getElementById("root")!).render(
       <RadarChart height={260} data={[
         { id: "Now", points: [{ key: "a", label: "Speed", value: 70 }, { key: "b", label: "Cost", value: 45 }, { key: "c", label: "Quality", value: 85 }, { key: "d", label: "Reach", value: 55 }, { key: "e", label: "Risk", value: 30 }] },
         { id: "Goal", points: [{ key: "a", label: "Speed", value: 90 }, { key: "b", label: "Cost", value: 70 }, { key: "c", label: "Quality", value: 95 }, { key: "d", label: "Reach", value: 80 }, { key: "e", label: "Risk", value: 60 }] },
-      ]} />
-    </Card>
-    <Card title="GanttChart">
-      <GanttChart height={220} tasks={[
-        { id: "1", label: "Research", start: d(0), end: d(2), group: "Plan" },
-        { id: "2", label: "Design", start: d(1, 15), end: d(3, 10), group: "Plan" },
-        { id: "3", label: "Build", start: d(3), end: d(6), group: "Ship" },
-        { id: "4", label: "Launch", start: d(6), end: d(7), group: "Ship" },
       ]} />
     </Card>
     <Card title="ForecastCone">
