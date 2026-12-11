@@ -3,27 +3,62 @@ import { cn } from "../../lib/cn";
 import type { GanttScale } from "./time-scale";
 import type { GanttRow } from "./types";
 
-type BarProps = { row: GanttRow; scale: GanttScale; rowHeight: number; onClick?: () => void };
+type BarProps = {
+  row: GanttRow;
+  scale: GanttScale;
+  rowHeight: number;
+  onClick?: () => void;
+  /** The data date: actual work is drawn up to it while a task is in progress. */
+  dataDate?: Date;
+};
 
 const when = (d: Date | null) => (d ? format(d, "EEE MMM d HH:mm") : "");
 const tooltipOf = (row: GanttRow) => row.task.tooltip ?? `${row.task.name}: ${when(row.start)}${row.milestone ? "" : ` → ${when(row.end)}`}`;
 
-/** A task's bar, with its percent done shaded in. */
-export function GanttTaskBar({ row, scale, rowHeight, onClick }: BarProps) {
+/** The part of a bar that is actual work: from the actual start to the actual finish, or to the data date. */
+function actualSpan(row: GanttRow, dataDate?: Date): [Date, Date] | null {
+  if (!row.actualStart) return null;
+  const end = row.actualEnd ?? (dataDate && row.end ? new Date(Math.min(dataDate.getTime(), row.end.getTime())) : dataDate);
+  return end && end > row.actualStart ? [row.actualStart, end] : null;
+}
+
+/** A task's bar: actual work (before the data date) solid, the forecast after it in the task colour; without
+ * actuals, its percent done shaded in. */
+export function GanttTaskBar({ row, scale, rowHeight, onClick, dataDate }: BarProps) {
   if (!row.start) return null;
   const left = scale.x(row.start);
   const right = row.end ? scale.x(row.end) : left;
   const { critical, done, percentDone = 0 } = row.task;
+  const actual = actualSpan(row, dataDate);
   return (
     <button
       type="button"
       onClick={onClick}
-      className={cn("absolute h-4 overflow-hidden rounded-sm", critical ? "bg-destructive" : "bg-primary", done && "opacity-50")}
+      className={cn("absolute h-4 overflow-hidden rounded-sm", critical ? "bg-destructive" : "bg-primary", done && "opacity-60")}
       style={{ left, width: Math.max(right - left, 3), top: rowHeight / 2 - 8 }}
       title={tooltipOf(row)}
     >
-      {percentDone > 0 && <span className="block h-full bg-black/25" style={{ width: `${Math.min(percentDone, 1) * 100}%` }} />}
+      {actual ? (
+        <span className="absolute inset-y-0 bg-foreground/60" style={{ left: scale.x(actual[0]) - left, width: Math.max(scale.x(actual[1]) - scale.x(actual[0]), 1) }} />
+      ) : (
+        percentDone > 0 && <span className="block h-full bg-black/25" style={{ width: `${Math.min(percentDone, 1) * 100}%` }} />
+      )}
     </button>
+  );
+}
+
+/** The baseline: a thin bar under the task's bar, where the saved plan had it. */
+export function GanttBaselineBar({ row, scale, rowHeight }: Omit<BarProps, "onClick">) {
+  if (!row.baselineStart) return null;
+  const left = scale.x(row.baselineStart);
+  const right = row.baselineEnd ? scale.x(row.baselineEnd) : left;
+  const when2 = `${when(row.baselineStart)}${row.baselineEnd && !row.milestone ? ` → ${when(row.baselineEnd)}` : ""}`;
+  return (
+    <div
+      className="absolute h-1 rounded-sm bg-foreground/35"
+      style={{ left, width: Math.max(right - left, 3), top: rowHeight / 2 + 9 }}
+      title={`Baseline: ${when2}`}
+    />
   );
 }
 
@@ -68,12 +103,20 @@ export function GanttSlackTail({ row, scale, rowHeight }: Omit<BarProps, "onClic
 /** Whichever of the above the row needs. */
 export function GanttRowBar(props: BarProps) {
   const { row } = props;
-  if (row.hasChildren) return <GanttSummaryBar {...props} />;
-  if (row.milestone) return <GanttMilestone {...props} />;
-  return (
+  const bar = row.hasChildren ? (
+    <GanttSummaryBar {...props} />
+  ) : row.milestone ? (
+    <GanttMilestone {...props} />
+  ) : (
     <>
       <GanttSlackTail {...props} />
       <GanttTaskBar {...props} />
+    </>
+  );
+  return (
+    <>
+      <GanttBaselineBar {...props} />
+      {bar}
     </>
   );
 }

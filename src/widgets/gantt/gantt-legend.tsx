@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn";
 
-export type GanttLegendItem = { kind: "task" | "critical" | "summary" | "milestone" | "slack"; label: string };
+export type GanttLegendItem = { kind: "task" | "critical" | "summary" | "milestone" | "slack" | "actual" | "baseline"; label: string };
 
 export const DEFAULT_GANTT_LEGEND: GanttLegendItem[] = [
   { kind: "task", label: "planned" },
@@ -14,6 +14,8 @@ const swatch: Record<GanttLegendItem["kind"], string> = {
   summary: "h-1.5 w-5 rounded-sm bg-foreground/70",
   milestone: "mx-1 size-2.5 rotate-45 bg-primary",
   slack: "h-1 w-5 bg-muted-foreground/50",
+  actual: "h-2.5 w-5 rounded-sm bg-foreground/60",
+  baseline: "h-1 w-5 rounded-sm bg-foreground/35",
 };
 
 /** What the marks mean, drawn with the same styles as the chart. */

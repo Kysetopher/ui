@@ -52,11 +52,31 @@ export function useTaskTree(tasks: GanttTask[], { collapsed: controlled, onColla
       return out;
     };
 
+    // the baseline the same way: own dates, or a summary's children's span
+    const base = new Map<string, [Date | null, Date | null]>();
+    const baseOf = (t: GanttTask): [Date | null, Date | null] => {
+      const hit = base.get(t.id);
+      if (hit) return hit;
+      let s = toDate(t.baselineStart);
+      let e = toDate(t.baselineEnd) ?? s;
+      if (!s) {
+        for (const c of children.get(t.id) ?? []) {
+          const [cs, ce] = baseOf(c);
+          if (cs && (!s || cs < s)) s = cs;
+          if (ce && (!e || ce > e)) e = ce;
+        }
+      }
+      const result: [Date | null, Date | null] = [s, e];
+      base.set(t.id, result);
+      return result;
+    };
+
     const out: GanttRow[] = [];
     const walk = (list: GanttTask[], depth: number) => {
       for (const task of list) {
         const kids = children.get(task.id) ?? [];
         const [start, end] = spanOf(task);
+        const [baselineStart, baselineEnd] = baseOf(task);
         const isCollapsed = collapsed.has(task.id);
         out.push({
           task,
@@ -68,6 +88,10 @@ export function useTaskTree(tasks: GanttTask[], { collapsed: controlled, onColla
           end,
           slackEnd: toDate(task.slackEnd),
           milestone: task.milestone ?? (kids.length === 0 && !!start && !!end && start.getTime() === end.getTime()),
+          actualStart: toDate(task.actualStart),
+          actualEnd: toDate(task.actualEnd),
+          baselineStart,
+          baselineEnd,
         });
         if (!isCollapsed) walk(kids, depth + 1);
       }

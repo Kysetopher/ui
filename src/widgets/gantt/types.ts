@@ -24,6 +24,14 @@ export type GanttTask = {
   slackEnd?: GanttDate | null;
   /** Finished: name struck through, bar faded. */
   done?: boolean;
+  /** What really happened (before the data date): the part of the bar from `actualStart` to `actualEnd` (or to
+   * the data date, while in progress) is drawn as actual work; the rest is the forecast. */
+  actualStart?: GanttDate | null;
+  actualEnd?: GanttDate | null;
+  /** The saved plan to compare against: a thin bar under the task's bar. Summaries without one span their
+   * children's. */
+  baselineStart?: GanttDate | null;
+  baselineEnd?: GanttDate | null;
   /** Hover text for the bar; defaults to the name and the dates. */
   tooltip?: string;
 };
@@ -47,6 +55,10 @@ export type GanttRow = {
   end: Date | null;
   slackEnd: Date | null;
   milestone: boolean;
+  actualStart: Date | null;
+  actualEnd: Date | null;
+  baselineStart: Date | null;
+  baselineEnd: Date | null;
 };
 
 /** An extra column in the task list, after the name. */

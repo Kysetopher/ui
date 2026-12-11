@@ -12,16 +12,17 @@ export type GanttRowProps = {
   columns?: GanttColumn[];
   onToggle: (id: string) => void;
   onTaskClick?: (row: Row) => void;
+  dataDate?: Date;
 };
 
 /** One line of the chart: the task cell (pinned left) and its bar on the timeline. */
-export function GanttRow({ row, scale, top, rowHeight, listWidth, columns, onToggle, onTaskClick }: GanttRowProps) {
+export function GanttRow({ row, scale, top, rowHeight, listWidth, columns, onToggle, onTaskClick, dataDate }: GanttRowProps) {
   const click = onTaskClick ? () => onTaskClick(row) : undefined;
   return (
     <div className="group absolute left-0 flex items-center hover:bg-muted/30" style={{ top, height: rowHeight, width: listWidth + scale.width }}>
       <GanttTaskCell row={row} width={listWidth} columns={columns} onToggle={onToggle} onTaskClick={onTaskClick} />
       <div className="absolute" style={{ left: listWidth, top: 0, height: rowHeight, width: scale.width }}>
-        <GanttRowBar row={row} scale={scale} rowHeight={rowHeight} onClick={click} />
+        <GanttRowBar row={row} scale={scale} rowHeight={rowHeight} onClick={click} dataDate={dataDate} />
       </div>
     </div>
   );

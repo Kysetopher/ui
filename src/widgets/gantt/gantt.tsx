@@ -26,6 +26,8 @@ export type GanttProps = TaskTreeOptions & {
   endDate?: GanttDate;
   /** Today line position; `false` hides it. */
   today?: Date | false;
+  /** The data date (status date): actual work is drawn up to it. Default: `today`, else now. */
+  dataDate?: Date;
   isNonWorking?: (d: Date) => boolean;
   rowHeight?: number;
   headerHeight?: number;
@@ -53,6 +55,7 @@ export function Gantt({
   startDate,
   endDate,
   today,
+  dataDate,
   isNonWorking = isWeekend,
   rowHeight = 30,
   headerHeight = 36,
@@ -65,6 +68,7 @@ export function Gantt({
   ...tree
 }: GanttProps) {
   const { rows, toggle } = useTaskTree(tasks, tree);
+  const now = useMemo(() => new Date(), [tasks]); // eslint-disable-line react-hooks/exhaustive-deps -- refreshed with the data
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
 
   const range = useMemo(() => {
@@ -127,6 +131,7 @@ export function Gantt({
                 columns={columns}
                 onToggle={toggle}
                 onTaskClick={onTaskClick}
+                dataDate={dataDate ?? (today || now)}
               />
             ))}
           </div>
