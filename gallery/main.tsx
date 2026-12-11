@@ -39,7 +39,8 @@ function MenuDemo() {
     { label: "Copy", icon: "copy" as const, shortcut: "Ctrl+C" },
     { separator: true },
     { label: "Send to", icon: "arrow-up-right" as const, submenu: [{ label: "Desktop" }, { label: "Downloads" }] },
-    { label: "Delete", icon: "trash-2" as const, disabled: true },
+    { label: "Rename", icon: "pencil" as const, disabled: true },
+    { label: "Delete", icon: "trash-2" as const, danger: true },
   ];
   return (
     <div className="flex items-center gap-3">

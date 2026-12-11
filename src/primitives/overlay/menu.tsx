@@ -12,6 +12,8 @@ export type MenuItem = {
   icon?: IconName | ReactNode;
   shortcut?: string;
   disabled?: boolean;
+  /** Red, for actions that delete or clear. */
+  danger?: boolean;
   /** A divider line (no label needed). */
   separator?: boolean;
   /** Nested items open a submenu. */
@@ -29,10 +31,13 @@ function Scrolling({ children }: { children: ReactNode }) {
 const ROW =
   "flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
 
-function ItemIcon({ icon }: { icon?: MenuItem["icon"] }) {
+const DANGER = "text-destructive data-[highlighted]:bg-destructive data-[highlighted]:text-destructive-foreground";
+
+function ItemIcon({ icon, danger }: { icon?: MenuItem["icon"]; danger?: boolean }) {
+  const tone = danger ? "" : "text-muted-foreground";
   if (!icon) return <span className="size-icon shrink-0" />;
-  if (typeof icon === "string") return <Icon name={icon as IconName} className="text-muted-foreground" />;
-  return <span className="flex size-icon shrink-0 items-center justify-center text-muted-foreground">{isValidElement(icon) ? icon : null}</span>;
+  if (typeof icon === "string") return <Icon name={icon as IconName} className={tone} />;
+  return <span className={cn("flex size-icon shrink-0 items-center justify-center", tone)}>{isValidElement(icon) ? icon : null}</span>;
 }
 
 function Rows({ items }: { items: MenuItem[] }) {
@@ -45,7 +50,7 @@ function Rows({ items }: { items: MenuItem[] }) {
         if (it.separator) return <DropdownMenu.Separator key={key} className="-mx-1 my-1 h-px bg-border" />;
         const body = (
           <>
-            {anyIcon && <ItemIcon icon={it.icon} />}
+            {anyIcon && <ItemIcon icon={it.icon} danger={it.danger} />}
             <span className="min-w-0 flex-1 truncate">{it.label}</span>
             {it.shortcut && <span className="text-xs text-muted-foreground">{it.shortcut}</span>}
           </>
@@ -66,7 +71,7 @@ function Rows({ items }: { items: MenuItem[] }) {
           );
         }
         return (
-          <DropdownMenu.Item key={key} disabled={it.disabled} onSelect={() => it.onSelect?.()} className={ROW}>
+          <DropdownMenu.Item key={key} disabled={it.disabled} onSelect={() => it.onSelect?.()} className={cn(ROW, it.danger && DANGER)}>
             {body}
           </DropdownMenu.Item>
         );

@@ -9,17 +9,20 @@ export type PasswordInputProps = Omit<ComponentProps<"input">, "type"> & {
   invalid?: boolean;
   /** Class for the surrounding bar. */
   groupClassName?: string;
+  /** Label of the toggle while hidden / shown (for translations, or to tell two fields apart). */
+  showLabel?: string;
+  hideLabel?: string;
 };
 
 /** A password field with a lock icon and a show/hide toggle. */
-export function PasswordInput({ defaultVisible = false, invalid, groupClassName, className, ...props }: PasswordInputProps) {
+export function PasswordInput({ defaultVisible = false, invalid, groupClassName, showLabel = "Show password", hideLabel = "Hide password", className, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(defaultVisible);
   return (
     <InputGroup invalid={invalid} className={groupClassName}>
       <InputGroupAddon><Icon name="lock" /></InputGroupAddon>
       <InputGroupInput {...props} type={visible ? "text" : "password"} className={cn("pl-0", className)} />
       <InputGroupAddon align="end">
-        <InputGroupButton aria-label={visible ? "Hide password" : "Show password"} onClick={() => setVisible((v) => !v)}>
+        <InputGroupButton aria-label={visible ? hideLabel : showLabel} title={visible ? hideLabel : showLabel} onClick={() => setVisible((v) => !v)}>
           <Icon name={visible ? "eye-off" : "eye"} />
         </InputGroupButton>
       </InputGroupAddon>

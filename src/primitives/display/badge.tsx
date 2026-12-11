@@ -17,7 +17,7 @@ export type BadgeTone = keyof typeof TONES;
 export type BadgeProps = {
   tone?: BadgeTone;
   icon?: IconName;
-  /** Makes it a removable tag: adds a trash button that calls this. */
+  /** Makes it a removable tag: adds an ✕ button that calls this. */
   onRemove?: () => void;
   removeLabel?: string;
   className?: string;
@@ -42,9 +42,9 @@ export function Badge({ tone = "neutral", icon, onRemove, removeLabel = "Remove"
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="flex size-5 items-center justify-center transition-colors hover:bg-destructive hover:text-destructive-foreground"
+          className="flex size-5 items-center justify-center transition-colors hover:bg-accent hover:text-foreground"
         >
-          <Icon name="trash-2" size="sm" />
+          <Icon name="x" size="sm" />
         </button>
       )}
     </span>
