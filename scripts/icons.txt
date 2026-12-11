@@ -143,9 +143,5 @@ shuffle
 zoom-out
 music
 share-2
-bar-chart-3
-clapperboard
 disc
-laptop
 star
-wrench

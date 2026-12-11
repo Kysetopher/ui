@@ -9,7 +9,7 @@ export type BannerHeaderProps = ComponentProps<"h1"> & {
 };
 
 /** A large hero heading with a soft text glow. */
-export function BannerHeader({ className, style, glowBlur = 5, glowColor = "var(--foreground)", ...props }: BannerHeaderProps) {
+export function BannerHeader({ className, style, glowBlur = 5, glowColor = "var(--color-foreground)", ...props }: BannerHeaderProps) {
   return (
     <h1
       className={cn("text-4xl font-bold md:text-6xl", className)}
