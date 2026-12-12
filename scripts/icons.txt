@@ -145,3 +145,6 @@ music
 share-2
 disc
 star
+
+# animated (set:name), for <AnimatedIcon>
+svg-spinners:3-dots-bounce

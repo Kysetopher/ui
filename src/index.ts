@@ -1,6 +1,6 @@
 export { cn } from "./lib/cn";
-export { Icon, type IconProps } from "./primitives/display/icon";
-export { iconNames, type IconName } from "./lib/icons";
+export { AnimatedIcon, Icon, type AnimatedIconProps, type IconProps } from "./primitives/display/icon";
+export { animatedIconNames, iconNames, type AnimatedIconName, type IconName } from "./lib/icons";
 export { Button, buttonClass, type ButtonProps, type ButtonVariant, type ButtonSize } from "./primitives/action/button";
 export { NavItem, type NavItemProps } from "./primitives/navigation/nav-item";
 export { Input, type InputProps } from "./primitives/form/input";

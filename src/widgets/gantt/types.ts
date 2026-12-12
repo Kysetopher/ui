@@ -24,6 +24,8 @@ export type GanttTask = {
   slackEnd?: GanttDate | null;
   /** Finished: name struck through, bar faded. */
   done?: boolean;
+  /** Someone (an agent) is working on it right now: an animated icon before its name. */
+  working?: boolean;
   /** What really happened (before the data date): the part of the bar from `actualStart` to `actualEnd` (or to
    * the data date, while in progress) is drawn as actual work; the rest is the forecast. */
   actualStart?: GanttDate | null;
