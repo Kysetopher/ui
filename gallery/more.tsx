@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { useState, type ReactNode } from "react";
 import "./gallery.css";
 import { Button as GButton, Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger, PhoneInput, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, Segmented } from "../src";
-import { DateTimePicker, YearPicker } from "../src/widgets/calendar";
+import { DateTimePicker, TimePicker, YearPicker } from "../src/widgets/calendar";
 import { CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethodMini, PlanBadge, PricingCards, TopupCard } from "../src/widgets/billing";
 import { ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, DiffReview, PlanCard } from "../src/widgets/chat";
 import { SPLASHES, Splash } from "../src/splash";
@@ -129,6 +129,7 @@ function App() {
   const [color, setColor] = useState<string | undefined>("#3b82f6");
   const [field, setField] = useState<string | undefined>("age");
   const [year, setYear] = useState<number | undefined>();
+  const [time, setTime] = useState<string | null>("09:30");
   const [radio, setRadio] = useState("b");
   const [q, setQ] = useState("");
   document.documentElement.dataset.theme = theme;
@@ -137,7 +138,7 @@ function App() {
       <div className="flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">Theme</span><Segmented value={theme} onChange={setTheme} options={THEMES.map((t) => ({ value: t, label: t }))} /></div>
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="PhoneInput"><PhoneInput value={phone} onValueChange={setPhone} /><p className="mt-2 text-xs text-muted-foreground">{phone || "(empty)"}</p></Card>
-        <Card title="DateTimePicker · YearPicker"><div className="flex gap-2"><DateTimePicker /><YearPicker value={year} onChange={setYear} className="w-32" /></div></Card>
+        <Card title="DateTimePicker · TimePicker · YearPicker"><div className="flex gap-2"><DateTimePicker /><TimePicker value={time} onChange={setTime} /><YearPicker value={year} onChange={setYear} className="w-32" /></div></Card>
         <Card title="TagSelect"><TagSelect options={TAGS} value={tags} onChange={setTags} /></Card>
         <Card title="RadioGroup · RadioCard">
           <RadioGroup value={radio} onValueChange={setRadio}>

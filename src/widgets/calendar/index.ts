@@ -12,5 +12,5 @@ export { UpcomingSidebar, type UpcomingSidebarProps } from "./upcoming-sidebar";
 export { CalendarLinkProvider } from "./link-context";
 export * from "./types";
 export { DEFAULT_CALENDAR_LABELS, dayKey, getCategoryColorClass, getEventColorClasses, formatEventWhen, formatTime, formatTimeRange } from "./utils";
-export { DateTimePicker, type DateTimePickerProps } from "./date-time-picker";
+export { DateTimePicker, TimePicker, type DateTimePickerProps, type TimePickerProps } from "./date-time-picker";
 export { YearPicker, type YearPickerProps } from "./year-picker";
