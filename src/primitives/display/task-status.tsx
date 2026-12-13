@@ -1,4 +1,3 @@
-import { cn } from "../../lib/cn";
 import type { AnimatedIconName, IconName } from "../../lib/icons";
 import { AnimatedIcon, Icon } from "./icon";
 
