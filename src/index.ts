@@ -1,5 +1,6 @@
 export { cn } from "./lib/cn";
 export { AnimatedIcon, Icon, type AnimatedIconProps, type IconProps } from "./primitives/display/icon";
+export { TASK_STATUSES, TaskStatusIcon, canToggle, isBuildActive, taskStatusLabel, type TaskStatus, type TaskStatusIconProps } from "./primitives/display/task-status";
 export { animatedIconNames, iconNames, type AnimatedIconName, type IconName } from "./lib/icons";
 export { Button, buttonClass, type ButtonProps, type ButtonVariant, type ButtonSize } from "./primitives/action/button";
 export { NavItem, type NavItemProps } from "./primitives/navigation/nav-item";

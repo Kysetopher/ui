@@ -1,3 +1,4 @@
+import { TaskStatusIcon, taskStatusLabel } from "../../primitives/display/task-status";
 import type { ReactNode } from "react";
 import { AnimatedIcon, Icon } from "../../primitives/display/icon";
 import { cn } from "../../lib/cn";
@@ -51,7 +52,15 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
       style={{ width, paddingLeft: 8 + row.depth * indent }}
     >
       <GanttTreeToggle row={row} onToggle={onToggle} />
-      {task.working && !task.done && <AnimatedIcon name="svg-spinners:3-dots-bounce" size="sm" aria-label="In progress now" />}
+      {task.status ? (
+        !row.hasChildren && (
+          <span className="flex shrink-0 text-muted-foreground" title={taskStatusLabel(task.status, task.statusDetail)}>
+            <TaskStatusIcon status={task.status} detail={task.statusDetail} working={task.working} />
+          </span>
+        )
+      ) : (
+        task.working && !task.done && <AnimatedIcon name="svg-spinners:3-dots-bounce" size="sm" aria-label="In progress now" />
+      )}
       <button
         type="button"
         onClick={() => onTaskClick?.(row)}

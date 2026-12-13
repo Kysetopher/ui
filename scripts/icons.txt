@@ -146,6 +146,7 @@ share-2
 disc
 star
 circle-pause
+circle-play
 circle-dashed
 circle-dot
 circle-x

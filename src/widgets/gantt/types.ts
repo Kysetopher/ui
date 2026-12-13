@@ -1,3 +1,4 @@
+import type { TaskStatus } from "../../primitives/display/task-status";
 import type { ReactNode } from "react";
 
 /** Dates may be Date objects or ISO strings ("2026-12-11" or "2026-12-11T09:00"). */
@@ -26,6 +27,10 @@ export type GanttTask = {
   done?: boolean;
   /** Someone (an agent) is working on it right now: an animated icon before its name. */
   working?: boolean;
+  /** Its progress status (one icon before its name: TaskStatusIcon); when given, it replaces the working icon. */
+  status?: TaskStatus;
+  /** Detail for the status's label, e.g. "34/120 built". */
+  statusDetail?: string | null;
   /** What really happened (before the data date): the part of the bar from `actualStart` to `actualEnd` (or to
    * the data date, while in progress) is drawn as actual work; the rest is the forecast. */
   actualStart?: GanttDate | null;
