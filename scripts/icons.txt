@@ -145,6 +145,17 @@ music
 share-2
 disc
 star
+circle-pause
+circle-dashed
+circle-dot
+circle-x
+circle-arrow-left
 
 # animated (set:name), for <AnimatedIcon>
 svg-spinners:3-dots-bounce
+svg-spinners:pulse-rings-2
+svg-spinners:bars-scale
+svg-spinners:wind-toy
+svg-spinners:180-ring
+svg-spinners:pulse-2
+svg-spinners:ring-resize
