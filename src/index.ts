@@ -89,3 +89,6 @@ export { IconListItem, type IconListItemProps } from "./primitives/display/icon-
 export { SocialLink, SocialLinks, type SocialLinkItem, type SocialLinkProps } from "./primitives/display/social-link";
 export { YouTubeEmbed, type YouTubeEmbedProps } from "./primitives/display/youtube-embed";
 export { LogoLinkCard, type LogoLinkCardProps } from "./widgets/cards/logo-link-card";
+
+// App map: views, surfaces and tools describe themselves (scripts/ui-map-app.mjs compiles them; ~/system/docs/system-map.md)
+export { defineHelp, defineTool, type HelpEntry, type HelpId, type HelpKind, type ToolDeclaration, type ToolTier, type ToolTouch } from "./help/define";

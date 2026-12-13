@@ -15,17 +15,20 @@
     "./markdown": "./src/widgets/markdown/index.ts",
     "./table": "./src/widgets/table/index.ts",
     "./gantt": "./src/widgets/gantt/index.ts",
-    "./audio": "./src/widgets/audio/index.ts"
+    "./audio": "./src/widgets/audio/index.ts",
+    "./help": "./src/help/define.ts"
   },
   "files": [
     "src",
-    "ui.css"
+    "ui.css",
+    "scripts/ui-map-app.mjs"
   ],
   "scripts": {
     "gallery": "vite --config gallery/vite.config.ts",
     "gallery:build": "vite build --config gallery/vite.config.ts",
     "check": "tsc --noEmit",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.mjs",
+    "test:map": "node --test scripts/ui-map-app.test.mjs"
   },
   "peerDependencies": {
     "@tanstack/react-table": "^8",
@@ -93,5 +96,8 @@
     "remark-gfm": {
       "optional": true
     }
+  },
+  "bin": {
+    "ui-map-app": "scripts/ui-map-app.mjs"
   }
 }
