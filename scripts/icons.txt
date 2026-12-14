@@ -190,6 +190,7 @@ folder-sync
 funnel
 gallery-horizontal
 git-branch
+git-commit-horizontal
 git-compare-arrows
 github
 grid-2x2
