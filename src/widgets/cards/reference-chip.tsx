@@ -149,7 +149,7 @@ export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "cente
         </button>
       </HoverCardTrigger>
       <HoverCardContent align={align} side={side} className="w-[26rem] max-w-[90vw] border-0 bg-transparent p-0 shadow-none">
-        <ReferenceCard reference={r} showFavicon={showFavicon} className="shadow-lg" />
+        <ReferenceCard reference={r} showFavicon={showFavicon} className="shadow-popup" />
       </HoverCardContent>
     </HoverCard>
   );

@@ -23,7 +23,7 @@ export type MenuItem = {
   onSelect?: () => void;
 };
 
-const PANEL = "z-[70] min-w-48 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-xl";
+const PANEL = "z-[70] min-w-48 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-popup";
 /** The rows of a menu panel; scrolls (SimpleBar, like every scroller) when taller than 70% of the window. */
 function Scrolling({ children }: { children: ReactNode }) {
   return <ScrollArea className="max-h-[calc(70vh-0.5rem)]">{children}</ScrollArea>;

@@ -166,7 +166,7 @@ export function PathBar({
             className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           />
           {shown && (
-            <ScrollArea className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 rounded-md border border-border bg-card shadow-lg">
+            <ScrollArea className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 rounded-md border border-border bg-card shadow-popup">
             <div ref={list} id={listId} role="listbox" className="p-1">
               {suggestions.map((s, i) => (
                 <div

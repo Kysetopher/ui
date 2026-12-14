@@ -23,7 +23,7 @@ export function Tooltip({ content, children, side = "top", className }: TooltipP
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className={cn("z-50 max-w-xs rounded-md bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg", className)}
+          className={cn("z-50 max-w-xs rounded-md bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-popup", className)}
         >
           {content}
         </TooltipPrimitive.Content>

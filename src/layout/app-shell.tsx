@@ -38,7 +38,7 @@ export function AppShell({ sidebar, mobileTitle, className, children, ...props }
           <div
             className={cn(
               "md:contents",
-              "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:flex max-md:w-72 max-md:max-w-[85vw] max-md:shadow-2xl max-md:transition-transform max-md:duration-200",
+              "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:flex max-md:w-72 max-md:max-w-[85vw] max-md:shadow-popup max-md:transition-transform max-md:duration-200",
               "max-md:[&>aside]:!w-full",
               open ? "max-md:translate-x-0" : "max-md:-translate-x-full max-md:invisible",
             )}

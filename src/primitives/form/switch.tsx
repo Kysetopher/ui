@@ -38,7 +38,7 @@ export function Switch({ checked, onChange, label, disabled, mixed, title, id }:
     >
       <span
         className={cn(
-          "inline-block size-4 rounded-full shadow transition-transform",
+          "inline-block size-4 rounded-full transition-transform",
           checked || mixed ? "bg-primary-foreground" : "bg-muted-foreground",
           checked ? "translate-x-[1.1rem]" : mixed ? "translate-x-[0.55rem]" : "translate-x-0.5",
         )}

@@ -25,7 +25,7 @@ export function CurrentTimeIndicator({ now, slotHeight, isCurrent = false, class
       {isCurrent && <div className="absolute left-14 right-0 h-0.5 -translate-y-1/2 bg-primary" />}
       <div
         className={cn(
-          "absolute left-0 w-14 -translate-y-1/2 rounded px-1 text-center text-[10px] font-semibold leading-4 shadow-sm",
+          "absolute left-0 w-14 -translate-y-1/2 rounded px-1 text-center text-[10px] font-semibold leading-4",
           isCurrent ? "bg-primary text-primary-foreground" : "border border-border bg-secondary text-secondary-foreground",
         )}
       >

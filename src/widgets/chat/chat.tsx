@@ -72,7 +72,7 @@ export function ChatLog({ children, className, repinOn }: ChatLogProps) {
         </div>
       </ScrollArea>
       {showJump && (
-        <Button onClick={() => toBottom("smooth")} icon="arrow-down" className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full shadow-md">
+        <Button onClick={() => toBottom("smooth")} icon="arrow-down" className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full">
           Jump to latest
         </Button>
       )}

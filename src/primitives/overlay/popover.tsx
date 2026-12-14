@@ -20,7 +20,7 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 rounded-md bg-popover p-3 text-sm text-popover-foreground shadow-lg outline-none",
+          "z-50 rounded-md bg-popover p-3 text-sm text-popover-foreground shadow-popup outline-none",
           "data-[state=open]:animate-[ui-fade-in_120ms_ease-out]",
           className,
         )}
