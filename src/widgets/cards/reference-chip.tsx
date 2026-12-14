@@ -21,6 +21,10 @@ export type ReferenceSection = {
 
 export type ReferenceRecord = {
   title: string;
+  /** What the chip says (default: the first author and the year). */
+  label?: ReactNode;
+  /** The chip's icon when there's no favicon (no link). */
+  icon?: IconName;
   /** "Last, F." or an organisation. The chip shows the part before the first comma. */
   authors: string;
   year?: string;
@@ -149,12 +153,17 @@ export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "cente
         <Badge
           size="md"
           interactive
-          aria-label={`Reference: ${r.authors}${r.year ? ` (${r.year})` : ""}`}
+          aria-label={r.label ? r.title : `Reference: ${r.authors}${r.year ? ` (${r.year})` : ""}`}
+          icon={favicon ? undefined : r.icon}
           media={favicon ? <img src={favicon} alt="" className="size-3.5" /> : undefined}
           className={cn("text-foreground", className)}
         >
-          <span className="max-w-[150px] truncate">{r.authors.split(",")[0].trim()}</span>
-          {r.year && <span className="text-muted-foreground">{r.year}</span>}
+          {r.label ?? (
+            <>
+              <span className="max-w-[150px] truncate">{r.authors.split(",")[0].trim()}</span>
+              {r.year && <span className="text-muted-foreground">{r.year}</span>}
+            </>
+          )}
         </Badge>
       </HoverCardTrigger>
       <HoverCardContent align={align} side={side} className="w-[26rem] max-w-[90vw] border-0 bg-transparent p-0 shadow-none">

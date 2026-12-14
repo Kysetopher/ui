@@ -74,6 +74,7 @@ export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 export { HoverCard, HoverCardContent, HoverCardLink, HoverCardTrigger } from "./primitives/overlay/hover-card";
 export { ProgressBar, type ProgressBarProps } from "./primitives/display/progress-bar";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
+export { VersionChip, versionReference, type BuildVersion } from "./widgets/cards/version-chip";
 export { ScrollableCard, type ScrollableCardProps } from "./widgets/cards/scrollable-card";
 export { SearchCard, type SearchCardProps } from "./widgets/cards/search-card";
 export { Stat, type StatProps } from "./primitives/display/stat";
