@@ -141,7 +141,7 @@ export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "cente
         <button
           type="button"
           aria-label={`Reference: ${r.authors}${r.year ? ` (${r.year})` : ""}`}
-          className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-secondary pl-1.5 pr-2.5 text-xs font-medium leading-none text-secondary-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring", className)}
+          className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-secondary pl-1.5 pr-2.5 text-xs font-medium leading-none text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring", className)}
         >
           {favicon && <img src={favicon} alt="" className="size-3.5 rounded-sm" />}
           <span className="max-w-[150px] truncate">{r.authors.split(",")[0].trim()}</span>

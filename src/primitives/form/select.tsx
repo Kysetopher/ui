@@ -33,7 +33,7 @@ export function SelectContent({ className, children, position = "popper", ...pro
         position={position}
         sideOffset={4}
         className={cn(
-          "z-[70] max-h-80 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-lg",
+          "z-[70] max-h-80 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-popover text-foreground shadow-lg",
           className,
         )}
         {...props}

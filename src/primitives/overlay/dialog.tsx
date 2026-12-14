@@ -22,7 +22,7 @@ export function DialogContent({ className, children, placement = "center", hideC
       <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/60 data-[state=open]:animate-[ui-fade-in_150ms]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed z-50 flex flex-col gap-4 border-border bg-card p-4 sm:p-6 text-card-foreground shadow-2xl outline-none",
+          "fixed z-50 flex flex-col gap-4 border-border bg-card p-4 sm:p-6 text-foreground shadow-2xl outline-none",
           placement === "right"
             ? "inset-y-0 right-0 w-full max-w-4xl border-l data-[state=open]:animate-[ui-slide-in_200ms_ease-out]"
             : "left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-1rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border",

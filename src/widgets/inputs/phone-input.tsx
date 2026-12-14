@@ -82,7 +82,7 @@ export function PhoneInput({ value, onValueChange, defaultCountryIso2, countries
         <PopoverTrigger asChild>
           <Button type="button" variant="default" disabled={disabled} className="shrink-0 gap-1.5 px-2" aria-label={`Country code: ${country.name} +${country.dial}`}>
             <span aria-hidden className="text-base leading-none">{flagEmoji(country.iso2)}</span>
-            <span className="text-secondary-foreground/80">+{country.dial}</span>
+            <span className="text-foreground/80">+{country.dial}</span>
             <Icon name="chevron-down" className="text-muted-foreground" />
           </Button>
         </PopoverTrigger>

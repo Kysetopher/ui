@@ -35,7 +35,7 @@ export const DEFAULT_CALENDAR_LABELS: CalendarLabels = {
 // Static strings so Tailwind's scanner sees every class.
 const COLOR_CLASSES: Record<CalendarColor, { bar: string; soft: string }> = {
   primary: { bar: "bg-primary", soft: "bg-primary/15" },
-  secondary: { bar: "bg-secondary-foreground/60", soft: "bg-secondary" },
+  secondary: { bar: "bg-foreground/60", soft: "bg-secondary" },
   muted: { bar: "bg-muted-foreground/40", soft: "bg-muted-foreground/10" },
   destructive: { bar: "bg-destructive", soft: "bg-destructive/15" },
   success: { bar: "bg-success", soft: "bg-success/15" },

@@ -11,7 +11,7 @@ const VARIANTS = {
   /** No fill: toolbars and inline controls. */
   ghost: "text-muted-foreground hover:bg-accent hover:text-foreground",
   /** Irreversible actions. */
-  danger: "bg-destructive text-destructive-foreground hover:opacity-90",
+  danger: "bg-destructive text-foreground hover:opacity-90",
 } as const;
 
 const SIZES = {
