@@ -15,7 +15,7 @@ export function Choice({ value, onChange, options, className }: ChoiceProps) {
           onClick={() => onChange(o)}
           className={cn(
             "border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-            value === o ? "border-primary bg-accent text-foreground" : "border-border bg-border text-muted-foreground hover:text-foreground",
+            value === o ? "border-primary bg-accent text-accent-foreground" : "border-border bg-input text-muted-foreground hover:text-foreground",
           )}
         >
           {o}

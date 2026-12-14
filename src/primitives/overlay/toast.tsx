@@ -26,7 +26,7 @@ export function ToastCard({ title, body, tone = "info", onClose, className }: To
   return (
     <div
       role={tone === "bad" ? "alert" : "status"}
-      className={cn("pointer-events-auto flex gap-3 rounded-lg border bg-popover p-3 text-foreground shadow-xl animate-[ui-slide-up_200ms_ease-out]", t.border, className)}
+      className={cn("pointer-events-auto flex gap-3 rounded-lg border bg-popover p-3 text-popover-foreground shadow-xl animate-[ui-slide-up_200ms_ease-out]", t.border, className)}
     >
       <Icon name={t.icon} className={cn("mt-0.5", t.icon_class)} />
       <div className="min-w-0 flex-1">

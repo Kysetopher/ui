@@ -130,7 +130,7 @@ export function DataTable<T>({
       </Table>
       {selectable && selected.size > 1 && (
         <div className="pointer-events-none sticky bottom-3 flex justify-center">
-          <span className="rounded-full bg-popover px-3 py-1 text-xs text-foreground shadow-lg">
+          <span className="rounded-full bg-popover px-3 py-1 text-xs text-popover-foreground shadow-lg">
             {selected.size} selected · right-click for actions · Esc to clear
           </span>
         </div>

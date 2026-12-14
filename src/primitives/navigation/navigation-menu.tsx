@@ -46,7 +46,7 @@ export function NavigationMenuContent({ className, ...props }: ComponentProps<ty
   return (
     <RadixNav.Content
       className={cn(
-        "left-0 z-50 w-full overflow-hidden border border-border bg-popover text-foreground shadow-md md:absolute md:w-auto",
+        "left-0 z-50 w-full overflow-hidden border border-border bg-popover text-popover-foreground shadow-md md:absolute md:w-auto",
         up ? "bottom-full mb-1.5" : "top-full mt-1.5",
         className,
       )}

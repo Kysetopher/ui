@@ -76,7 +76,7 @@ export function FieldPicker({ fields, value, onChange, tabs, total, placeholder 
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setQuery(""); }}>
       <PopoverTrigger asChild>
-        <button type="button" className={cn("flex h-7 w-full items-center gap-2 rounded-md bg-secondary px-2 text-left text-sm text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring", className)}>
+        <button type="button" className={cn("flex h-7 w-full items-center gap-2 rounded-md bg-secondary px-2 text-left text-sm text-secondary-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring", className)}>
           {selected?.badge && <Badge>{selected.badge}</Badge>}
           <span className={cn("min-w-0 flex-1 truncate", !selected && "text-muted-foreground")}>{selected?.label ?? placeholder}</span>
           <Icon name="chevron-down" className="opacity-60" />

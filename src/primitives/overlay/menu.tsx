@@ -23,7 +23,7 @@ export type MenuItem = {
   onSelect?: () => void;
 };
 
-const PANEL = "z-[70] min-w-48 rounded-md border border-border bg-popover p-1 text-sm text-foreground shadow-xl";
+const PANEL = "z-[70] min-w-48 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-xl";
 /** The rows of a menu panel; scrolls (SimpleBar, like every scroller) when taller than 70% of the window. */
 function Scrolling({ children }: { children: ReactNode }) {
   return <ScrollArea className="max-h-[calc(70vh-0.5rem)]">{children}</ScrollArea>;
@@ -31,7 +31,7 @@ function Scrolling({ children }: { children: ReactNode }) {
 const ROW =
   "flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
 
-const DANGER = "text-destructive data-[highlighted]:bg-destructive data-[highlighted]:text-foreground";
+const DANGER = "text-destructive data-[highlighted]:bg-destructive data-[highlighted]:text-destructive-foreground";
 
 function ItemIcon({ icon, danger }: { icon?: MenuItem["icon"]; danger?: boolean }) {
   const tone = danger ? "" : "text-muted-foreground";

@@ -7,7 +7,7 @@ import { Icon } from "../display/icon";
 
 /** A filterable list with keyboard navigation (built on cmdk). Use `CommandDialog` for a Ctrl+K palette. */
 export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>) {
-  return <CommandPrimitive className={cn("flex w-full flex-col overflow-hidden rounded-md bg-popover text-foreground", className)} {...props} />;
+  return <CommandPrimitive className={cn("flex w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground", className)} {...props} />;
 }
 
 export function CommandInput({ className, ...props }: ComponentProps<typeof CommandPrimitive.Input>) {

@@ -19,7 +19,7 @@ export function GraphTooltip({ x, y, containerWidth, containerHeight, width = 18
   const cy = Math.min(Math.max(y, 0), Math.max(0, containerHeight - height));
   return (
     <foreignObject x={cx} y={cy} width={width} height={height} className="pointer-events-none overflow-visible">
-      <div className={cn("rounded-md bg-popover p-2 text-[11px] text-foreground shadow-lg", className)}>{children}</div>
+      <div className={cn("rounded-md bg-popover p-2 text-[11px] text-popover-foreground shadow-lg", className)}>{children}</div>
     </foreignObject>
   );
 }

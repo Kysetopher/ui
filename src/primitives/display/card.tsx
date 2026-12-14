@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn";
 
 /** A bordered surface. Parts own their padding; compose Header / Content / Footer as needed. */
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-lg border border-border bg-card text-foreground", className)} {...props} />;
+  return <div className={cn("rounded-lg border border-border bg-card text-card-foreground", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<"div">) {
