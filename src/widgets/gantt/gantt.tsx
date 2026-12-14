@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { startOfDay } from "date-fns";
 import { cn } from "../../lib/cn";
 import { GanttBackground } from "./gantt-background";
@@ -33,7 +33,13 @@ export type GanttProps = TaskTreeOptions & {
   isNonWorking?: (d: Date) => boolean;
   rowHeight?: number;
   headerHeight?: number;
+  /** The task list's width in px (default 280). The user can drag the divider between the list and the chart; the
+   * width they set is reported through `onListWidthChange` (keep it to restore it next time). */
   listWidth?: number;
+  onListWidthChange?: (width: number) => void;
+  /** Bounds for dragging the divider (px). */
+  minListWidth?: number;
+  maxListWidth?: number;
   listTitle?: ReactNode;
   /** px per day before zooming; never narrower than fitting the window. */
   dayWidth?: number;
@@ -62,7 +68,10 @@ export function Gantt({
   isNonWorking = isWeekend,
   rowHeight = 30,
   headerHeight = 36,
-  listWidth = 280,
+  listWidth: listWidthProp = 280,
+  onListWidthChange,
+  minListWidth = 160,
+  maxListWidth = 900,
   listTitle,
   dayWidth: defaultDayWidth = 34,
   maxDayWidth = 2400,
@@ -71,6 +80,8 @@ export function Gantt({
   ...tree
 }: GanttProps) {
   const { rows, toggle } = useTaskTree(tasks, tree);
+  const [listWidth, setListWidth] = useState(listWidthProp);
+  useEffect(() => setListWidth(listWidthProp), [listWidthProp]);
   const now = useMemo(() => new Date(), [tasks]); // eslint-disable-line react-hooks/exhaustive-deps -- refreshed with the data
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
 
@@ -116,7 +127,8 @@ export function Gantt({
       {rows.length === 0 ? (
         empty ?? <p className="py-8 text-center text-sm text-muted-foreground">Nothing to show.</p>
       ) : (
-        <div ref={setScroller} className="min-h-0 flex-1 overflow-auto">
+        <div className="relative min-h-0 flex-1">
+        <div ref={setScroller} className="h-full overflow-auto">
           <div className="relative" style={{ width: listWidth + scale.width, height: headerHeight + rows.length * rowHeight }}>
             <div className="sticky top-0 z-20 flex border-b border-border bg-background" style={{ width: listWidth + scale.width, height: headerHeight }}>
               <GanttTaskListHeader width={listWidth} columns={columns} title={listTitle} />
@@ -140,7 +152,72 @@ export function Gantt({
             ))}
           </div>
         </div>
+        <GanttDivider
+          width={listWidth}
+          min={minListWidth}
+          max={Math.min(maxListWidth, Math.max(minListWidth, (scroller?.clientWidth ?? maxListWidth) - 120))}
+          reset={listWidthProp}
+          onChange={setListWidth}
+          onCommit={(w) => onListWidthChange?.(w)}
+        />
+        </div>
       )}
+    </div>
+  );
+}
+
+/** The draggable edge between the task list and the chart: pointer drag (captured), double-click resets, arrow keys
+ * nudge. It sits over the scroller (the list is pinned to the left, so its edge stays at `width`). */
+function GanttDivider({ width, min, max, reset, onChange, onCommit }: {
+  width: number; min: number; max: number; reset: number;
+  onChange: (w: number) => void; onCommit: (w: number) => void;
+}) {
+  const drag = useRef<{ x: number; w: number } | null>(null);
+  const [active, setActive] = useState(false);
+  const clamp = (w: number) => Math.round(Math.min(max, Math.max(min, w)));
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the task list"
+      aria-valuenow={width}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      tabIndex={0}
+      title="Drag to resize the task list (double-click: default width)"
+      className="group absolute top-0 bottom-0 z-30 flex w-2 -translate-x-1/2 cursor-col-resize touch-none justify-center focus-visible:outline-none"
+      style={{ left: width }}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { x: e.clientX, w: width };
+        setActive(true);
+      }}
+      onPointerMove={(e) => {
+        if (drag.current) onChange(clamp(drag.current.w + e.clientX - drag.current.x));
+      }}
+      onPointerUp={(e) => {
+        if (!drag.current) return;
+        const w = clamp(drag.current.w + e.clientX - drag.current.x);
+        drag.current = null;
+        setActive(false);
+        onChange(w);
+        onCommit(w);
+      }}
+      onDoubleClick={() => {
+        const w = clamp(reset);
+        onChange(w);
+        onCommit(w);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const w = clamp(width + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 64 : 16));
+        onChange(w);
+        onCommit(w);
+      }}
+    >
+      <span className={cn("h-full w-px transition-colors group-hover:bg-foreground/40 group-focus-visible:bg-foreground/60", active ? "bg-foreground/60" : "bg-transparent")} />
     </div>
   );
 }
