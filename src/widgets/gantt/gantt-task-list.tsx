@@ -53,7 +53,8 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
     >
       <GanttTreeToggle row={row} onToggle={onToggle} />
       {task.status ? (
-        !row.hasChildren && (
+        // detail tasks always; a parent only when the app passes a status (e.g. its children's roll-up needs attention)
+        (!row.hasChildren || task.statusOnParent) && (
           <span className="flex shrink-0 text-muted-foreground" title={taskStatusLabel(task.status, task.statusDetail)}>
             <TaskStatusIcon status={task.status} detail={task.statusDetail} working={task.working} />
           </span>

@@ -31,6 +31,8 @@ export type GanttTask = {
   status?: TaskStatus;
   /** Detail for the status's label, e.g. "34/120 built". */
   statusDetail?: string | null;
+  /** Show `status` on this row even though it has children (a roll-up worth seeing: a build, a check, a failure). */
+  statusOnParent?: boolean;
   /** What really happened (before the data date): the part of the bar from `actualStart` to `actualEnd` (or to
    * the data date, while in progress) is drawn as actual work; the rest is the forecast. */
   actualStart?: GanttDate | null;
