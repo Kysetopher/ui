@@ -10,6 +10,7 @@ banknote
 bell
 bell-plus
 box
+component
 briefcase
 building-2
 calendar
