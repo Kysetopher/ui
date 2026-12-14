@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn";
+import { Badge } from "../../primitives/display/badge";
 import { Icon } from "../../primitives/display/icon";
 
 export type PaymentMethod = { brand?: string | null; last4?: string | null; expMonth?: number | null; expYear?: number | null };
@@ -33,12 +34,11 @@ export function PaymentMethodMini({ value, className }: { value: PaymentMethod |
   if (!value) return null;
   const expired = status(value.expMonth, value.expYear) === "expired";
   return (
-    <span className={cn("inline-flex items-center gap-2 rounded-md bg-secondary px-2 py-1 text-xs", className)}>
-      <Icon name="credit-card" size="sm" />
+    <Badge size="md" icon="credit-card" className={cn("gap-2 font-normal text-foreground", className)}>
       <span className="sr-only">{value.brand ?? "Card"} ending</span>
       <span className="font-mono tracking-wider">•••• {value.last4 ?? "????"}</span>
       <span className="text-muted-foreground">exp {expiry(value.expMonth, value.expYear)}</span>
       {expired && <span className="font-medium text-bad">Expired</span>}
-    </span>
+    </Badge>
   );
 }

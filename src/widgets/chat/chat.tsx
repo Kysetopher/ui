@@ -2,6 +2,7 @@ import { getIcon } from "@iconify/react";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../primitives/action/button";
 import { cn } from "../../lib/cn";
+import { Badge } from "../../primitives/display/badge";
 import { Icon } from "../../primitives/display/icon";
 import { ScrollArea } from "../../primitives/scroll/scroll-area";
 import { Spinner } from "../../primitives/display/spinner";
@@ -149,17 +150,9 @@ export function ChatSuggestions({ items, onPick, stacked, className }: ChatSugge
   return (
     <div className={cn("flex gap-1.5", stacked ? "flex-col items-start" : "flex-wrap", className)} aria-label="Suggested replies">
       {items.map((item) => (
-        <button
-          key={item}
-          type="button"
-          onClick={() => onPick(item)}
-          className={cn(
-            "bg-secondary px-3 py-1 text-left text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none",
-            stacked ? "rounded-md py-1.5" : "rounded-full",
-          )}
-        >
+        <Badge key={item} size="md" onClick={() => onPick(item)} className={cn("text-foreground", stacked && "h-auto whitespace-normal py-1.5 text-left")}>
           {item}
-        </button>
+        </Badge>
       ))}
     </div>
   );

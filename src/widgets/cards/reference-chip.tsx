@@ -3,7 +3,11 @@ import { Card } from "../../primitives/display/card";
 import { cn } from "../../lib/cn";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../primitives/overlay/hover-card";
 import { Icon } from "../../primitives/display/icon";
-import { Tag, type TagProps } from "../../primitives/display/tag";
+import { Badge } from "../../primitives/display/badge";
+import type { IconName } from "../../lib/icons";
+
+/** A label on a reference (evidence level, kind): a Badge. With an icon it shows only the icon (label on hover). */
+export type ReferenceTag = { label: string; color?: string; icon?: IconName; description?: ReactNode };
 
 export type ReferenceSection = {
   title: string;
@@ -23,7 +27,7 @@ export type ReferenceRecord = {
   href?: string;
   /** A quote or summary. */
   note?: string;
-  tags?: readonly TagProps[];
+  tags?: readonly ReferenceTag[];
   /** Label / value pairs shown as a grid. */
   metadata?: Record<string, string>;
   /** Free-form blocks under the metadata. */
@@ -60,7 +64,11 @@ export function ReferenceCard({ reference: r, showFavicon = true, className }: {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          {r.tags?.map((t, i) => <Tag key={i} compact iconOnly={!!t.icon} borderless {...t} />)}
+          {r.tags?.map((t, i) => (
+            <Badge key={i} variant="text" color={t.color} icon={t.icon} iconOnly={!!t.icon} description={t.description ?? (t.icon ? t.label : undefined)}>
+              {t.label}
+            </Badge>
+          ))}
           {r.href && (
             <a href={r.href} target="_blank" rel="noreferrer" aria-label="Open" className="flex size-7 items-center justify-center rounded-md bg-secondary text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none">
               <Icon name="external-link" />
@@ -88,7 +96,7 @@ export function ReferenceCard({ reference: r, showFavicon = true, className }: {
               {s.items && (
                 <div className="flex flex-wrap gap-1.5">
                   {s.items.map((it) => (
-                    <span key={it} className="rounded-md bg-secondary px-2 py-0.5 text-[11px]">{it}</span>
+                    <Badge key={it}>{it}</Badge>
                   ))}
                 </div>
               )}
@@ -138,15 +146,16 @@ export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "cente
   return (
     <HoverCard openDelay={openDelay} closeDelay={closeDelay}>
       <HoverCardTrigger asChild>
-        <button
-          type="button"
+        <Badge
+          size="md"
+          interactive
           aria-label={`Reference: ${r.authors}${r.year ? ` (${r.year})` : ""}`}
-          className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-secondary pl-1.5 pr-2.5 text-xs font-medium leading-none text-secondary-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none", className)}
+          media={favicon ? <img src={favicon} alt="" className="size-3.5" /> : undefined}
+          className={cn("text-foreground", className)}
         >
-          {favicon && <img src={favicon} alt="" className="size-3.5 rounded-sm" />}
           <span className="max-w-[150px] truncate">{r.authors.split(",")[0].trim()}</span>
           {r.year && <span className="text-muted-foreground">{r.year}</span>}
-        </button>
+        </Badge>
       </HoverCardTrigger>
       <HoverCardContent align={align} side={side} className="w-[26rem] max-w-[90vw] border-0 bg-transparent p-0 shadow-none">
         <ReferenceCard reference={r} showFavicon={showFavicon} className="shadow-popup" />

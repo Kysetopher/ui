@@ -1,9 +1,18 @@
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
-/** Wrap the app once: <TooltipProvider delayDuration={300}>. */
-export const TooltipProvider = TooltipPrimitive.Provider;
+const Provided = createContext(false);
+
+/** Wrap the app once: <TooltipProvider delayDuration={300}> (tooltips then share one delay: moving between them is
+ * instant). Optional: a tooltip outside one brings its own, so a page without it can't crash. */
+export function TooltipProvider({ children, ...props }: ComponentProps<typeof TooltipPrimitive.Provider>) {
+  return (
+    <TooltipPrimitive.Provider {...props}>
+      <Provided.Provider value={true}>{children}</Provided.Provider>
+    </TooltipPrimitive.Provider>
+  );
+}
 
 export type TooltipProps = {
   content: ReactNode;
@@ -15,8 +24,9 @@ export type TooltipProps = {
 
 /** A hover/focus hint. No content, no tooltip. */
 export function Tooltip({ content, children, side = "top", className }: TooltipProps) {
+  const provided = useContext(Provided);
   if (!content) return <>{children}</>;
-  return (
+  const tip = (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
@@ -30,4 +40,5 @@ export function Tooltip({ content, children, side = "top", className }: TooltipP
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
   );
+  return provided ? tip : <TooltipPrimitive.Provider delayDuration={300}>{tip}</TooltipPrimitive.Provider>;
 }

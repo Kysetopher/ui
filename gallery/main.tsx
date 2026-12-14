@@ -209,6 +209,16 @@ function Gallery() {
           <Badge tone="bad">Failed</Badge>
           <Badge tone="info">Info</Badge>
         </div>
+        <p className="mt-3 text-xs text-muted-foreground">Every pill is a Badge: categories (any colour), filters (on / off), chips you click, links, removable entries.</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Badge color="#c678dd">Category</Badge>
+          <Badge color="#61afef" variant="outline">Outline</Badge>
+          <Badge variant="text" color="#98c379" icon="circle-check" iconOnly description="Strong evidence">Strong</Badge>
+          <BadgeFilters />
+          <Badge size="md" onClick={() => undefined}>Suggested reply</Badge>
+          <Badge size="md" href="https://example.com">Open link <Icon name="external-link" size="sm" /></Badge>
+          <Badge onRemove={() => undefined} removeLabel="Remove design">design</Badge>
+        </div>
       </Section>
 
       <Section title="Separator">
@@ -338,5 +348,16 @@ function SettingsDemo() {
         <SettingRow label="Bluetooth" hint="Off"><StatusDot tone="neutral" label="off" /><StatusDot tone="warn" /><StatusDot tone="bad" /><StatusDot tone="info" /></SettingRow>
       </CardContent>
     </Card>
+  );
+}
+
+function BadgeFilters() {
+  const [on, setOn] = useState<Record<string, boolean>>({ Work: true, Home: false });
+  return (
+    <>
+      {Object.entries(on).map(([k, v]) => (
+        <Badge key={k} selected={v} onClick={() => setOn({ ...on, [k]: !v })}>{k}</Badge>
+      ))}
+    </>
   );
 }

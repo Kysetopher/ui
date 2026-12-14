@@ -1,6 +1,7 @@
 import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { Badge } from "../display/badge";
 import { Icon } from "../display/icon";
 
 export const HoverCard = HoverCardPrimitive.Root;
@@ -23,9 +24,9 @@ export function HoverCardContent({ className, align = "center", sideOffset = 8, 
 /** A small external-link row for the bottom of a HoverCardContent. */
 export function HoverCardLink({ href, children = "Open link", className }: { href: string; children?: ReactNode; className?: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-xs font-medium transition-colors hover:bg-accent active:bg-pressed active:transition-none", className)}>
+    <Badge size="md" href={href} className={cn("text-foreground", className)}>
       {children}
       <Icon name="external-link" size="sm" />
-    </a>
+    </Badge>
   );
 }

@@ -5,7 +5,7 @@ export { animatedIconNames, iconNames, type AnimatedIconName, type IconName } fr
 export { Button, buttonClass, type ButtonProps, type ButtonVariant, type ButtonSize } from "./primitives/action/button";
 export { NavItem, type NavItemProps } from "./primitives/navigation/nav-item";
 export { Input, type InputProps } from "./primitives/form/input";
-export { Badge, type BadgeProps, type BadgeTone } from "./primitives/display/badge";
+export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from "./primitives/display/badge";
 export { Separator } from "./primitives/display/separator";
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./primitives/display/card";
 export { Checkbox, type CheckboxProps } from "./primitives/form/checkbox";
@@ -54,7 +54,6 @@ export { ResizableSidebar, type ResizableSidebarProps } from "./layout/resizable
 export { AppHeader, Page, type AppHeaderProps, type PageProps } from "./layout/page";
 export { SearchField, type SearchFieldProps } from "./primitives/form/search-field";
 export { Collapsible, type CollapsibleProps } from "./primitives/navigation/collapsible";
-export { Tag, type TagProps } from "./primitives/display/tag";
 export { Tree, type TreeNode, type TreeProps } from "./primitives/navigation/tree";
 export { PathBar, type PathBarProps, type PathBarStatus, type PathSuggestion } from "./widgets/inputs/path-bar";
 export { NavHeader, useNavHistory, type NavHeaderProps } from "./layout/nav-header";
@@ -74,7 +73,7 @@ export { SlideSelector, type SlideSelectorItem, type SlideSelectorProps } from "
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./primitives/navigation/accordion";
 export { HoverCard, HoverCardContent, HoverCardLink, HoverCardTrigger } from "./primitives/overlay/hover-card";
 export { ProgressBar, type ProgressBarProps } from "./primitives/display/progress-bar";
-export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
+export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
 export { ScrollableCard, type ScrollableCardProps } from "./widgets/cards/scrollable-card";
 export { SearchCard, type SearchCardProps } from "./widgets/cards/search-card";
 export { Stat, type StatProps } from "./primitives/display/stat";

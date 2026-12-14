@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from "react";
+import { Badge } from "../../primitives/display/badge";
 import { Icon } from "../../primitives/display/icon";
 import { startOfDay } from "date-fns";
 import { ScrollArea } from "../../primitives/scroll/scroll-area";
@@ -92,21 +93,14 @@ export function UpcomingSidebar<TMeta = unknown>({
           {categoryEntries.map(([key, category]) => {
             const active = activeCategories.has(key);
             return (
-              <button
+              <Badge
                 key={key}
-                type="button"
-                aria-pressed={active}
+                selected={active}
                 onClick={() => toggleCategory(key)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs transition-colors hover:bg-accent active:bg-pressed active:transition-none",
-                  active
-                    ? "border-primary bg-primary/10 text-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none",
-                )}
+                media={<span className={cn("size-2 rounded-full", getCategoryColorClass(category))} />}
               >
-                <span className={cn("size-2 rounded-full", getCategoryColorClass(category))} />
                 {category.label}
-              </button>
+              </Badge>
             );
           })}
         </div>
