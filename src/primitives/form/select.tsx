@@ -49,7 +49,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
     <SelectPrimitive.Item
       className={cn(
         "relative flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center rounded-sm pl-7 pr-2 text-sm outline-none",
-        "data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "data-[highlighted]:bg-accent active:bg-pressed active:transition-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}

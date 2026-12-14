@@ -55,7 +55,7 @@ function Row({ node, depth, selectedId, selectedIds, onSelect, onToggle, renderL
         style={{ paddingLeft: 8 + depth * INDENT }}
         className={cn(
           "flex h-7 pointer-coarse:h-10 w-full cursor-pointer select-none items-center gap-2 pr-2 text-sm transition-colors",
-          selected ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          selected ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none",
           node.disabled && "cursor-not-allowed opacity-50",
         )}
       >

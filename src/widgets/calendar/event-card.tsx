@@ -28,7 +28,7 @@ export function EventCard<TMeta = unknown>({ event, categories, labels, showMedi
   const external = event.url ? isExternalUrl(event.url) : false;
   const openLink = useCalendarLinkHandler();
   const media = showMedia ?? !!event.imageUrl;
-  const linkClass = "inline-flex w-fit items-center gap-1 text-sm font-medium text-primary hover:underline";
+  const linkClass = "inline-flex w-fit items-center gap-1 text-sm font-medium text-primary hover:underline active:opacity-70 active:transition-none";
   const linkContent = (
     <>
       {event.urlLabel ?? text.learnMore}

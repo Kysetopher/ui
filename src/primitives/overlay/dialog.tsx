@@ -34,7 +34,7 @@ export function DialogContent({ className, children, placement = "center", hideC
         {!hideClose && (
           <DialogPrimitive.Close
             aria-label="Close"
-            className="absolute right-3 top-3 flex size-7 pointer-coarse:size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="absolute right-3 top-3 flex size-7 pointer-coarse:size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none"
           >
             <Icon name="x" />
           </DialogPrimitive.Close>

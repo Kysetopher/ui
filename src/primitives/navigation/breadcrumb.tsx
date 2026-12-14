@@ -38,8 +38,8 @@ export function Breadcrumb({ items, trailing, className }: BreadcrumbProps) {
               aria-current={last ? "location" : undefined}
               onClick={item.onSelect}
               className={cn(
-                "flex max-w-40 shrink-0 items-center gap-1 truncate rounded px-1.5 py-0.5 transition-colors hover:bg-accent",
-                last ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
+                "flex max-w-40 shrink-0 items-center gap-1 truncate rounded px-1.5 py-0.5 transition-colors hover:bg-accent active:bg-pressed active:transition-none",
+                last ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none",
               )}
             >
               {item.icon && <Icon name={item.icon} size="sm" />}

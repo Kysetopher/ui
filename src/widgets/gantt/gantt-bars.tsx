@@ -34,7 +34,7 @@ export function GanttTaskBar({ row, scale, rowHeight, onClick, dataDate }: BarPr
     <button
       type="button"
       onClick={onClick}
-      className={cn("absolute h-4 overflow-hidden rounded-sm", critical ? "bg-destructive" : "bg-primary", done && "opacity-60")}
+      className={cn("absolute h-4 overflow-hidden rounded-sm transition-[filter] hover:brightness-110 active:brightness-90 active:transition-none", critical ? "bg-destructive" : "bg-primary", done && "opacity-60")}
       style={{ left, width: Math.max(right - left, 3), top: rowHeight / 2 - 8 }}
       title={tooltipOf(row)}
     >
@@ -70,7 +70,7 @@ export function GanttSummaryBar({ row, scale, rowHeight, onClick }: BarProps) {
   return (
     <div
       onClick={onClick}
-      className={cn("absolute h-2 rounded-sm", row.task.critical ? "bg-destructive" : "bg-foreground/70")}
+      className={cn("absolute h-2 rounded-sm transition-[filter] hover:brightness-110 active:brightness-90 active:transition-none", row.task.critical ? "bg-destructive" : "bg-foreground/70")}
       style={{ left, width: Math.max(right - left, 2), top: rowHeight / 2 - 4 }}
       title={tooltipOf(row)}
     />
@@ -84,7 +84,7 @@ export function GanttMilestone({ row, scale, rowHeight, onClick }: BarProps) {
     <button
       type="button"
       onClick={onClick}
-      className={cn("absolute size-3 rotate-45", row.task.critical ? "bg-destructive" : "bg-primary", row.task.done && "opacity-50")}
+      className={cn("absolute size-3 rotate-45 transition-[filter] hover:brightness-110 active:brightness-90 active:transition-none", row.task.critical ? "bg-destructive" : "bg-primary", row.task.done && "opacity-50")}
       style={{ left: scale.x(row.start) - 6, top: rowHeight / 2 - 6 }}
       title={tooltipOf(row)}
     />

@@ -23,7 +23,7 @@ export function HoverCardContent({ className, align = "center", sideOffset = 8, 
 /** A small external-link row for the bottom of a HoverCardContent. */
 export function HoverCardLink({ href, children = "Open link", className }: { href: string; children?: ReactNode; className?: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-xs font-medium transition-colors hover:bg-accent", className)}>
+    <a href={href} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-xs font-medium transition-colors hover:bg-accent active:bg-pressed active:transition-none", className)}>
       {children}
       <Icon name="external-link" size="sm" />
     </a>

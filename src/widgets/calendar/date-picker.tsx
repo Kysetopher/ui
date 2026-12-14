@@ -71,11 +71,11 @@ export function Calendar(props: CalendarProps) {
             onClick={() => pick(d)}
             aria-pressed={selected(d)}
             className={cn(
-              "h-8 pointer-coarse:h-10 text-sm outline-none hover:bg-accent disabled:pointer-events-none disabled:opacity-30",
+              "h-8 pointer-coarse:h-10 text-sm outline-none hover:bg-accent disabled:pointer-events-none disabled:opacity-30 active:bg-pressed active:transition-none",
               !isSameMonth(d, month) && "text-muted-foreground/50",
               isToday(d) && "font-semibold underline underline-offset-4",
               inRange(d) && "bg-primary/10",
-              selected(d) && "bg-primary text-primary-foreground hover:bg-primary",
+              selected(d) && "bg-primary text-primary-foreground hover:bg-primary active:opacity-80 active:transition-none",
             )}
           >
             {format(d, "d")}
@@ -115,7 +115,7 @@ export function DatePicker({ value, onChange, placeholder = "Pick a date", displ
             role="button"
             aria-label="Clear date"
             onClick={(e) => { e.stopPropagation(); onChange?.(null); }}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none"
           >
             <Icon name="x" />
           </span>

@@ -65,7 +65,7 @@ export function FieldPicker({ fields, value, onChange, tabs, total, placeholder 
       aria-selected={tab === v}
       onClick={() => setTab(v)}
       style={tab === v ? { backgroundColor: tint(color, 14) } : undefined}
-      className={cn("flex shrink-0 items-center gap-1 whitespace-nowrap rounded-t-md px-2.5 py-1.5 text-[11px] font-medium outline-none transition-colors", tab === v ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
+      className={cn("flex shrink-0 items-center gap-1 whitespace-nowrap rounded-t-md px-2.5 py-1.5 text-[11px] font-medium outline-none transition-colors", tab === v ? "text-foreground" : "text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none")}
     >
       {icon && <Icon name={icon} size="sm" style={color ? { color } : undefined} />}
       {label}
@@ -76,7 +76,7 @@ export function FieldPicker({ fields, value, onChange, tabs, total, placeholder 
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setQuery(""); }}>
       <PopoverTrigger asChild>
-        <button type="button" className={cn("flex h-7 w-full items-center gap-2 rounded-md bg-secondary px-2 text-left text-sm text-secondary-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring", className)}>
+        <button type="button" className={cn("flex h-7 w-full items-center gap-2 rounded-md bg-secondary px-2 text-left transition-colors hover:bg-accent active:bg-pressed active:transition-none text-sm text-secondary-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring", className)}>
           {selected?.badge && <Badge>{selected.badge}</Badge>}
           <span className={cn("min-w-0 flex-1 truncate", !selected && "text-muted-foreground")}>{selected?.label ?? placeholder}</span>
           <Icon name="chevron-down" className="opacity-60" />
@@ -106,7 +106,7 @@ export function FieldPicker({ fields, value, onChange, tabs, total, placeholder 
                   key={f.id}
                   type="button"
                   onClick={() => { onChange(f.id); setOpen(false); setQuery(""); }}
-                  className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent", f.count === 0 && "opacity-45")}
+                  className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent active:bg-pressed active:transition-none", f.count === 0 && "opacity-45")}
                 >
                   <span className="min-w-0 flex-1 truncate">{f.label}</span>
                   {f.badge && <Badge>{f.badge}</Badge>}

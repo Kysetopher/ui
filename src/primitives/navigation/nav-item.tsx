@@ -20,7 +20,7 @@ export function NavItem({ icon, active, count, className, children, ...props }: 
       className={cn(
         "flex h-7 pointer-coarse:h-10 w-full select-none items-center gap-2 px-2 text-left text-sm transition-colors",
         "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-        active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+        active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none",
         className,
       )}
       {...props}

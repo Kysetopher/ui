@@ -42,7 +42,7 @@ export function Badge({ tone = "neutral", icon, onRemove, removeLabel = "Remove"
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="flex size-5 items-center justify-center transition-colors hover:bg-accent hover:text-foreground"
+          className="flex size-5 items-center justify-center transition-colors hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none"
         >
           <Icon name="x" size="sm" />
         </button>

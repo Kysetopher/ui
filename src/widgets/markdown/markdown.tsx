@@ -52,7 +52,7 @@ function CodeBlock({ code, language, onApplyCode, onSaveCodeAsFile }: { code: st
       /* clipboard unavailable */
     }
   };
-  const btn = "flex h-5 items-center gap-1 rounded-sm px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground";
+  const btn = "flex h-5 items-center gap-1 rounded-sm px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none";
   return (
     <div className="my-2 overflow-hidden rounded-md bg-muted">
       <div className="flex h-6 items-center justify-between bg-secondary px-2 text-xs text-muted-foreground">
@@ -102,7 +102,7 @@ export function Markdown({ children, className, onLinkClick, onApplyCode, onSave
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary underline-offset-2 hover:underline"
+              className="text-primary underline-offset-2 hover:underline active:opacity-70 active:transition-none"
               onClick={(e) => href && onLinkClick?.(href, e)}
               {...p}
             />

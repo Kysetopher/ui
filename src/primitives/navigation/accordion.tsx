@@ -15,7 +15,7 @@ export function AccordionTrigger({ className, children, icon, ...props }: Compon
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
-        className={cn("group flex flex-1 items-center justify-between gap-3 py-3 text-left text-sm font-medium outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", className)}
+        className={cn("group flex flex-1 items-center justify-between gap-3 py-3 text-left text-sm font-medium outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 active:opacity-70 active:transition-none", className)}
         {...props}
       >
         <span className="flex min-w-0 items-center gap-2">

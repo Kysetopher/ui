@@ -136,7 +136,7 @@ export function PathBar({
       className={cn(
         "relative flex h-9 min-w-0 flex-1 items-center rounded-md border bg-secondary px-2.5 text-sm transition-colors",
         editing ? cn("bg-background", STATUS_RING[status]) : "border-border",
-        editable && !editing && "cursor-text hover:border-muted-foreground/40",
+        editable && !editing && "cursor-text hover:border-muted-foreground/40 active:opacity-70 active:transition-none",
         className,
       )}
       onClick={(e) => editable && !editing && !(e.target as HTMLElement).closest("button") && setEditing(true)}

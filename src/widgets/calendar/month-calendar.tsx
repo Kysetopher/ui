@@ -220,6 +220,7 @@ export function MonthCalendar<TMeta = unknown>({
                     "flex h-32 min-w-0 flex-col overflow-hidden px-0.5 py-1.5 md:px-1",
                     onSelectDate && "cursor-pointer",
                     isActiveMonth ? "bg-muted text-foreground" : "bg-background/20 text-muted-foreground",
+                    onSelectDate && "transition-colors hover:bg-accent active:bg-pressed active:transition-none",
                     isSelected && "ring-1 ring-inset ring-primary",
                   )}
                 >
@@ -251,7 +252,7 @@ export function MonthCalendar<TMeta = unknown>({
                           }}
                           data-past={isEventPast(event, now) || undefined}
                           className={cn(
-                            "flex w-full min-w-0 items-center gap-1.5 rounded-sm bg-background/40 text-left text-xs hover:brightness-110",
+                            "flex w-full min-w-0 items-center gap-1.5 rounded-sm bg-background/40 text-left text-xs hover:brightness-110 active:opacity-80 active:transition-none",
                             isEventPast(event, now) && "opacity-50",
                           )}
                         >
@@ -274,7 +275,7 @@ export function MonthCalendar<TMeta = unknown>({
                           e.stopPropagation();
                           showMore?.(day);
                         }}
-                        className="self-start px-1 text-xs text-muted-foreground hover:text-foreground"
+                        className="self-start px-1 text-xs text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none"
                       >
                         {text.more(dayEvents.length - maxEventsPerDay)}
                       </button>

@@ -8,7 +8,7 @@ export function GanttZoomControls({ onFit, hint = false, className }: GanttZoomC
   return (
     <div className={cn("flex items-center gap-3 text-xs text-muted-foreground", className)}>
       {hint && <span>{hint}</span>}
-      <button type="button" className="flex items-center gap-1 hover:text-foreground" onClick={onFit} title="Fit everything in the window (zoom: drag the dates or Ctrl + scroll)">
+      <button type="button" className="flex items-center gap-1 hover:text-foreground active:opacity-70 active:transition-none" onClick={onFit} title="Fit everything in the window (zoom: drag the dates or Ctrl + scroll)">
         <Icon name="zoom-out" size="sm" />
         Fit
       </button>

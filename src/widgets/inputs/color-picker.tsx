@@ -50,7 +50,7 @@ export function ColorPicker({ colors, value, onChange, allowNone = true, noneLab
           type="button"
           aria-label={`${label}: ${current?.label ?? "none"}`}
           title={label}
-          className={cn("inline-flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring", className)}
+          className={cn("inline-flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none", className)}
         >
           {trigger ?? (current ? <span className="size-4 rounded-full ring-1" style={swatchStyle(current.color)} /> : <Icon name="palette" />)}
         </button>
@@ -65,12 +65,12 @@ export function ColorPicker({ colors, value, onChange, allowNone = true, noneLab
               aria-label={c.label}
               title={c.label}
               style={swatchStyle(c.color)}
-              className={cn("size-6 rounded-full ring-1 outline-none transition-transform hover:scale-110 focus-visible:scale-110", value === c.key && "outline-2 outline-offset-2 outline-foreground")}
+              className={cn("size-6 rounded-full ring-1 outline-none transition-transform hover:scale-110 focus-visible:scale-110 active:scale-95 active:transition-none", value === c.key && "outline-2 outline-offset-2 outline-foreground")}
             />
           ))}
         </div>
         {allowNone && (
-          <button type="button" onClick={() => pick(undefined)} className="mt-2 w-full rounded-md px-2 py-1 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground">
+          <button type="button" onClick={() => pick(undefined)} className="mt-2 w-full rounded-md px-2 py-1 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none">
             {noneLabel}
           </button>
         )}

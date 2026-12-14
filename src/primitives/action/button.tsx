@@ -5,13 +5,13 @@ import type { IconName } from "../../lib/icons";
 
 const VARIANTS = {
   /** Filled grey: the normal button. */
-  default: "bg-secondary text-foreground hover:bg-accent",
+  default: "bg-secondary text-foreground hover:bg-accent active:bg-pressed active:transition-none",
   /** Near-white fill: the one main action on a screen. */
-  primary: "bg-primary text-primary-foreground hover:opacity-90",
+  primary: "bg-primary text-primary-foreground hover:opacity-90 active:opacity-80 active:transition-none",
   /** No fill: toolbars and inline controls. */
-  ghost: "text-muted-foreground hover:bg-accent hover:text-foreground",
+  ghost: "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none",
   /** Irreversible actions. */
-  danger: "bg-destructive text-destructive-foreground hover:opacity-90",
+  danger: "bg-destructive text-destructive-foreground hover:opacity-90 active:opacity-80 active:transition-none",
 } as const;
 
 const SIZES = {

@@ -36,7 +36,7 @@ export function ScrollableCard({ title, actions, children, className, bodyClassN
             // keep a surrounding drag layout from starting a drag on the button
             onMouseDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
-            className="ml-auto flex size-6 items-center justify-center text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="ml-auto flex size-6 items-center justify-center text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:opacity-70 active:transition-none"
           >
             <Icon name="trash-2" size="sm" />
           </button>

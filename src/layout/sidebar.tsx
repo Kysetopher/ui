@@ -95,7 +95,7 @@ export function SidebarSection({
               type="button"
               aria-expanded={open}
               onClick={() => onOpenChange?.(!open)}
-              className={cn(titleClass, "transition-colors hover:text-foreground")}
+              className={cn(titleClass, "transition-colors hover:text-foreground active:opacity-70 active:transition-none")}
             >
               {titleContent}
             </button>

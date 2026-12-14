@@ -53,7 +53,7 @@ export function DiffView({ path, before, after, defaultOpen = true, actions, cla
   return (
     <div className={cn("overflow-hidden rounded-md border border-border bg-card", className)}>
       <div className="flex items-center gap-2 px-3 py-1.5 text-xs">
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left hover:bg-accent active:bg-pressed active:transition-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
           <Icon name={open ? "chevron-down" : "chevron-right"} size="sm" className="text-muted-foreground" />
           <span className="truncate font-medium" title={path}>{name}</span>
           <span className="tabular-nums text-good">+{added}</span>

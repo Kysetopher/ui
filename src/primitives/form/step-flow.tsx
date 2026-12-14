@@ -154,7 +154,7 @@ export function StepFlow({
                   onClick={() => goTo(i)}
                   className={cn(
                     "flex shrink-0 items-center gap-2 border-b-2 px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40",
-                    active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                    active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none",
                   )}
                 >
                   <span

@@ -38,7 +38,7 @@ export function ToastCard({ title, body, tone = "info", onClose, className }: To
           type="button"
           onClick={onClose}
           aria-label="Dismiss"
-          className="flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:bg-pressed active:transition-none"
         >
           <Icon name="x" size="sm" />
         </button>

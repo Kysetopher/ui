@@ -29,9 +29,9 @@ function Scrolling({ children }: { children: ReactNode }) {
   return <ScrollArea className="max-h-[calc(70vh-0.5rem)]">{children}</ScrollArea>;
 }
 const ROW =
-  "flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
+  "flex h-7 pointer-coarse:h-10 cursor-pointer select-none items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-accent active:bg-pressed active:transition-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
 
-const DANGER = "text-destructive data-[highlighted]:bg-destructive data-[highlighted]:text-destructive-foreground";
+const DANGER = "text-destructive data-[highlighted]:bg-destructive data-[highlighted]:text-destructive-foreground active:bg-destructive active:opacity-80";
 
 function ItemIcon({ icon, danger }: { icon?: MenuItem["icon"]; danger?: boolean }) {
   const tone = danger ? "" : "text-muted-foreground";

@@ -62,7 +62,7 @@ export function ReferenceCard({ reference: r, showFavicon = true, className }: {
         <div className="flex shrink-0 items-center gap-1.5">
           {r.tags?.map((t, i) => <Tag key={i} compact iconOnly={!!t.icon} borderless {...t} />)}
           {r.href && (
-            <a href={r.href} target="_blank" rel="noreferrer" aria-label="Open" className="flex size-7 items-center justify-center rounded-md bg-secondary text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+            <a href={r.href} target="_blank" rel="noreferrer" aria-label="Open" className="flex size-7 items-center justify-center rounded-md bg-secondary text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none">
               <Icon name="external-link" />
             </a>
           )}
@@ -101,7 +101,7 @@ export function ReferenceCard({ reference: r, showFavicon = true, className }: {
                         {p.role && <div className="truncate text-[11px] text-muted-foreground">{p.role}</div>}
                       </div>
                       {p.email && (
-                        <a href={`mailto:${p.email}`} aria-label={`Email ${p.name}`} className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
+                        <a href={`mailto:${p.email}`} aria-label={`Email ${p.name}`} className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none">
                           <Icon name="link" />
                         </a>
                       )}
@@ -141,7 +141,7 @@ export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "cente
         <button
           type="button"
           aria-label={`Reference: ${r.authors}${r.year ? ` (${r.year})` : ""}`}
-          className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-secondary pl-1.5 pr-2.5 text-xs font-medium leading-none text-secondary-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring", className)}
+          className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-secondary pl-1.5 pr-2.5 text-xs font-medium leading-none text-secondary-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none", className)}
         >
           {favicon && <img src={favicon} alt="" className="size-3.5 rounded-sm" />}
           <span className="max-w-[150px] truncate">{r.authors.split(",")[0].trim()}</span>

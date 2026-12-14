@@ -45,7 +45,7 @@ export function TrackRow({ index, title, subtitle, meta, duration, current, play
       </div>
       <div className="min-w-0 flex-1">
         {onOpen ? (
-          <button type="button" onClick={onOpen} className={cn("block max-w-full truncate text-left text-sm hover:underline", current && "font-medium")}>
+          <button type="button" onClick={onOpen} className={cn("block max-w-full truncate text-left text-sm hover:underline active:opacity-70 active:transition-none", current && "font-medium")}>
             {title}
           </button>
         ) : (

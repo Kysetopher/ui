@@ -134,7 +134,7 @@ export function TimeGrid<TMeta = unknown>({
                       onClick={() => onSelectEvent?.(event)}
                       data-past={isEventPast(event, now) || undefined}
                       className={cn(
-                        "flex min-w-0 items-center gap-1.5 rounded-sm pr-1 text-left text-foreground hover:brightness-110",
+                        "flex min-w-0 items-center gap-1.5 rounded-sm pr-1 text-left text-foreground hover:brightness-110 active:opacity-80 active:transition-none",
                         colors.soft,
                         isEventPast(event, now) && "opacity-50",
                       )}
@@ -201,7 +201,7 @@ export function TimeGrid<TMeta = unknown>({
                     }}
                     data-past={isEventPast(event, now) || undefined}
                     className={cn(
-                      "absolute z-10 min-w-0 overflow-hidden rounded-sm border border-background py-0.5 pl-2.5 pr-1 text-left text-xs text-foreground hover:brightness-110",
+                      "absolute z-10 min-w-0 overflow-hidden rounded-sm border border-background py-0.5 pl-2.5 pr-1 text-left text-xs text-foreground hover:brightness-110 active:opacity-80 active:transition-none",
                       colors.soft,
                       isEventPast(event, now) && "opacity-50",
                     )}

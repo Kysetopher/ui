@@ -10,8 +10,8 @@ export const tableHeadClass = "whitespace-nowrap border-b border-border bg-muted
 export const tableCellClass = "border-b border-border px-3 py-2.5 align-middle";
 export function tableRowClass({ selected, interactive }: { selected?: boolean; interactive?: boolean } = {}) {
   return cn(
-    interactive && "cursor-pointer transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none",
-    selected && "bg-primary/10 hover:bg-primary/15",
+    interactive && "cursor-pointer transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none active:bg-pressed active:transition-none",
+    selected && "bg-primary/10 hover:bg-primary/15 active:bg-primary/25 active:transition-none",
   );
 }
 
@@ -42,7 +42,7 @@ export function SortHeader({ children, direction, className, onClick, ...props }
     <button
       type="button"
       onClick={onClick}
-      className={cn("inline-flex select-none items-center gap-1 hover:text-foreground", direction && "text-foreground", className)}
+      className={cn("inline-flex select-none items-center gap-1 hover:text-foreground active:opacity-70 active:transition-none", direction && "text-foreground", className)}
       {...props}
     >
       {children}

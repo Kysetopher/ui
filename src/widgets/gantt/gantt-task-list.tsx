@@ -28,7 +28,7 @@ export type GanttTreeToggleProps = { row: GanttRow; onToggle: (id: string) => vo
 export function GanttTreeToggle({ row, onToggle }: GanttTreeToggleProps) {
   if (!row.hasChildren) return <span className="w-4 shrink-0" />;
   return (
-    <button type="button" className="shrink-0 text-muted-foreground hover:text-foreground" aria-label={row.collapsed ? "Expand" : "Collapse"} onClick={() => onToggle(row.task.id)}>
+    <button type="button" className="shrink-0 text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none" aria-label={row.collapsed ? "Expand" : "Collapse"} onClick={() => onToggle(row.task.id)}>
       <Icon name={row.collapsed ? "chevron-right" : "chevron-down"} size="sm" />
     </button>
   );
@@ -65,7 +65,7 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
       <button
         type="button"
         onClick={() => onTaskClick?.(row)}
-        className={cn("min-w-0 flex-1 truncate text-left", row.hasChildren && "font-semibold", task.done && "line-through opacity-50")}
+        className={cn("min-w-0 flex-1 truncate text-left underline-offset-2 hover:underline active:opacity-70 active:transition-none", row.hasChildren && "font-semibold", task.done && "line-through opacity-50")}
       >
         {task.name}
       </button>

@@ -80,7 +80,7 @@ export function UpcomingSidebar<TMeta = unknown>({
             type="button"
             onClick={onClose}
             aria-label={text.hideUpcoming}
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="text-muted-foreground transition-colors hover:text-foreground active:opacity-70 active:transition-none"
           >
             <Icon name="x" />
           </button>
@@ -98,10 +98,10 @@ export function UpcomingSidebar<TMeta = unknown>({
                 aria-pressed={active}
                 onClick={() => toggleCategory(key)}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs transition-colors",
+                  "flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs transition-colors hover:bg-accent active:bg-pressed active:transition-none",
                   active
                     ? "border-primary bg-primary/10 text-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground",
+                    : "border-border text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none",
                 )}
               >
                 <span className={cn("size-2 rounded-full", getCategoryColorClass(category))} />
@@ -120,7 +120,7 @@ export function UpcomingSidebar<TMeta = unknown>({
                 <button
                   type="button"
                   onClick={() => onSelectEvent?.(event)}
-                  className="flex w-full items-stretch gap-2 rounded-sm py-2 pr-2 text-left transition-colors hover:bg-muted"
+                  className="flex w-full items-stretch gap-2 rounded-sm py-2 pr-2 text-left transition-colors hover:bg-muted active:bg-pressed active:transition-none"
                 >
                   <span className={cn("w-1 shrink-0 rounded-full", getEventColorClasses(event, categories).bar)} />
                   {renderEvent ? (

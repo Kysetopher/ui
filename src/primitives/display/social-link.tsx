@@ -24,7 +24,7 @@ export function SocialLink({ label, href, icon, showLabel = false, className }: 
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       aria-label={showLabel ? undefined : label}
-      className={cn("inline-flex items-center gap-2 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring", className)}
+      className={cn("inline-flex items-center gap-2 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:opacity-70 active:transition-none", className)}
     >
       {typeof icon === "string" ? <Icon name={icon as IconName} aria-hidden /> : icon}
       {showLabel && label}

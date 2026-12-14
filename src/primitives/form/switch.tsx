@@ -30,7 +30,7 @@ export function Switch({ checked, onChange, label, disabled, mixed, title, id }:
         onChange(!checked);
       }}
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''] items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "group relative inline-flex h-5 w-9 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''] items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
         checked || mixed ? "bg-primary" : "bg-secondary",
         mixed && "opacity-60",
         disabled && "cursor-not-allowed opacity-30",
@@ -38,7 +38,7 @@ export function Switch({ checked, onChange, label, disabled, mixed, title, id }:
     >
       <span
         className={cn(
-          "inline-block size-4 rounded-full transition-transform",
+          "inline-block size-4 rounded-full transition-transform group-active:scale-90",
           checked || mixed ? "bg-primary-foreground" : "bg-muted-foreground",
           checked ? "translate-x-[1.1rem]" : mixed ? "translate-x-[0.55rem]" : "translate-x-0.5",
         )}

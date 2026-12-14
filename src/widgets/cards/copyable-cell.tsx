@@ -26,7 +26,7 @@ export function CopyableCell({ value, label = "Copy", copyValue, disabled, class
     timer.current = setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <button type="button" onClick={copy} disabled={disabled} title={label} className={cn("group inline-flex max-w-full items-center gap-1 overflow-hidden rounded-md px-2 py-1 text-left outline-none hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring", className)}>
+    <button type="button" onClick={copy} disabled={disabled} title={label} className={cn("group inline-flex max-w-full items-center gap-1 overflow-hidden rounded-md px-2 py-1 text-left outline-none hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none", className)}>
       <span className="min-w-0 truncate">{value}</span>
       <Icon name={copied ? "check" : "copy"} size="sm" className={cn("transition-opacity", copied ? "text-good opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100")} />
     </button>

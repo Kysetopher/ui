@@ -34,7 +34,7 @@ export function Collapsible({ open, defaultOpen = false, onOpenChange, label, ch
           aria-expanded={isOpen}
           aria-controls={id}
           onClick={() => set(!isOpen)}
-          className={cn("flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-accent", headerClassName)}
+          className={cn("flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-accent active:bg-pressed active:transition-none", headerClassName)}
         >
           <Icon name="chevron-right" size="sm" className={cn("transition-transform duration-200", isOpen && "rotate-90")} />
           {label}

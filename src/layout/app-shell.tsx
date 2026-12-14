@@ -54,7 +54,7 @@ export function AppShell({ sidebar, mobileTitle, className, children, ...props }
               aria-label="Open menu"
               aria-expanded={open}
               onClick={() => setOpen(true)}
-              className="flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:bg-pressed active:transition-none"
             >
               <Icon name="menu" />
             </button>

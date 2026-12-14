@@ -13,7 +13,7 @@ export function Stat({ label, value, hint, icon, onClick, className }: StatProps
       onClick={onClick}
       className={cn(
         "flex flex-col gap-1 border border-border bg-card p-4 text-left",
-        onClick && "transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        onClick && "transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none",
         className,
       )}
     >

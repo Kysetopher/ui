@@ -154,7 +154,7 @@ export function ChatSuggestions({ items, onPick, stacked, className }: ChatSugge
           type="button"
           onClick={() => onPick(item)}
           className={cn(
-            "bg-secondary px-3 py-1 text-left text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            "bg-secondary px-3 py-1 text-left text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none",
             stacked ? "rounded-md py-1.5" : "rounded-full",
           )}
         >
@@ -201,7 +201,7 @@ export function ChatChoices({ choices, onPick, ranked, note, className }: ChatCh
               setPicked(choice.id);
               onPick(choice);
             }}
-            className="flex w-full flex-col gap-1 rounded-md bg-secondary px-3 py-2 text-left text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="flex w-full flex-col gap-1 rounded-md bg-secondary px-3 py-2 text-left text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:bg-pressed active:transition-none"
           >
             <span className="flex items-center gap-1.5 text-xs font-medium">
               {ranked && <span className="tabular-nums text-muted-foreground">{index + 1}.</span>}

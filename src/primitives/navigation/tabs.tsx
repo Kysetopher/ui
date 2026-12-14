@@ -14,7 +14,7 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
     <TabsPrimitive.Trigger
       className={cn(
         "inline-flex items-center gap-1.5 rounded-sm px-3 py-1 text-muted-foreground outline-none transition-colors",
-        "hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
+        "hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:opacity-70 active:transition-none",
         "data-[state=active]:bg-accent data-[state=active]:text-foreground",
         className,
       )}

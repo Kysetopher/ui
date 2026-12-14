@@ -30,7 +30,7 @@ export function AppHeader({ title, subtitle, leading, actions, children, classNa
           type="button"
           aria-label="Open menu"
           onClick={shell.openMenu}
-          className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"
+          className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden active:bg-pressed active:transition-none"
         >
           <Icon name="menu" />
         </button>

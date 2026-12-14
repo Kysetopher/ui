@@ -23,7 +23,7 @@ export function GanttRow({ row, scale, top, rowHeight, listWidth, columns, onTog
   const click = onTaskClick ? () => onTaskClick(row) : undefined;
   return (
     <div
-      className="group absolute left-0 flex items-center hover:bg-muted/30"
+      className="group absolute left-0 flex items-center hover:bg-muted/30 active:bg-pressed active:transition-none"
       style={{ top, height: rowHeight, width: listWidth + scale.width }}
       onContextMenu={onTaskContextMenu ? (e) => (e.preventDefault(), onTaskContextMenu(row, e)) : undefined}
     >
