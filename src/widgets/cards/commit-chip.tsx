@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ReferenceChip } from "./reference-chip";
 
 /** One commit: its id and what's known about it. */
@@ -15,7 +16,7 @@ export type CommitInfo = {
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
 /** A commit id as a chip (short id); hovering it shows the commit: repo, message, when, and a link to it. */
-export function CommitChip({ commit: c, className }: { commit: CommitInfo; className?: string }) {
+export function CommitChip({ commit: c, className, children }: { commit: CommitInfo; className?: string; children?: ReactNode }) {
   const short = c.sha.slice(0, 7);
   return (
     <ReferenceChip
@@ -29,6 +30,9 @@ export function CommitChip({ commit: c, className }: { commit: CommitInfo; class
         href: c.href,
         metadata: { Commit: c.sha.length > 7 ? c.sha.slice(0, 12) : short, ...(c.repo ? { Repo: c.repo } : {}) },
       }}
-    />
+    >
+      {/* a custom trigger (a dot, a shape) opens the same card */}
+      {children}
+    </ReferenceChip>
   );
 }

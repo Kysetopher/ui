@@ -140,16 +140,20 @@ export type ReferenceChipProps = (
   side?: "top" | "right" | "bottom" | "left";
   showFavicon?: boolean;
   className?: string;
+  /** Your own trigger instead of the pill (a dot on a graph, a shape): it opens the same card. Must be an element
+   * that takes a ref and handlers, like a <button>. */
+  children?: ReactNode;
 };
 
 /** An inline citation pill (favicon, author, year). Hovering it opens the full reference card. Give a record, or a map and an id. */
-export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "center", side = "bottom", showFavicon = true, className, ...rest }: ReferenceChipProps) {
+export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "center", side = "bottom", showFavicon = true, className, children, ...rest }: ReferenceChipProps) {
   const r = rest.reference ?? rest.refs?.[rest.id as string];
   if (!r) return null;
   const favicon = showFavicon ? faviconOf(r.href) : null;
   return (
     <HoverCard openDelay={openDelay} closeDelay={closeDelay}>
       <HoverCardTrigger asChild>
+        {children ?? (
         <Badge
           size="md"
           interactive
@@ -165,6 +169,7 @@ export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "cente
             </>
           )}
         </Badge>
+        )}
       </HoverCardTrigger>
       <HoverCardContent align={align} side={side} className="w-[26rem] max-w-[90vw] border-0 bg-transparent p-0 shadow-none">
         <ReferenceCard reference={r} showFavicon={showFavicon} className="shadow-popup" />

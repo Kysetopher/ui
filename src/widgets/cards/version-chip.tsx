@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ReferenceChip, type ReferenceRecord, type ReferenceSection } from "./reference-chip";
 
 /** One version of a system or app build: the number and what went into it. Every field but number and date optional. */
@@ -43,8 +44,9 @@ export function versionReference(v: BuildVersion): ReferenceRecord {
 }
 
 /** A build number as a chip; hovering it shows that version's card (when, why, what changed, the commits). */
-export function VersionChip({ version, className }: { version: BuildVersion; className?: string }) {
-  return <ReferenceChip reference={versionReference(version)} showFavicon={false} className={className} />;
+export function VersionChip({ version, className, children }: { version: BuildVersion; className?: string; children?: ReactNode }) {
+  // a custom trigger (a dot, a shape) opens the same card
+  return <ReferenceChip reference={versionReference(version)} showFavicon={false} className={className}>{children}</ReferenceChip>;
 }
 
 // ---- from the build service's record of system versions (`sysbuild generations --json`)
