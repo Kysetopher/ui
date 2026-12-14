@@ -160,3 +160,4 @@ svg-spinners:wind-toy
 svg-spinners:180-ring
 svg-spinners:pulse-2
 svg-spinners:ring-resize
+svg-spinners:dot-revolve

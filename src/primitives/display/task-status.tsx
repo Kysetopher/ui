@@ -9,6 +9,7 @@ export type TaskStatus =
   | "not started"
   | "in progress"
   | "paused"
+  | "testing"
   | "queued"
   | "checking"
   | "building"
@@ -20,6 +21,7 @@ export type TaskStatus =
   | "built"
   | "build failed"
   | "rolled back"
+  | "user check"
   | "done";
 
 type Look = { icon: IconName; animated?: AnimatedIconName; label: string };
@@ -29,6 +31,8 @@ const LOOKS: Record<TaskStatus, Look> = {
   // animated only while someone (an agent) is working on it right now: see `working`
   "in progress": { icon: "circle-play", animated: "svg-spinners:3-dots-bounce", label: "In progress" },
   paused: { icon: "circle-pause", label: "Paused" },
+  // an agent is testing the work (always animated: it's happening now)
+  testing: { icon: "circle-dashed", animated: "svg-spinners:dot-revolve", label: "Testing" },
   queued: { icon: "circle-dashed", label: "Build queued" },
   checking: { icon: "circle-dashed", animated: "svg-spinners:pulse-rings-2", label: "Checking before the build" },
   building: { icon: "circle-dashed", animated: "svg-spinners:bars-scale", label: "Building" },
@@ -40,6 +44,8 @@ const LOOKS: Record<TaskStatus, Look> = {
   built: { icon: "circle-dot", label: "Built (the work goes on)" },
   "build failed": { icon: "circle-x", label: "Build failed" },
   "rolled back": { icon: "circle-arrow-left", label: "Rolled back" },
+  // built and waiting for the owner to try it; their click checks it off
+  "user check": { icon: "circle-user", label: "Waiting for you to check it" },
   done: { icon: "circle-check", label: "Done" },
 };
 
@@ -53,7 +59,7 @@ export function isBuildActive(status: TaskStatus | null | undefined): boolean {
 
 /** Whether clicking the icon should check the task off (or back on): not during a build or after a failure. */
 export function canToggle(status: TaskStatus | null | undefined): boolean {
-  return !status || ["not started", "in progress", "paused", "built", "done"].includes(status);
+  return !status || ["not started", "in progress", "paused", "testing", "built", "user check", "done"].includes(status);
 }
 
 /** A readable status, with its detail ("Building 34/120 built"). */
