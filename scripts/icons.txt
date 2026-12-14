@@ -9,6 +9,7 @@ arrow-up-right
 banknote
 bell
 bell-plus
+bot
 box
 component
 briefcase
