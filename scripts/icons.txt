@@ -212,6 +212,7 @@ navigation
 package
 pencil-line
 pin
+pin-off
 presentation
 puzzle
 replace
