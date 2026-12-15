@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button } from "../action/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./dialog";

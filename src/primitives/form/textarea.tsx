@@ -1,3 +1,5 @@
+"use client";
+
 import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 

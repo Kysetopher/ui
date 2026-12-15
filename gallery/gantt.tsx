@@ -49,4 +49,8 @@ function Demo() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<Demo />);
+// The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
+export const GalleryPage = () => (
+  <Demo />
+);
+if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);

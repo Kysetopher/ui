@@ -11,7 +11,8 @@ const Card = ({ title, children, wide }: { title: string; children: ReactNode; w
   </section>
 );
 
-createRoot(document.getElementById("root")!).render(
+// The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
+export const GalleryPage = () => (
   <div className="mx-auto grid max-w-6xl gap-4 p-6 md:grid-cols-2">
     <Card title="AreaChart">
       <AreaChart height={220} yLabel="Visits" showPoints data={[3, 5, 4, 8, 7, 11, 9, 14].map((y, i) => ({ x: d(i), y }))} />
@@ -79,5 +80,6 @@ createRoot(document.getElementById("root")!).render(
         { id: "a", label: "Signal", column: 0, row: 0 }, { id: "b", label: "Trigger", column: 1, row: 0 }, { id: "c", label: "Filter", column: 1, row: 1 }, { id: "d", label: "Outcome", column: 2, row: 0 },
       ]} links={[{ source: "a", target: "b" }, { source: "a", target: "c" }, { source: "b", target: "d" }, { source: "c", target: "d" }]} />
     </Card>
-  </div>,
+  </div>
 );
+if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);

@@ -1,6 +1,9 @@
+"use client";
+
 import { cn } from "../../lib/cn";
 import { PlayButton, TimeLabel } from "./controls";
-import { useAudioElement, type Peaks } from "./engine";
+import { type Peaks } from "./engine";
+import { useAudioElement } from "./hooks";
 import { AudioScrubber, type ScrubberVariant } from "./scrubber";
 
 export type AudioPlayerProps = {

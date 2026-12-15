@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useState, type ReactNode } from "react";
 import type { BreadcrumbItem } from "../primitives/navigation/breadcrumb";
 import { PathBar } from "../widgets/inputs/path-bar";

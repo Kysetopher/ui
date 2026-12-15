@@ -1,3 +1,5 @@
+"use client";
+
 import { Fragment, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Icon } from "../display/icon";

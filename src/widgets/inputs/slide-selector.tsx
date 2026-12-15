@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "../../primitives/action/button";
 import { cn } from "../../lib/cn";

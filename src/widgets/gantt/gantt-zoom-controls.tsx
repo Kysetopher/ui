@@ -1,3 +1,5 @@
+"use client";
+
 import { Icon } from "../../primitives/display/icon";
 import { cn } from "../../lib/cn";
 

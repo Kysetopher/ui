@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import "./gallery.css";
 import { Button as GButton, Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger, PhoneInput, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, Segmented } from "../src";
 import { DateTimePicker, TimePicker, YearPicker } from "../src/widgets/calendar";
@@ -132,7 +132,7 @@ function App() {
   const [time, setTime] = useState<string | null>("09:30");
   const [radio, setRadio] = useState("b");
   const [q, setQ] = useState("");
-  document.documentElement.dataset.theme = theme;
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-6">
       <div className="flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">Theme</span><Segmented value={theme} onChange={setTheme} options={THEMES.map((t) => ({ value: t, label: t }))} /></div>
@@ -198,4 +198,8 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+// The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
+export const GalleryPage = () => (
+  <App />
+);
+if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);

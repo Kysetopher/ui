@@ -1,3 +1,5 @@
+"use client";
+
 import { SelectField } from "../../primitives/form/select";
 
 export type YearPickerProps = {

@@ -1,3 +1,5 @@
+"use client";
+
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { isValidElement, type ReactNode } from "react";
 import { cn } from "../../lib/cn";

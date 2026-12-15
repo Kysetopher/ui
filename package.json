@@ -26,7 +26,7 @@
   "scripts": {
     "gallery": "vite --config gallery/vite.config.ts",
     "gallery:build": "vite build --config gallery/vite.config.ts",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && node scripts/check-client.mjs && node scripts/check-ssr.mjs",
     "icons": "node scripts/gen-icons.mjs",
     "test:map": "node --test scripts/ui-map-app.test.mjs"
   },

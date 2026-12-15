@@ -1,3 +1,5 @@
+"use client";
+
 import { format } from "date-fns";
 import { cn } from "../../lib/cn";
 import type { GanttScale } from "./time-scale";

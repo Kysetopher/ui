@@ -1,3 +1,5 @@
+"use client";
+
 import { TaskStatusIcon, taskStatusLabel } from "../../primitives/display/task-status";
 import type { ReactNode } from "react";
 import { AnimatedIcon, Icon } from "../../primitives/display/icon";

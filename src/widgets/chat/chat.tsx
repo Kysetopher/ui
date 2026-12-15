@@ -1,3 +1,5 @@
+"use client";
+
 import { getIcon } from "@iconify/react";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../primitives/action/button";

@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { bisector } from "d3";
 import { scaleLinear, scaleTime, type ScaleLinear, type ScaleTime } from "d3";

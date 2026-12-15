@@ -1,3 +1,5 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 import { Card, CardHeader, CardTitle } from "../../primitives/display/card";
 import { cn } from "../../lib/cn";

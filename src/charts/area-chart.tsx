@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import { area as d3Area, curveMonotoneX, line as d3Line } from "d3";
 import { CHART_COLORS, withAlpha } from "./colors";

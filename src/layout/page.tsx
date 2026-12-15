@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { ScrollArea } from "../primitives/scroll/scroll-area";

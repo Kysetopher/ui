@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
 
 type LinkHandler = (e: MouseEvent, url: string) => void;

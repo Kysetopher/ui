@@ -1,3 +1,5 @@
+"use client";
+
 import { Badge } from "../../primitives/display/badge";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../../primitives/overlay/command";
 import { cn } from "../../lib/cn";

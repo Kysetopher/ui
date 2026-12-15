@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useState } from "react";
 import { GraphTooltip } from "./graph-tooltip";
 import { useChartSize } from "./use-chart-size";

@@ -1,5 +1,8 @@
+"use client";
+
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { useAudioElement, type Peaks } from "./engine";
+import { type Peaks } from "./engine";
+import { useAudioElement } from "./hooks";
 
 export type AudioTrack = {
   id: string;

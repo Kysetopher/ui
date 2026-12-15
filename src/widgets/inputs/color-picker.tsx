@@ -1,7 +1,10 @@
+"use client";
+
 import { useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Icon } from "../../primitives/display/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/overlay/popover";
+import { swatchStyle } from "./swatch";
 
 export type ColorOption = {
   key: string;
@@ -29,11 +32,6 @@ export type ColorPickerProps = {
   portal?: boolean;
   className?: string;
 };
-
-/** A swatch for a colour: softened fill with a firmer ring, so it previews how the colour looks washed over a dark surface. */
-export function swatchStyle(color: string): React.CSSProperties {
-  return { backgroundColor: `color-mix(in srgb, ${color} 35%, transparent)`, ["--tw-ring-color" as string]: `color-mix(in srgb, ${color} 67%, transparent)` };
-}
 
 /** Pick one colour from a palette in a small popover. Used for tile backgrounds, tags, theme accents: the palette is yours. */
 export function ColorPicker({ colors, value, onChange, allowNone = true, noneLabel = "No colour", columns = 6, label = "Colour", trigger, className }: ColorPickerProps) {

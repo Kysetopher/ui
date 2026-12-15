@@ -1,3 +1,5 @@
+"use client";
+
 import { ScrollableCard, type ScrollableCardProps } from "./scrollable-card";
 import { SearchField } from "../../primitives/form/search-field";
 

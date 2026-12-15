@@ -107,3 +107,6 @@ export function findPhoneCountryByDial(
   }
   return best;
 }
+
+/** ISO alpha-2 → flag emoji (regional indicators), so no flag assets ship. */
+export const flagEmoji = (iso2: string) => iso2.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));

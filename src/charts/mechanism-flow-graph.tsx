@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import { withAlpha } from "./colors";

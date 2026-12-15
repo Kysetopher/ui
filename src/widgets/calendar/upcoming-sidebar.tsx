@@ -1,3 +1,5 @@
+"use client";
+
 
 import { useMemo, useState } from "react";
 import { Badge } from "../../primitives/display/badge";

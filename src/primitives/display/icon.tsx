@@ -1,7 +1,11 @@
-import { Icon as Iconify, type IconProps as IconifyProps } from "@iconify/react";
+"use client";
+
+import { addCollection, Icon as Iconify, type IconProps as IconifyProps } from "@iconify/react";
 import { cn } from "../../lib/cn";
-import "../../lib/icons";
-import type { AnimatedIconName, IconName } from "../../lib/icons";
+import { iconSets, type AnimatedIconName, type IconName } from "../../lib/icons";
+
+// the bundled icons, registered once wherever the Icon component loads (browser, and Next.js's render of client code)
+for (const set of iconSets) addCollection(set);
 
 export type IconProps = Omit<IconifyProps, "icon" | "width" | "height"> & {
   name: IconName;
@@ -13,6 +17,8 @@ export type IconProps = Omit<IconifyProps, "icon" | "width" | "height"> & {
 export function Icon({ name, size = "md", className, style, ...props }: IconProps) {
   return (
     <Iconify
+      // the icons are bundled, so draw them on the first render (also on a server: no blank space until hydration)
+      ssr
       icon={`lucide:${name}`}
       aria-hidden={props["aria-label"] ? undefined : true}
       className={cn("shrink-0 [&_*]:[stroke-width:var(--icon-stroke)]", size === "sm" ? "size-icon-sm" : "size-icon", className)}
@@ -32,6 +38,7 @@ export type AnimatedIconProps = Omit<IconifyProps, "icon" | "width" | "height"> 
 export function AnimatedIcon({ name, size = "md", className, style, ...props }: AnimatedIconProps) {
   return (
     <Iconify
+      ssr
       icon={name}
       aria-hidden={props["aria-label"] ? undefined : true}
       className={cn("shrink-0 [&_*]:[stroke-width:var(--icon-stroke)]",

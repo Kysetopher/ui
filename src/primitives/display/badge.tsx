@@ -1,3 +1,5 @@
+"use client";
+
 import { forwardRef, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref } from "react";
 import { cn } from "../../lib/cn";
 import { Icon } from "./icon";

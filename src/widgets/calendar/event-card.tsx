@@ -1,3 +1,5 @@
+"use client";
+
 import { Icon } from "../../primitives/display/icon";
 
 import type { CalendarCategories, CalendarEvent, CalendarLabels } from "./types";

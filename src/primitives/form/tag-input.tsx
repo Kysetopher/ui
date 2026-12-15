@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Badge } from "../display/badge";
 import { cn } from "../../lib/cn";

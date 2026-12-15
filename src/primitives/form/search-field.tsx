@@ -1,3 +1,5 @@
+"use client";
+
 import { forwardRef, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "../display/icon";
 import type { IconName } from "../../lib/icons";

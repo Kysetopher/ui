@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useState, type ChangeEvent, type ClipboardEventHandler, type ComponentProps } from "react";
 import { Button } from "../../primitives/action/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../../primitives/overlay/command";
@@ -5,7 +7,7 @@ import { cn } from "../../lib/cn";
 import { Icon } from "../../primitives/display/icon";
 import { Input } from "../../primitives/form/input";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/overlay/popover";
-import { PHONE_COUNTRIES, findPhoneCountryByDial, getDefaultPhoneCountry, type PhoneCountry } from "./phone-countries";
+import { PHONE_COUNTRIES, findPhoneCountryByDial, flagEmoji, getDefaultPhoneCountry, type PhoneCountry } from "./phone-countries";
 
 export type PhoneInputProps = Omit<ComponentProps<"input">, "value" | "onChange" | "type" | "defaultValue"> & {
   /** E.164-like value, e.g. "+14155552671". */
@@ -30,9 +32,6 @@ function splitValue(countries: PhoneCountry[], value: string | undefined, picked
   const matched = findPhoneCountryByDial(digits, countries);
   return matched ? { country: matched, national: digits.slice(matched.dial.length) } : { country: picked, national: digits };
 }
-
-/** ISO alpha-2 → flag emoji (regional indicators), so no flag assets ship. */
-export const flagEmoji = (iso2: string) => iso2.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
 
 /**
  * A phone number field with a searchable country-code picker. Emits one "+<dial><national>" string.

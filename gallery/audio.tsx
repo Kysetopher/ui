@@ -50,11 +50,12 @@ function TrackPageButton({ id }: { id: string }) {
   );
 }
 
-function App() {
-  const [tracks, setTracks] = useState<AudioTrack[] | null>(null);
+function App({ initial }: { initial?: AudioTrack[] }) {
+  const [tracks, setTracks] = useState<AudioTrack[] | null>(initial ?? null);
   const [demo, setDemo] = useState({ time: 42, duration: 180 });
 
   useEffect(() => {
+    if (initial) return;
     Promise.all([synth(20, 220, 13.2), synth(16, 196), synth(24, 262), synth(12, 330)]).then(([a, b, c, d]) =>
       setTracks([
         { id: "low-tide", title: "Low tide", subtitle: "Demo tones", src: a, duration: 20 },
@@ -108,4 +109,12 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+// The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
+export const GalleryPage = (props: { initial?: AudioTrack[] }) => (
+  <App {...props} />
+);
+/** What the server-render check passes: tracks without sound (tones are made in the browser). */
+export const ssrProps = {
+  initial: ["Low tide", "Harbour lights", "Slow current", "Gulls"].map((title, i) => ({ id: `t${i}`, title, subtitle: "Demo tones", src: "", duration: 12 + 4 * i })),
+};
+if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);

@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "../../lib/cn";
 
 export type ChoiceProps = { value: string; onChange: (v: string) => void; options: string[]; className?: string };

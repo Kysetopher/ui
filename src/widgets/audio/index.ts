@@ -10,4 +10,5 @@ export { AudioPlayer, type AudioPlayerProps } from "./player";
 export { AudioProvider, useAudioPlayback, useAudioProgress, useTrack, type AudioTrack, type AudioPlayback, type AudioProgress } from "./queue";
 export { NowPlayingBar, TrackCover, type NowPlayingBarProps } from "./now-playing";
 export { TrackList, TrackRow, type TrackListProps, type TrackRowProps } from "./track-list";
-export { formatTime, loadPeaks, seededPeaks, resample, useAudioElement, useAudioPeaks, type Peaks, type PeaksStatus, type AudioElementState, type AudioElementControls } from "./engine";
+export { formatTime, loadPeaks, seededPeaks, resample, type Peaks, type PeaksStatus } from "./engine";
+export { useAudioElement, useAudioPeaks, type AudioElementState, type AudioElementControls } from "./hooks";

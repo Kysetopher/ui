@@ -1,3 +1,5 @@
+"use client";
+
 // Full-height data table: the table body is the scroll area, the header sticks, columns sort on click.
 // Give it a parent with a fixed height (flex-1 min-h-0 in a flex column) and it fills it.
 // With `contextMenu`, rows are selectable: drag across rows, Ctrl-click to toggle, Shift-click for a range,

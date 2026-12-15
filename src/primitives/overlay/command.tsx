@@ -1,3 +1,5 @@
+"use client";
+
 import { Command as CommandPrimitive } from "cmdk";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";

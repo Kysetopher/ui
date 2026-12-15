@@ -1,3 +1,5 @@
+"use client";
+
 import { useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type TouchEvent } from "react";
 import { PointMenu, type MenuItem } from "./menu";
 

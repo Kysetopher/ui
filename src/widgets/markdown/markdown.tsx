@@ -1,3 +1,5 @@
+"use client";
+
 import { Children, Fragment, isValidElement, useState, type ComponentProps, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";

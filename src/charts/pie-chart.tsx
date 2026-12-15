@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useState } from "react";
 import { arc as d3Arc, pie as d3Pie } from "d3";
 import { CHART_COLORS } from "./colors";

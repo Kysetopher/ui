@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 
 /** Measures the host element. Width follows the host; height is fixed unless `fillHeight` (then it follows the host too). */

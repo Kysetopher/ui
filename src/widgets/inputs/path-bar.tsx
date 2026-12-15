@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "../../primitives/navigation/breadcrumb";
 import { cn } from "../../lib/cn";

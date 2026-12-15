@@ -1,7 +1,10 @@
+"use client";
+
 import { addMonths, format, isAfter, isBefore, isSameDay, isSameMonth, isToday, startOfDay } from "date-fns";
 import { useState } from "react";
 import { cn } from "../../lib/cn";
-import { Button, buttonClass } from "../../primitives/action/button";
+import { Button } from "../../primitives/action/button";
+import { buttonClass } from "../../primitives/action/button-class";
 import { Icon } from "../../primitives/display/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/overlay/popover";
 import type { WeekStartsOn } from "./types";

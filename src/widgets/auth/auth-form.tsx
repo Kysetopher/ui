@@ -1,9 +1,12 @@
+"use client";
+
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "../../primitives/action/button";
 import { Icon } from "../../primitives/display/icon";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../../primitives/form/input-group";
 import { PasswordInput } from "../../primitives/form/password-input";
-import { NewPasswordField, passwordMeetsRules, type PasswordRule, DEFAULT_PASSWORD_RULES } from "./password-rules";
+import { NewPasswordField } from "./password-rules";
+import { passwordMeetsRules, type PasswordRule, DEFAULT_PASSWORD_RULES } from "./password-check";
 
 export type AuthMode = "sign-in" | "sign-up" | "reset";
 export type AuthValues = { email: string; password: string };

@@ -2,7 +2,8 @@ export { cn } from "./lib/cn";
 export { AnimatedIcon, Icon, type AnimatedIconProps, type IconProps } from "./primitives/display/icon";
 export { TASK_STATUSES, TaskStatusIcon, canToggle, isBuildActive, taskStatusLabel, type TaskStatus, type TaskStatusIconProps } from "./primitives/display/task-status";
 export { animatedIconNames, iconNames, type AnimatedIconName, type IconName } from "./lib/icons";
-export { Button, buttonClass, type ButtonProps, type ButtonVariant, type ButtonSize } from "./primitives/action/button";
+export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from "./primitives/action/button";
+export { buttonClass } from "./primitives/action/button-class";
 export { NavItem, type NavItemProps } from "./primitives/navigation/nav-item";
 export { Input, type InputProps } from "./primitives/form/input";
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from "./primitives/display/badge";
@@ -26,8 +27,10 @@ export { Skeleton } from "./primitives/display/skeleton";
 export { confirm, prompt, DialogHost, type ConfirmOptions, type PromptOptions } from "./primitives/overlay/confirm";
 export { Field, type FieldProps } from "./primitives/form/field";
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./primitives/navigation/breadcrumb";
-export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, SortIndicator, tableCellClass, tableHeadClass, tableRowClass, type SortDirection, type SortHeaderProps } from "./primitives/display/table";
-export { selectByClick, useRowSelection, type ClickModifiers, type ClickSelection } from "./lib/selection";
+export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, SortIndicator, type SortDirection, type SortHeaderProps } from "./primitives/display/table";
+export { tableCellClass, tableHeadClass, tableRowClass } from "./primitives/display/table-class";
+export { useRowSelection } from "./lib/selection";
+export { selectByClick, type ClickModifiers, type ClickSelection } from "./lib/select-by-click";
 export { ScrollArea, type ScrollAreaHandle } from "./primitives/scroll/scroll-area";
 export { Slider, RangeSlider, type SliderProps, type RangeSliderProps } from "./primitives/form/slider";
 export { SettingRow, type SettingRowProps } from "./primitives/form/setting-row";
@@ -44,7 +47,8 @@ export { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, Comma
 
 // widgets: auth (no backend; the app supplies onSubmit)
 export { AuthForm, type AuthFormProps, type AuthMode, type AuthValues } from "./widgets/auth/auth-form";
-export { NewPasswordField, DEFAULT_PASSWORD_RULES, passwordMeetsRules, type NewPasswordFieldProps, type PasswordRule } from "./widgets/auth/password-rules";
+export { NewPasswordField, type NewPasswordFieldProps } from "./widgets/auth/password-rules";
+export { DEFAULT_PASSWORD_RULES, passwordMeetsRules, type PasswordRule } from "./widgets/auth/password-check";
 
 export { ResizeHandle, type ResizeHandleProps } from "./primitives/scroll/resize-handle";
 export { PageHeader, SectionCard } from "./layout/sections";
@@ -60,12 +64,14 @@ export { NavHeader, useNavHistory, type NavHeaderProps } from "./layout/nav-head
 export { DialogBody } from "./primitives/overlay/dialog";
 
 // inputs
-export { PhoneInput, flagEmoji, type PhoneInputProps } from "./widgets/inputs/phone-input";
+export { PhoneInput, type PhoneInputProps } from "./widgets/inputs/phone-input";
+export { flagEmoji } from "./widgets/inputs/phone-countries";
 export { PHONE_COUNTRIES, findPhoneCountryByDial, getDefaultPhoneCountry, type PhoneCountry } from "./widgets/inputs/phone-countries";
 export { TagSelect, type TagSelectOption, type TagSelectProps } from "./widgets/inputs/tag-select";
 export { RadioGroup, RadioGroupItem, RadioCard } from "./primitives/form/radio-group";
 export { CopyableCell, type CopyableCellProps } from "./widgets/cards/copyable-cell";
-export { ColorPicker, swatchStyle, type ColorOption, type ColorPickerProps } from "./widgets/inputs/color-picker";
+export { ColorPicker, type ColorOption, type ColorPickerProps } from "./widgets/inputs/color-picker";
+export { swatchStyle } from "./widgets/inputs/swatch";
 export { FieldPicker, type FieldOption, type FieldTab, type FieldPickerProps } from "./widgets/inputs/field-picker";
 export { SlideSelector, type SlideSelectorItem, type SlideSelectorProps } from "./widgets/inputs/slide-selector";
 
@@ -85,7 +91,8 @@ export { Choice, type ChoiceProps } from "./primitives/form/choice";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./primitives/overlay/sheet";
 export { StepFlow, useStepFlow, type Step, type StepFlowApi, type StepFlowProps } from "./primitives/form/step-flow";
 export { ContextMenu, type ContextMenuProps } from "./primitives/overlay/context-menu";
-export { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerClass, type NavigationMenuProps } from "./primitives/navigation/navigation-menu";
+export { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, type NavigationMenuProps } from "./primitives/navigation/navigation-menu";
+export { navigationMenuTriggerClass } from "./primitives/navigation/navigation-menu-class";
 export { BannerHeader, type BannerHeaderProps } from "./primitives/display/banner-header";
 export { IconListItem, type IconListItemProps } from "./primitives/display/icon-list-item";
 export { SocialLink, SocialLinks, type SocialLinkItem, type SocialLinkProps } from "./primitives/display/social-link";

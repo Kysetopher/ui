@@ -1,3 +1,5 @@
+"use client";
+
 
 import { Fragment, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { format, isSameDay } from "date-fns";

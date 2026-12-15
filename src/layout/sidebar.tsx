@@ -1,3 +1,5 @@
+"use client";
+
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Icon } from "../primitives/display/icon";

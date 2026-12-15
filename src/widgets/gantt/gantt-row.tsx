@@ -1,3 +1,5 @@
+"use client";
+
 import type { MouseEvent } from "react";
 import { GanttRowBar } from "./gantt-bars";
 import { GanttTaskCell } from "./gantt-task-list";

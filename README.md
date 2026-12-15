@@ -27,8 +27,28 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 
 The library ships as source, so an app only bundles what it imports; the subpaths keep the main entry small and give a widget its own optional dependencies.
 
+## Next.js (server components)
+The library works in Next.js (App Router) as well as in the Vite apps. Next.js compiles it like its own code:
+```ts
+// next.config.ts
+const config = { transpilePackages: ["@chris/ui", "@chris/tokens"] };
+```
+- Every interactive module starts with `"use client"`, so a server page can import any component from `@chris/ui`
+  (Vite ignores the directive). A server page can pass plain props (text, numbers, names); handlers like `onClick`
+  need a client component of your own.
+- Plain helpers live in plain modules, so a server can call them too: `buttonClass` (a `Link` styled as a button),
+  `tableRowClass`, `passwordMeetsRules` / `DEFAULT_PASSWORD_RULES` (the same rules on the server), `diffLines`,
+  `formatTime`, `TOPUP_AMOUNTS`, `SPLASHES`. `confirm` / `prompt` open a dialog, so they are browser-only.
+- Icons are drawn on the first render (also on the server), so they don't pop in after the page loads.
+
+`npm run check` keeps it that way: `scripts/check-client.mjs` fails on an interactive module without `"use client"` (or
+a client module that exports a plain helper), and `scripts/check-ssr.mjs` renders every gallery page on the server
+(a component that touches `window` / `document` while rendering fails it). Each gallery page exports `GalleryPage` for
+this. Tested in a real Next.js 16 build (server page + client island, prerendered, hydrated in Chrome) on 2026-12-14.
+
 ## Rules
 - Colours, sizes, radii, type scale and icon size come from the tokens; no hard-coded values here.
+- Server-safe (Next.js): an interactive module starts with `"use client"`; a plain helper goes in a plain module (see above).
 - Variants carry meaning, not decoration: Button = default / primary / ghost / danger (+ icon-only size); Badge = neutral + status tones.
 - Icons: `<Icon name="…" />` with a Lucide name from `scripts/icons.txt`. To add one: a line in `scripts/icons.txt`, then `npm run icons`.
 - The same component serves the same job everywhere (a sidebar row is a `NavItem` in browse and in the harness).

@@ -1,3 +1,5 @@
+"use client";
+
 import { format, startOfToday } from "date-fns";
 import { useState } from "react";
 import { Button } from "../../primitives/action/button";

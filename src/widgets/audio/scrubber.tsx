@@ -1,8 +1,11 @@
+"use client";
+
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "../../lib/cn";
 import { Button } from "../../primitives/action/button";
 import { Slider } from "../../primitives/form/slider";
-import { formatTime, prepareCanvas, resample, seededPeaks, useAudioPeaks, useCanvasColors, useWidth, type Peaks } from "./engine";
+import { formatTime, prepareCanvas, resample, seededPeaks, type Peaks } from "./engine";
+import { useAudioPeaks, useCanvasColors, useWidth } from "./hooks";
 
 export type ScrubberVariant = "line" | "bars" | "waveform";
 

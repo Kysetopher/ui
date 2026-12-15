@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext } from "react";
 
 export type ShellContext = { hasDrawer: boolean; openMenu: () => void; registerHeader: () => () => void };

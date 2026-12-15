@@ -1,4 +1,4 @@
-import { StrictMode, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, ButtonGroup, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, ResizableSidebar, AppHeader, Page, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
 import { Calendar, DatePicker, DateRangePicker, CalendarView, type DateRange } from "../src/widgets/calendar";
@@ -155,7 +155,7 @@ function SegDemo() {
 function Gallery() {
   const [theme, setTheme] = useState("mono");
   const [active, setActive] = useState("Downloads");
-  document.documentElement.dataset.theme = theme;
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return (
     <div className="mx-auto max-w-3xl space-y-8 p-8">
       <div className="flex flex-wrap gap-1">
@@ -335,7 +335,11 @@ function Gallery() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><Gallery /></StrictMode>);
+// The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
+export const GalleryPage = () => (
+  <StrictMode><Gallery /></StrictMode>
+);
+if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);
 
 function SettingsDemo() {
   const [v, setV] = useState(40);

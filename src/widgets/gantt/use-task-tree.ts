@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useMemo, useState } from "react";
 import { toDate } from "./time-scale";
 import type { GanttRow, GanttTask } from "./types";
