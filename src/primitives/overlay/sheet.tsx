@@ -10,7 +10,9 @@ export const SheetTitle = DialogTitle;
 export const SheetDescription = DialogDescription;
 
 export function SheetContent({ className, ...props }: Omit<DialogContentProps, "placement">) {
-  return <DialogContent placement="right" className={cn("gap-0 p-0", className)} {...props} />;
+  // p-0 at every width: the dialog adds sm:p-6, which a plain p-0 doesn't override (a different breakpoint), so
+  // without sm:p-0 every sheet got 24px of padding on a normal-sized window and its sections were inset twice
+  return <DialogContent placement="right" className={cn("gap-0 p-0 sm:p-0", className)} {...props} />;
 }
 
 export function SheetHeader({ className, ...props }: ComponentProps<"div">) {
