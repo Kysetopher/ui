@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { selectByClick, type ClickModifiers, type ClickSelection } from "./select-by-click";
+import { selectByClick } from "./select-by-click";
 
 /**
  * Row selection for a list: click, Ctrl-click, Shift-click, drag across rows, Esc to clear.
