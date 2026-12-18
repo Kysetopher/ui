@@ -58,14 +58,14 @@ test("refuses anything that isn't a plain literal", () => {
 test("checks fields, formats, tiers and touches", () => {
   const { errors } = one(`
     defineHelp({ id: "Tasks", kind: "page", title: "", description: "D", colour: "red" });
-    defineTool({ name: "mark-done", description: "D", tier: "go", touches: ["camera"] });
+    defineTool({ name: "mark-done", description: "D", tier: "go", touches: ["smell"] });
     defineTool({ name: "x", tier: "read" });
   `);
   const all = errors.join("\n");
   for (const want of [
     /id "Tasks" must be lowercase/, /kind "page" must be one of view, surface/, /`title` must be a non-empty string/,
     /unknown field `colour`/, /name "mark-done" must be camelCase/, /tier "go" must be one of read, show, do, apply, pay/,
-    /touches "camera" must be one of/, /missing `description`/,
+    /touches "smell" must be one of/, /missing `description`/,
   ]) assert.match(all, want);
 });
 

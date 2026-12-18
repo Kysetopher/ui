@@ -60,7 +60,7 @@ export function defineHelp<const T extends HelpEntry>(entry: T): T {
 export type ToolTier = "read" | "show" | "do" | "apply" | "pay";
 
 /** Sensitive things an action handles, separate from its tier (system-map.md → Touches). */
-export type ToolTouch = "screen" | "mic" | "secrets" | "network" | "money";
+export type ToolTouch = "screen" | "mic" | "camera" | "secrets" | "network" | "money";
 
 /**
  * Something an agent can do through the app (and later through WebMCP). The shape follows WebMCP's tool: name,

@@ -17,7 +17,7 @@ export const ID_RE = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/;
 export const TOOL_RE = /^[a-z][a-zA-Z0-9]*$/;
 export const KINDS = ["view", "surface"];
 export const TIERS = ["read", "show", "do", "apply", "pay"];
-export const TOUCHES = ["screen", "mic", "secrets", "network", "money"];
+export const TOUCHES = ["screen", "mic", "camera", "secrets", "network", "money"];
 const HELP_FIELDS = {
   id: "string", kind: "string", title: "string", description: "string", where: "string", appearsWhen: "string",
   howTo: "string[]", actions: "string[]", parent: "string",
