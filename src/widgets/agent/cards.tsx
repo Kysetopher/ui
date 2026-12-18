@@ -9,7 +9,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import type { IconName } from "../../lib/icons";
 import { Button } from "../../primitives/action/button";
-import { Badge, type BadgeTone } from "../../primitives/display/badge";
+import { Badge } from "../../primitives/display/badge";
 import { Icon } from "../../primitives/display/icon";
 import { ProgressBar } from "../../primitives/display/progress-bar";
 import { StatusDot } from "../../primitives/display/status-dot";
@@ -28,7 +28,6 @@ export type OnAgentAction = (action: AgentCardAction) => void | Promise<void>;
 type CardProps<C> = { card: C; onAction?: OnAgentAction; className?: string };
 
 const FACT_TONE = { neutral: "", good: "text-good", warn: "text-warn", bad: "text-bad", info: "text-info" } as const;
-const TIER_TONE: Record<AgentTier, BadgeTone> = { read: "neutral", show: "neutral", do: "info", apply: "warn", pay: "bad" };
 const TIER_LABEL: Record<AgentTier, string> = { read: "read", show: "show", do: "change", apply: "needs your OK", pay: "costs money: needs your OK" };
 
 /** The frame every card shares: icon, title, things on the right, then the body and a footer of buttons. */
@@ -70,21 +69,11 @@ function Line({ icon, iconClass, children, aside, below, onToggle, open, title, 
 }
 
 /** A small text button that fits in a line. */
-function LineButton(props: { icon?: IconName; children: ReactNode; title?: string; onClick?: () => void | Promise<void> }) {
-  return <Button variant="ghost" className="h-[1.625em] gap-1 px-1.5 text-xs pointer-coarse:h-8" {...props} />;
+function LineButton({ variant = "ghost", ...props }: { icon?: IconName; children: ReactNode; title?: string; variant?: "ghost" | "primary" | "danger"; onClick?: () => void | Promise<void> }) {
+  return <Button variant={variant} className="h-[1.625em] gap-1 px-1.5 text-xs pointer-coarse:h-8" {...props} />;
 }
 
 const took = (ms?: number) => (ms === undefined ? null : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
-
-/** The command as it will run: tool, then its arguments. */
-function CommandLine({ tool, args }: { tool: string; args?: string[] }) {
-  return (
-    <code className="block rounded-sm bg-secondary px-2 py-1 font-mono text-xs [overflow-wrap:anywhere]">
-      {tool}
-      {args?.map((a, i) => <span key={i}> {/[\s"'\\$]/.test(a) || a === "" ? JSON.stringify(a) : a}</span>)}
-    </code>
-  );
-}
 
 /** Preformatted output, scrolling past a height, with a copy button. */
 function Output({ text, tone, maxLines = 14 }: { text: string; tone?: "bad"; maxLines?: number }) {
@@ -127,49 +116,48 @@ const mmss = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-/** An action waiting for the owner: the plan, the tier, what it touches, Approve/Deny and the time left. */
+/** An action waiting for the owner, as one line: the command, then time left, tier, Deny and Approve. The reason and
+ *  the exact plan sit unfolded under it while it waits (click the line to fold); once answered it is one line saying how. */
 export function ApprovalCardView({ card: c, onAction, className }: CardProps<ApprovalCard>) {
   const waiting = c.state === "waiting";
   const now = useNow(waiting && !!c.expiresAt);
   const left = c.expiresAt && now !== null ? Date.parse(c.expiresAt) - now : null;
+  const [open, setOpen] = useState(waiting);
+  useEffect(() => { if (!waiting) setOpen(false); }, [waiting]);
   const answer: Record<Exclude<ApprovalCard["state"], "waiting">, { icon: IconName; text: string; className: string }> = {
     approved: { icon: "circle-check", text: "Approved", className: "text-good" },
     denied: { icon: "x-circle", text: "Denied", className: "text-bad" },
-    expired: { icon: "timer-off", text: "Not answered in time: denied", className: "text-muted-foreground" },
+    expired: { icon: "timer-off", text: "Not answered in time: denied", className: "" },
   };
   const done = c.state === "waiting" ? null : answer[c.state];
+  const command = [c.tool, ...(c.args ?? []).map((a) => (/[\s"'\\$]/.test(a) || a === "" ? JSON.stringify(a) : a))].join(" ");
+  const about = [c.touches?.length ? `touches: ${c.touches.join(", ")}` : "", c.by ? `asked by ${c.by}` : ""].filter(Boolean).join(" · ");
   return (
-    <Frame
-      className={cn(waiting && "border-foreground/40", className)}
-      icon={waiting ? "shield-alert" : "shield-check"}
-      iconClass={waiting ? "text-foreground" : undefined}
-      title={<span className="font-mono text-xs">{c.tool}</span>}
-      aside={<>
-        {waiting && left !== null && <span className={cn("text-xs tabular-nums", left < 60_000 ? "text-warn" : "text-muted-foreground")} title="Denied when this runs out">{mmss(left)}</span>}
-        {waiting && <Badge tone={TIER_TONE[c.tier]}>{TIER_LABEL[c.tier]}</Badge>}
-      </>}
-      footer={!done ? (
-        <>
-          <Button onClick={() => onAction?.({ type: "deny", id: c.id })}>Deny</Button>
-          <Button variant={c.tier === "pay" ? "danger" : "primary"} icon="check" onClick={() => onAction?.({ type: "approve", id: c.id })}>Approve</Button>
-        </>
-      ) : (
-        <span className={cn("flex items-center gap-1.5 text-xs", done.className)}>
-          <Icon name={done.icon} size="sm" />
-          {done.text}{c.answeredVia && c.state !== "expired" ? ` (${c.answeredVia})` : ""}
-        </span>
+    <Line
+      className={className}
+      icon={waiting ? "shield-alert" : done!.icon}
+      iconClass={waiting ? "text-foreground" : done!.className}
+      onToggle={() => setOpen(!open)}
+      open={open}
+      title={[command, about].filter(Boolean).join("\n")}
+      aside={waiting ? <>
+        {left !== null && <span className={cn(left < 60_000 && "text-warn")} title="Denied when this runs out">{mmss(left)}</span>}
+        <span className={cn(c.tier === "pay" ? "text-bad" : "text-warn")}>{TIER_LABEL[c.tier]}</span>
+        <LineButton onClick={() => onAction?.({ type: "deny", id: c.id })}>Deny</LineButton>
+        <LineButton variant={c.tier === "pay" ? "danger" : "primary"} icon="check" onClick={() => onAction?.({ type: "approve", id: c.id })}>Approve</LineButton>
+      </> : (
+        <span className={done!.className}>{done!.text}{c.answeredVia && c.state !== "expired" ? ` (${c.answeredVia})` : ""}</span>
       )}
-    >
-      {c.reason && <p className="text-muted-foreground">{c.reason}</p>}
-      <CommandLine tool={c.tool} args={c.args} />
-      {c.plan && (waiting ? <Output text={c.plan} maxLines={16} /> : null)}
-      {(c.touches?.length || c.by) && (
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-          {c.touches?.map((t) => <Badge key={t} variant="outline">{t}</Badge>)}
-          {c.by && <span className="ml-auto">asked by {c.by}</span>}
+      below={open ? (
+        <div className="flex flex-col gap-1">
+          {c.reason && <p className="text-muted-foreground">{c.reason}</p>}
+          {c.plan && <Output text={c.plan} maxLines={16} />}
+          {about && <p className="text-xs text-muted-foreground">{about}</p>}
         </div>
-      )}
-    </Frame>
+      ) : undefined}
+    >
+      <span className="font-mono text-xs">{command}</span>
+    </Line>
   );
 }
 
@@ -396,9 +384,9 @@ export type AgentCardsProps = {
   className?: string;
 };
 
-/** The kinds drawn as a line of text rather than a card. A progress with steps is a card (its plan). */
+/** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {
