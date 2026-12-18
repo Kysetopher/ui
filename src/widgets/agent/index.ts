@@ -5,5 +5,5 @@ export { parseCard, parseCards } from "./parse";
 export { SAMPLE_CARDS } from "./samples";
 export {
   AgentCards, AgentCardView, ApprovalCardView, ChartCardView, DiffCardView, DoneCardView, ProgressCardView, QuestionCardView, ResultCardView,
-  ShowMeCardView, StatusCardView, TableCardView, type AgentCardsProps, type OnAgentAction,
+  ShowMeCardView, StatusCardView, TableCardView, isLine, type AgentCardsProps, type OnAgentAction,
 } from "./cards";

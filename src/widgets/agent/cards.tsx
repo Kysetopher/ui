@@ -48,6 +48,34 @@ function Frame({ icon, iconClass, title, aside, children, footer, className, mut
   );
 }
 
+/** A line in the chat: same size and line height as the reply's text, no box. Icon, what it is, quiet facts on the right;
+ *  `below` (unfolded output) sits indented under it. Most results are lines; only things that ask or need room are cards. */
+function Line({ icon, iconClass, children, aside, below, onToggle, open, title, muted, className }: {
+  icon: IconName; iconClass?: string; children: ReactNode; aside?: ReactNode; below?: ReactNode;
+  onToggle?: () => void; open?: boolean; title?: string; muted?: boolean; className?: string;
+}) {
+  const body = "min-w-0 flex-1 truncate text-left";
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", muted && "opacity-70", className)}>
+      <div className="flex min-w-0 items-center gap-2">
+        <Icon name={icon} size="sm" className={cn("shrink-0 text-muted-foreground", iconClass)} />
+        {onToggle
+          ? <button type="button" className={cn(body, "hover:text-foreground")} title={title} aria-expanded={open} onClick={onToggle}>{children}</button>
+          : <span className={body} title={title}>{children}</span>}
+        {aside && <span className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground">{aside}</span>}
+      </div>
+      {below && <div className="py-1 pl-6">{below}</div>}
+    </div>
+  );
+}
+
+/** A small text button that fits in a line. */
+function LineButton(props: { icon?: IconName; children: ReactNode; title?: string; onClick?: () => void | Promise<void> }) {
+  return <Button variant="ghost" className="h-[1.625em] gap-1 px-1.5 text-xs pointer-coarse:h-8" {...props} />;
+}
+
+const took = (ms?: number) => (ms === undefined ? null : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+
 /** The command as it will run: tool, then its arguments. */
 function CommandLine({ tool, args }: { tool: string; args?: string[] }) {
   return (
@@ -145,47 +173,46 @@ export function ApprovalCardView({ card: c, onAction, className }: CardProps<App
   );
 }
 
-/** What a tool returned: its output (folds when long), ok or failed. Folded, it is one line: the command, its line
- *  count, time and result; click the line (or the chevron) to unfold. */
+/** What a tool returned, as one line: the command, then (quiet, on the right) line count, time and ok/failed. Click it to
+ *  unfold the output under it; short output starts unfolded. */
 export function ResultCardView({ card: c, className }: CardProps<ResultCard>) {
   const lines = c.output.trim() ? c.output.trimEnd().split("\n").length : 0;
-  const [open, setOpen] = useState(lines <= 14);
+  const [open, setOpen] = useState(lines > 0 && lines <= 14);
   const command = `${c.tool}${c.args?.length ? " " + c.args.join(" ") : ""}`;
   return (
-    <Frame
+    <Line
       className={className}
-      icon="terminal"
-      title={
-        <button type="button" className="block w-full truncate text-left font-mono text-xs" title={command} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {command}
-        </button>
-      }
+      icon={open ? "chevron-down" : "chevron-right"}
+      onToggle={lines ? () => setOpen(!open) : undefined}
+      open={open}
+      title={command}
       aside={<>
-        {!open && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{lines} {lines === 1 ? "line" : "lines"}</span>}
-        {c.localOnly && <Badge icon="lock" variant="text" description="Stays on this machine: never sent to a cloud model">local</Badge>}
-        {c.ms !== undefined && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{c.ms < 1000 ? `${c.ms} ms` : `${(c.ms / 1000).toFixed(1)} s`}</span>}
-        <Badge tone={c.ok ? "good" : "bad"}>{c.ok ? "ok" : c.exit !== undefined ? `failed (${c.exit})` : "failed"}</Badge>
-        <Button variant="ghost" size="icon" aria-label={open ? "Fold" : "Show output"} aria-expanded={open} icon={open ? "chevron-up" : "chevron-down"} onClick={() => setOpen(!open)} />
+        {c.localOnly && <span title="Stays on this machine: never sent to a cloud model"><Icon name="lock" size="sm" /></span>}
+        {!open && lines > 0 && <span>{lines} {lines === 1 ? "line" : "lines"}</span>}
+        {took(c.ms) && <span>{took(c.ms)}</span>}
+        <span className={c.ok ? "text-good" : "text-bad"}>{c.ok ? "ok" : c.exit !== undefined ? `failed (${c.exit})` : "failed"}</span>
       </>}
+      below={open ? <Output text={c.output} tone={c.ok ? undefined : "bad"} /> : undefined}
     >
-      {open ? <Output text={c.output} tone={c.ok ? undefined : "bad"} /> : null}
-    </Frame>
+      <span className="font-mono text-xs">{command}</span>
+    </Line>
   );
 }
 
-/** A change that was made, with Undo when it can be undone. */
+/** A change that was made, as one line, with Undo when it can be undone. */
 export function DoneCardView({ card: c, onAction, className }: CardProps<DoneCard>) {
   return (
-    <Frame
+    <Line
       className={className}
       muted={c.undone}
       icon={c.undone ? "rotate-ccw" : "circle-check"}
       iconClass={c.undone ? undefined : "text-good"}
-      title={<span className={cn(c.undone && "line-through")}>{c.summary}</span>}
-      aside={c.undone ? <Badge>undone</Badge>
-        : c.undo && c.auditId ? <Button icon="rotate-ccw" aria-label="Undo" title={`Runs: ${c.undo}`} onClick={() => onAction?.({ type: "undo", id: c.id, auditId: c.auditId! })}>Undo</Button>
-        : c.undo === null ? <span className="text-xs text-muted-foreground">can't be undone</span> : null}
-    />
+      aside={c.undone ? <span>undone</span>
+        : c.undo && c.auditId ? <LineButton icon="rotate-ccw" title={`Runs: ${c.undo}`} onClick={() => onAction?.({ type: "undo", id: c.id, auditId: c.auditId! })}>Undo</LineButton>
+        : c.undo === null ? <span>can't be undone</span> : null}
+    >
+      <span className={cn(c.undone && "line-through")}>{c.summary}</span>
+    </Line>
   );
 }
 
@@ -213,27 +240,26 @@ export function TableCardView({ card: c, className }: CardProps<TableCard>) {
   );
 }
 
-/** One thing's state with a few facts. */
+/** One thing's state, as one line: dot, name, state, then its facts in a row (all of them on hover). */
 export function StatusCardView({ card: c, className }: CardProps<StatusCard>) {
   const tone = c.tone ?? "neutral";
+  const facts = c.facts ?? [];
   return (
-    <Frame
+    <Line
       className={className}
       icon="activity"
-      title={<span>{c.title}{c.subtitle && <span className="ml-2 font-normal text-muted-foreground">{c.subtitle}</span>}</span>}
-      aside={<span className="flex items-center gap-1.5 text-xs"><StatusDot tone={tone} label={c.state} />{c.state}</span>}
+      title={[c.title, c.subtitle, c.state, ...facts.map((f) => `${f.label}: ${f.value}`)].filter(Boolean).join(" · ")}
+      aside={<span className="flex items-center gap-1.5 text-foreground"><StatusDot tone={tone} label={c.state} />{c.state}</span>}
     >
-      {!!c.facts?.length && (
-        <dl className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-4 gap-y-1.5">
-          {c.facts.map((f) => (
-            <div key={f.label} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{f.label}</dt>
-              <dd className={cn("truncate", f.tone && FACT_TONE[f.tone])}>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </Frame>
+      <span className="font-medium">{c.title}</span>
+      {c.subtitle && <span className="ml-2 text-muted-foreground">{c.subtitle}</span>}
+      {facts.map((f) => (
+        <span key={f.label} className="ml-3 text-xs">
+          <span className="text-muted-foreground">{f.label} </span>
+          <span className={cn("tabular-nums", f.tone && FACT_TONE[f.tone])}>{f.value}</span>
+        </span>
+      ))}
+    </Line>
   );
 }
 
@@ -294,25 +320,37 @@ export function ProgressCardView({ card: c, onAction, className }: CardProps<Pro
     failed: { name: "x-circle", className: "text-bad" },
     cancelled: { name: "circle-slash", className: "text-muted-foreground" },
   };
+  const pct = c.value !== undefined && c.max ? Math.round((100 * c.value) / c.max) : null;
   return (
-    <Frame className={className} icon={icon[c.state].name} iconClass={icon[c.state].className} title={c.title} aside={cancel}>
-      {c.value !== undefined && c.max ? <ProgressBar thin value={c.value} max={c.max} /> : c.state === "running" ? <div className="h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full w-1/3 animate-pulse rounded-full bg-foreground/40" /></div> : null}
-      {c.detail && <p className={cn("text-xs", c.state === "failed" ? "text-bad" : "text-muted-foreground")}>{c.detail}</p>}
-    </Frame>
+    <Line
+      className={className}
+      icon={icon[c.state].name}
+      iconClass={icon[c.state].className}
+      title={[c.title, c.detail].filter(Boolean).join(" · ")}
+      aside={<>
+        {pct !== null && c.state === "running" && <ProgressBar thin className="w-24" value={c.value!} max={c.max!} />}
+        {pct !== null && <span>{pct}%</span>}
+        {cancel && <LineButton icon="x" onClick={() => onAction?.({ type: "cancel", id: c.id })}>Cancel</LineButton>}
+      </>}
+    >
+      {c.title}
+      {c.detail && <span className={cn("ml-2 text-xs", c.state === "failed" ? "text-bad" : "text-muted-foreground")}>{c.detail}</span>}
+    </Line>
   );
 }
 
-/** Open the right app at the right place. */
+/** Open the right app at the right place, as one line. */
 export function ShowMeCardView({ card: c, onAction, className }: CardProps<ShowMeCard>) {
   return (
-    <Frame
+    <Line
       className={className}
       icon="compass"
-      title={c.label}
-      aside={<Button icon="external-link" onClick={() => onAction?.({ type: "open", id: c.id, app: c.app, target: c.target })}>Open</Button>}
+      title={c.description}
+      aside={<LineButton icon="external-link" onClick={() => onAction?.({ type: "open", id: c.id, app: c.app, target: c.target })}>Open</LineButton>}
     >
-      {c.description && <p className="-mt-1 text-xs text-muted-foreground">{c.description}</p>}
-    </Frame>
+      {c.label}
+      {c.description && <span className="ml-2 text-xs text-muted-foreground">{c.description}</span>}
+    </Line>
   );
 }
 
@@ -358,12 +396,18 @@ export type AgentCardsProps = {
   className?: string;
 };
 
-/** A reply's cards, stacked. */
+/** The kinds drawn as a line of text rather than a card. A progress with steps is a card (its plan). */
+export const isLine = (c: AgentCard) =>
+  c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || (c.kind === "progress" && !c.steps?.length);
+
+/** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {
   if (!cards.length) return null;
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
-      {cards.map((c) => <AgentCardView key={c.id} card={c} onAction={onAction} />)}
+    <div className={cn("flex min-w-0 flex-col", className)}>
+      {cards.map((c, i) => (
+        <AgentCardView key={c.id} card={c} onAction={onAction} className={cn(!isLine(c) && "my-1.5", i === 0 && "mt-0", i === cards.length - 1 && "mb-0")} />
+      ))}
     </div>
   );
 }
