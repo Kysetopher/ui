@@ -1,7 +1,8 @@
 "use client";
 
-// The agent cards: one component per kind (types.ts), and <AgentCards> to draw a reply's list. Built from the library's
-// own parts (Button, Badge, StatusDot, Table, DiffView, PlanCard, ProgressBar, the charts), so they follow the theme.
+// The agent cards: one component per kind (types.ts), and <AgentCards> to draw a reply's list. Most are lines of chat
+// text (same size and line height as the reply, wrapping when long); only a table, chart or diff is a box. Built from
+// the library's own parts (Button, StatusDot, Table, DiffView, ProgressBar, the charts), so they follow the theme.
 // Nothing happens until the owner presses a button: every press goes to `onAction`, and an async `onAction` shows the
 // button busy until it settles (and failed if it rejects).
 
@@ -14,11 +15,9 @@ import { Icon } from "../../primitives/display/icon";
 import { ProgressBar } from "../../primitives/display/progress-bar";
 import { StatusDot } from "../../primitives/display/status-dot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../primitives/display/table";
-import { Input } from "../../primitives/form/input";
 import { AreaChart } from "../../charts/area-chart";
 import { BarChart } from "../../charts/bar-chart";
 import { DiffView } from "../chat/diff";
-import { PlanCard } from "../chat/task-plan";
 import type {
   AgentCard, AgentCardAction, AgentTier, ApprovalCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ShowMeCard, StatusCard, TableCard,
@@ -49,19 +48,22 @@ function Frame({ icon, iconClass, title, aside, children, footer, className, mut
 
 /** A line in the chat: same size and line height as the reply's text, no box. Icon, what it is, quiet facts on the right;
  *  `below` (unfolded output) sits indented under it. Most results are lines; only things that ask or need room are cards. */
-function Line({ icon, iconClass, children, aside, below, onToggle, open, title, muted, className }: {
+function Line({ icon, iconClass, children, aside, below, onToggle, open, title, muted, wrap, className }: {
   icon: IconName; iconClass?: string; children: ReactNode; aside?: ReactNode; below?: ReactNode;
-  onToggle?: () => void; open?: boolean; title?: string; muted?: boolean; className?: string;
+  onToggle?: () => void; open?: boolean; title?: string; muted?: boolean;
+  /** Text runs on over as many lines as it needs (otherwise one line, cut with … and whole on hover). */
+  wrap?: boolean; className?: string;
 }) {
-  const body = "min-w-0 flex-1 truncate text-left";
+  const body = cn("min-w-0 flex-1 text-left", wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "truncate");
+  const oneLine = "flex h-[1.625em] shrink-0 items-center"; // icon and aside sit on the first line, however many follow
   return (
     <div className={cn("min-w-0 text-sm leading-relaxed", muted && "opacity-70", className)}>
-      <div className="flex min-w-0 items-center gap-2">
-        <Icon name={icon} size="sm" className={cn("shrink-0 text-muted-foreground", iconClass)} />
+      <div className="flex min-w-0 items-start gap-2">
+        <span className={oneLine}><Icon name={icon} size="sm" className={cn("text-muted-foreground", iconClass)} /></span>
         {onToggle
           ? <button type="button" className={cn(body, "hover:text-foreground")} title={title} aria-expanded={open} onClick={onToggle}>{children}</button>
           : <span className={body} title={title}>{children}</span>}
-        {aside && <span className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground">{aside}</span>}
+        {aside && <span className={cn(oneLine, "gap-2 text-xs tabular-nums text-muted-foreground")}>{aside}</span>}
       </div>
       {below && <div className="py-1 pl-6">{below}</div>}
     </div>
@@ -195,6 +197,7 @@ export function DoneCardView({ card: c, onAction, className }: CardProps<DoneCar
       muted={c.undone}
       icon={c.undone ? "rotate-ccw" : "circle-check"}
       iconClass={c.undone ? undefined : "text-good"}
+      wrap
       aside={c.undone ? <span>undone</span>
         : c.undo && c.auditId ? <LineButton icon="rotate-ccw" title={`Runs: ${c.undo}`} onClick={() => onAction?.({ type: "undo", id: c.id, auditId: c.auditId! })}>Undo</LineButton>
         : c.undo === null ? <span>can't be undone</span> : null}
@@ -256,65 +259,110 @@ export function DiffCardView({ card: c, className }: CardProps<DiffCard>) {
   return <DiffView className={className} path={c.path} before={c.before} after={c.after} />;
 }
 
-/** The agent needs the owner to pick or say something. */
+/** The agent needs the owner to pick or say something: the question as text, each choice a line to click, or a line to
+ *  type in (Enter sends, Shift+Enter a new line). Answered, it is the question and the answer under it. */
 export function QuestionCardView({ card: c, onAction, className }: CardProps<QuestionCard>) {
   const [text, setText] = useState("");
   const [sent, setSent] = useState<string | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
   const answer = c.answer ?? sent;
   const send = async (value: string) => {
-    if (!value.trim() || answer) return;
-    await onAction?.({ type: "answer", id: c.id, value });
-    setSent(value);
+    if (!value.trim() || answer || sending) return;
+    setSending(value);
+    try {
+      await onAction?.({ type: "answer", id: c.id, value });
+      setSent(value);
+    } finally {
+      setSending(null);
+    }
   };
   const label = (v: string) => c.choices?.find((k) => k.id === v)?.label ?? v;
   return (
-    <Frame className={className} icon="help-circle" title={c.question} aside={answer ? <Badge tone="good" icon="check">{label(answer)}</Badge> : undefined}>
-      {!answer && !!c.choices?.length && (
-        <div className="flex flex-col gap-1.5">
-          {c.choices.map((k) => (
-            <Button key={k.id} className="h-auto justify-start py-1.5 text-left" onClick={() => send(k.id)}>
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate">{k.label}</span>
-                {k.detail && <span className="truncate text-xs font-normal text-muted-foreground">{k.detail}</span>}
-              </span>
-            </Button>
-          ))}
-        </div>
-      )}
-      {!answer && c.input && (
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-          <Input className="flex-1" value={text} placeholder={c.input.placeholder ?? "Your answer"} onChange={(e) => setText(e.target.value)} aria-label={c.question} />
-          <Button type="submit" variant="primary" icon="send" disabled={!text.trim()}>Send</Button>
-        </form>
-      )}
-    </Frame>
+    <div className={cn("flex min-w-0 flex-col", className)}>
+      <Line icon="help-circle" iconClass="text-foreground" wrap>{c.question}</Line>
+      {answer ? (
+        <Line icon="check" iconClass="text-good" wrap><span className="text-foreground">{label(answer)}</span></Line>
+      ) : <>
+        {c.choices?.map((k, i) => (
+          <Line
+            key={k.id}
+            icon={sending === k.id ? "loader-circle" : "chevron-right"}
+            iconClass={sending === k.id ? "animate-spin" : undefined}
+            wrap
+            onToggle={() => void send(k.id)}
+            aside={c.choices!.length > 1 ? <span>{i + 1}</span> : undefined}
+            className="rounded-sm hover:bg-accent/50"
+          >
+            {k.label}
+            {k.detail && <span className="ml-2 text-xs text-muted-foreground">{k.detail}</span>}
+          </Line>
+        ))}
+        {c.input && (
+          <Line icon={sending ? "loader-circle" : "pencil"} iconClass={sending ? "animate-spin" : undefined} wrap>
+            <textarea
+              rows={1}
+              value={text}
+              aria-label={c.question}
+              placeholder={c.input.placeholder ?? "Your answer (Enter sends)"}
+              className="block w-full resize-none bg-transparent leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+              onChange={(e) => {
+                setText(e.target.value);
+                e.target.style.height = "auto";
+                e.target.style.height = `${e.target.scrollHeight}px`;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); }
+              }}
+            />
+          </Line>
+        )}
+      </>}
+    </div>
   );
 }
 
-/** Something long running. */
+const STATE_ICON: Record<ProgressCard["state"], { name: IconName; className: string }> = {
+  running: { name: "loader-circle", className: "animate-spin text-foreground" },
+  done: { name: "circle-check", className: "text-good" },
+  failed: { name: "x-circle", className: "text-bad" },
+  cancelled: { name: "circle-slash", className: "text-muted-foreground" },
+};
+const STEP_ICON: Record<NonNullable<ProgressCard["steps"]>[number]["status"], { name: IconName; className: string }> = {
+  pending: { name: "circle", className: "text-muted-foreground" },
+  running: { name: "loader-circle", className: "animate-spin text-foreground" },
+  done: { name: "circle-check", className: "text-good" },
+  failed: { name: "x-circle", className: "text-bad" },
+  skipped: { name: "minus", className: "text-muted-foreground" },
+};
+
+/** Something long running, as lines: its title (with a bar when measured), then each step indented under it. */
 export function ProgressCardView({ card: c, onAction, className }: CardProps<ProgressCard>) {
-  const cancel = c.state === "running" && c.cancellable ? <Button variant="ghost" icon="x" onClick={() => onAction?.({ type: "cancel", id: c.id })}>Cancel</Button> : null;
+  const cancel = c.state === "running" && c.cancellable ? <LineButton icon="x" onClick={() => onAction?.({ type: "cancel", id: c.id })}>Cancel</LineButton> : null;
   if (c.steps?.length) {
+    const finished = c.steps.filter((t) => t.status === "done" || t.status === "skipped").length;
     return (
-      <div className={cn("flex flex-col gap-1", className)}>
-        <PlanCard title={c.title} steps={c.steps} actions={cancel} />
-        {c.detail && <p className={cn("px-1 text-xs", c.state === "failed" ? "text-bad" : "text-muted-foreground")}>{c.detail}</p>}
+      <div className={cn("flex min-w-0 flex-col", className)}>
+        <Line icon={STATE_ICON[c.state].name} iconClass={STATE_ICON[c.state].className} wrap aside={<><span>{finished}/{c.steps.length}</span>{cancel}</>}>
+          <span className="font-medium">{c.title}</span>
+          {c.detail && <span className={cn("ml-2 text-xs", c.state === "failed" ? "text-bad" : "text-muted-foreground")}>{c.detail}</span>}
+        </Line>
+        {c.steps.map((t) => (
+          <Line key={t.id} className="pl-6" icon={STEP_ICON[t.status].name} iconClass={STEP_ICON[t.status].className} muted={t.status === "skipped"} wrap>
+            <span className={cn(t.status === "pending" && "text-muted-foreground")}>{t.title}</span>
+            {t.detail && <span className={cn("ml-2 text-xs", t.status === "failed" ? "text-bad" : "text-muted-foreground")}>{t.detail}</span>}
+          </Line>
+        ))}
       </div>
     );
   }
-  const icon: Record<ProgressCard["state"], { name: IconName; className: string }> = {
-    running: { name: "loader-circle", className: "animate-spin text-foreground" },
-    done: { name: "circle-check", className: "text-good" },
-    failed: { name: "x-circle", className: "text-bad" },
-    cancelled: { name: "circle-slash", className: "text-muted-foreground" },
-  };
+  const icon = STATE_ICON;
   const pct = c.value !== undefined && c.max ? Math.round((100 * c.value) / c.max) : null;
   return (
     <Line
       className={className}
       icon={icon[c.state].name}
       iconClass={icon[c.state].className}
-      title={[c.title, c.detail].filter(Boolean).join(" · ")}
+      wrap
       aside={<>
         {pct !== null && c.state === "running" && <ProgressBar thin className="w-24" value={c.value!} max={c.max!} />}
         {pct !== null && <span>{pct}%</span>}
@@ -333,7 +381,7 @@ export function ShowMeCardView({ card: c, onAction, className }: CardProps<ShowM
     <Line
       className={className}
       icon="compass"
-      title={c.description}
+      wrap
       aside={<LineButton icon="external-link" onClick={() => onAction?.({ type: "open", id: c.id, app: c.app, target: c.target })}>Open</LineButton>}
     >
       {c.label}
@@ -386,7 +434,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

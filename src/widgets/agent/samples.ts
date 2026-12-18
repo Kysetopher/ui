@@ -53,6 +53,8 @@ export const SAMPLE_CARDS: AgentCard[] = [
 
   { kind: "question", id: "q-pick", question: "Which drive should I format?",
     choices: [{ id: "sdb", label: "/dev/sdb · SanDisk 32G", detail: "usb, not mounted" }, { id: "loop0", label: "/dev/loop0 · test image 64M", detail: "a disk image" }] },
+  { kind: "question", id: "q-long", question: "The backup drive is 97% full and tonight's backup needs about 40G more.\nWhat should I do with the oldest snapshots?",
+    choices: [{ id: "move", label: "Move the six oldest to the SSD", detail: "frees 52G; the SSD keeps 105G free" }, { id: "delete", label: "Delete snapshots older than a year", detail: "frees 61G, can't be undone" }, { id: "skip", label: "Skip tonight's backup" }] },
   { kind: "question", id: "q-free", question: "What should the new partition be called?", input: { placeholder: "A label, like backup" } },
   { kind: "question", id: "q-answered", question: "Which file system?", choices: [{ id: "ext4", label: "ext4" }, { id: "vfat", label: "FAT32" }], answer: "ext4" },
 
