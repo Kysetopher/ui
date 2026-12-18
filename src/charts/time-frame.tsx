@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { bisector } from "d3";
 import { scaleLinear, scaleTime, type ScaleLinear, type ScaleTime } from "d3";
+import { ChartLayer } from "./graph-tooltip";
 import { useChartSize } from "./use-chart-size";
 
 export type TimeFrameContext = {
@@ -28,15 +29,18 @@ export type TimeFrameProps = {
   formatY?: (v: number) => string;
   /** The marks: lines, areas. Drawn above the grid, below the hover layer. */
   children: (ctx: TimeFrameContext) => ReactNode;
-  /** Drawn last (tooltips, hover dots). */
+  /** Drawn last inside the SVG (hover dots, guides). */
   overlay?: (ctx: TimeFrameContext) => ReactNode;
+  /** The hover card: HTML in a layer over the chart's inner area (same coordinates as the marks), shown while
+   *  hovering. Use `GraphTooltip` here, not in `overlay` (see graph-tooltip.tsx for why). */
+  tooltip?: (ctx: TimeFrameContext) => ReactNode;
   className?: string;
 };
 
 const defaultX = (d: Date) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 /** The shared frame of the time charts: size, scales, grid, ticks, hover guide. AreaChart and StackedAreaChart are marks inside it. */
-export function TimeSeriesFrame({ dates, yMax, height = 240, fillHeight, yLabel, formatX = defaultX, formatY, children, overlay, className }: TimeFrameProps) {
+export function TimeSeriesFrame({ dates, yMax, height = 240, fillHeight, yLabel, formatX = defaultX, formatY, children, overlay, tooltip, className }: TimeFrameProps) {
   const { ref, width, height: h } = useChartSize(height, fillHeight, 320);
   const [hover, setHover] = useState<number | null>(null);
   const margin = { top: yLabel ? 32 : 12, right: 0, bottom: 28, left: 0 };
@@ -91,7 +95,7 @@ export function TimeSeriesFrame({ dates, yMax, height = 240, fillHeight, yLabel,
   const hx = hover != null && dates[hover] ? x(dates[hover]) : null;
 
   return (
-    <div ref={ref} className={`h-full w-full ${className ?? ""}`}>
+    <div ref={ref} className={`relative h-full w-full ${className ?? ""}`}>
       {!has ? (
         <div className="grid w-full place-items-center text-sm text-muted-foreground" style={{ height: h }}>
           No data
@@ -127,6 +131,11 @@ export function TimeSeriesFrame({ dates, yMax, height = 240, fillHeight, yLabel,
             {hover != null && overlay?.(ctx)}
           </g>
         </svg>
+      )}
+      {has && hover != null && tooltip && (
+        <ChartLayer left={margin.left} top={margin.top} width={iw} height={ih}>
+          {tooltip(ctx)}
+        </ChartLayer>
       )}
     </div>
   );

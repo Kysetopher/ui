@@ -79,6 +79,13 @@ export function AreaChart(props: AreaChartProps) {
     return [...set.values()].sort((a, b) => a.getTime() - b.getTime());
   }, [prepared]);
   const yMax = useMemo(() => Math.max(0, ...prepared.flatMap((s) => s.pts.map((p) => p.value))), [prepared]);
+  /** The hovered date and each series' point on it (null when nothing is hovered or no series has a point there). */
+  const at = (hover: number | null) => {
+    const date = hover != null ? dates[hover] : null;
+    if (!date) return null;
+    const rows = prepared.map((s) => ({ s, p: s.pts.find((p) => p.date.getTime() === date.getTime()) })).filter((r) => r.p);
+    return rows.length ? { date, rows } : null;
+  };
 
   return (
     <div className="w-full">
@@ -91,26 +98,29 @@ export function AreaChart(props: AreaChartProps) {
         formatX={formatX}
         formatY={formatY}
         className={className}
-        overlay={({ x, y, iw, ih, hover }) => {
-          const date = hover != null ? dates[hover] : null;
-          if (!date) return null;
-          const rows = prepared.map((s) => ({ s, p: s.pts.find((p) => p.date.getTime() === date.getTime()) })).filter((r) => r.p);
-          if (!rows.length) return null;
-          const px = x(date);
-          const top = Math.min(...rows.map((r) => y(r.p!.value)));
+        overlay={({ x, y, hover }) => {
+          const hit = at(hover);
+          if (!hit) return null;
           return (
             <>
-              {rows.map(({ s, p }) => (
-                <circle key={s.id} cx={px} cy={y(p!.value)} r={4} fill={s.color} stroke="var(--color-background)" strokeWidth={2} />
+              {hit.rows.map(({ s, p }) => (
+                <circle key={s.id} cx={x(hit.date)} cy={y(p!.value)} r={4} fill={s.color} stroke="var(--color-background)" strokeWidth={2} />
               ))}
-              <GraphTooltip x={px + 8} y={top - 56} width={190} height={Math.max(70, 34 + rows.length * 18)} containerWidth={iw} containerHeight={ih}>
-                <div className="font-semibold">{multi ? fullDate(date) : (yLabel ?? "Count")}</div>
-                {!multi && <div className="text-muted-foreground">{fullDate(date)}</div>}
-                {rows.map(({ s, p }) => (
-                  <TooltipRow key={s.id} marker={multi ? <Dot color={s.color} /> : undefined} label={multi ? s.label : ""} value={formatY ? formatY(p!.value) : p!.value.toLocaleString()} />
-                ))}
-              </GraphTooltip>
             </>
+          );
+        }}
+        tooltip={({ x, y, iw, ih, hover }) => {
+          const hit = at(hover);
+          if (!hit) return null;
+          const top = Math.min(...hit.rows.map((r) => y(r.p!.value)));
+          return (
+            <GraphTooltip x={x(hit.date) + 8} y={top - 56} width={190} containerWidth={iw} containerHeight={ih}>
+              <div className="font-semibold">{multi ? fullDate(hit.date) : (yLabel ?? "Count")}</div>
+              {!multi && <div className="text-muted-foreground">{fullDate(hit.date)}</div>}
+              {hit.rows.map(({ s, p }) => (
+                <TooltipRow key={s.id} marker={multi ? <Dot color={s.color} /> : undefined} label={multi ? s.label : ""} value={formatY ? formatY(p!.value) : p!.value.toLocaleString()} />
+              ))}
+            </GraphTooltip>
           );
         }}
       >

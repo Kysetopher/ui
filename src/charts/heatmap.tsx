@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { GraphTooltip } from "./graph-tooltip";
+import { ChartLayer, GraphTooltip } from "./graph-tooltip";
 import { useChartSize } from "./use-chart-size";
 
 export type HeatmapDatum = { /** Column index into xLabels. */ x: number; /** Row index into yLabels. */ y: number; value: number };
@@ -36,7 +36,7 @@ export function Heatmap({ data, xLabels, yLabels, height = 320, fillHeight, colo
   const skip = Math.ceil(28 / Math.max(1, cw));
 
   return (
-    <div ref={ref} className={`h-full w-full ${className ?? ""}`}>
+    <div ref={ref} className={`relative h-full w-full ${className ?? ""}`}>
       <svg width={width} height={h} role="img" aria-label="Heatmap">
         <g transform={`translate(${margin.left},${margin.top})`}>
           {yLabels.map((_, r) =>
@@ -69,14 +69,16 @@ export function Heatmap({ data, xLabels, yLabels, height = 320, fillHeight, colo
               </text>
             ) : null,
           )}
-          {hot && (
-            <GraphTooltip x={hot.c * cw + cw + 6} y={hot.r * ch - 8} width={150} height={52} containerWidth={iw} containerHeight={ih}>
-              <div className="font-semibold">{`${yLabels[hot.r]}, ${xLabels[hot.c]}`}</div>
-              <div className="tabular-nums">{valueFormatter(values.get(`${hot.c}|${hot.r}`) ?? 0)}</div>
-            </GraphTooltip>
-          )}
         </g>
       </svg>
+      {hot && (
+        <ChartLayer left={margin.left} top={margin.top} width={iw} height={ih}>
+          <GraphTooltip x={hot.c * cw + cw + 6} y={hot.r * ch - 8} width={150} containerWidth={iw} containerHeight={ih}>
+            <div className="font-semibold">{`${yLabels[hot.r]}, ${xLabels[hot.c]}`}</div>
+            <div className="tabular-nums">{valueFormatter(values.get(`${hot.c}|${hot.r}`) ?? 0)}</div>
+          </GraphTooltip>
+        </ChartLayer>
+      )}
     </div>
   );
 }

@@ -66,14 +66,14 @@ export function StackedAreaChart({ data, series, height = 240, fillHeight, yLabe
       formatX={formatX}
       formatY={formatY}
       className={className}
-      overlay={({ x, y, iw, ih, hover }) => {
+      tooltip={({ x, y, iw, ih, hover }) => {
         const row = hover != null ? rows[hover] : null;
         if (!row) return null;
         const shown = defs.filter((s) => ((row[s.key] as number) ?? 0) > tooltipMin);
         const total = defs.reduce((sum, s) => sum + ((row[s.key] as number) ?? 0), 0);
         const px = x(row.date);
         return (
-          <GraphTooltip x={px + 8} y={y(total) - 64} width={190} height={Math.max(72, 28 + shown.length * 18)} containerWidth={iw} containerHeight={ih}>
+          <GraphTooltip x={px + 8} y={y(total) - 64} width={190} containerWidth={iw} containerHeight={ih}>
             <div className="font-semibold">{fullDate(row.date)}</div>
             {shown.map((s) => (
               <TooltipRow key={s.key} marker={s.marker ?? <Dot color={colorOf(s.key)} />} label={s.label ?? s.key} value={(row[s.key] as number).toLocaleString()} />

@@ -3,7 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { area as d3Area, curveLinear, line as d3Line, scaleLinear, scaleTime, stack } from "d3";
 import { CHART_COLORS, withAlpha } from "./colors";
-import { Dot, TooltipRow } from "./graph-tooltip";
+import { ChartLayer, Dot, GraphTooltip, TooltipRow } from "./graph-tooltip";
 import type { StackedRow, StackedSeries } from "./stacked-area-chart";
 import { useChartSize } from "./use-chart-size";
 
@@ -33,7 +33,6 @@ export type CycleChartProps = {
   className?: string;
 };
 
-const TIP_W = 200;
 const shortDate = (d: Date) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const fullDate = (d: Date) => d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -155,19 +154,16 @@ export function CycleChart({ data, series, start, end, now = new Date(), limit, 
           )}
         </g>
       </svg>
-      {/* The tooltip is plain HTML over the chart, not an SVG foreignObject: WebKitGTK (the Tauri apps) leaves ghost
-          copies of a moving foreignObject behind. */}
       {row && (
-        <div
-          className="pointer-events-none absolute rounded-md bg-popover p-2 text-[11px] text-popover-foreground shadow-popup"
-          style={{ top: margin.top + 4, width: TIP_W, ...(margin.left + x(row.date) + 8 + TIP_W <= width ? { left: margin.left + x(row.date) + 8 } : { left: Math.max(0, margin.left + x(row.date) - 8 - TIP_W) }) }}
-        >
-          <div className="font-semibold">{fullDate(row.date)}</div>
-          {defs.map((s) => (
-            <TooltipRow key={s.key} marker={s.marker ?? <Dot color={colorOf(s.key)} />} label={s.label ?? s.key} value={fmt(row.v[s.key] ?? 0)} />
-          ))}
-          {defs.length > 1 && <TooltipRow label="Total" value={fmt(keys.reduce((n, k) => n + (row.v[k] ?? 0), 0))} />}
-        </div>
+        <ChartLayer left={margin.left} top={margin.top} width={iw} height={ih}>
+          <GraphTooltip x={x(row.date) + 8} y={4} width={200} containerWidth={iw} containerHeight={ih + margin.bottom}>
+            <div className="font-semibold">{fullDate(row.date)}</div>
+            {defs.map((s) => (
+              <TooltipRow key={s.key} marker={s.marker ?? <Dot color={colorOf(s.key)} />} label={s.label ?? s.key} value={fmt(row.v[s.key] ?? 0)} />
+            ))}
+            {defs.length > 1 && <TooltipRow label="Total" value={fmt(keys.reduce((n, k) => n + (row.v[k] ?? 0), 0))} />}
+          </GraphTooltip>
+        </ChartLayer>
       )}
     </div>
   );
