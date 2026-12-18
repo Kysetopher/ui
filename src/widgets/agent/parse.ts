@@ -1,0 +1,85 @@
+// Checks cards that arrive as JSON (from an agent service, a model, a socket) before they are drawn: a card that
+// doesn't fit its kind is dropped, with the reason, never half-drawn. Long text is cut. Pure: tested in Node
+// (parse.test.ts), safe on a server. Only type imports, so Node can run it as is.
+import type { AgentCard, AgentCardKind } from "./types";
+
+const MAX_TEXT = 64_000;
+const MAX_ROWS = 500;
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown) => typeof v === "string";
+const optStr = (v: unknown) => v === undefined || typeof v === "string";
+const strList = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(str));
+const oneOf = (v: unknown, ...xs: string[]) => typeof v === "string" && xs.includes(v);
+const TONES = ["neutral", "good", "warn", "bad", "info"];
+const optTone = (v: unknown) => v === undefined || oneOf(v, ...TONES);
+const cell = (v: unknown) => v === null || ["string", "number", "boolean"].includes(typeof v);
+
+/** Each kind's check: "" when it fits, else what is wrong. */
+const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
+  approval: (c) =>
+    !str(c.tool) ? "tool" : !strList(c.args) ? "args" : !oneOf(c.tier, "read", "show", "do", "apply", "pay") ? "tier"
+    : !oneOf(c.state, "waiting", "approved", "denied", "expired") ? "state" : !optStr(c.reason) || !optStr(c.plan) ? "reason/plan"
+    : !strList(c.touches) ? "touches" : !optStr(c.by) || !optStr(c.answeredVia) ? "by/answeredVia"
+    : c.expiresAt !== undefined && (!str(c.expiresAt) || Number.isNaN(Date.parse(c.expiresAt as string))) ? "expiresAt" : "",
+  result: (c) => (!str(c.tool) ? "tool" : !strList(c.args) ? "args" : typeof c.ok !== "boolean" ? "ok" : !str(c.output) ? "output" : ""),
+  done: (c) => (!str(c.summary) ? "summary" : !optStr(c.auditId) ? "auditId" : !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo" : ""),
+  table: (c) =>
+    !Array.isArray(c.columns) || !c.columns.length || !c.columns.every((k) => isObj(k) && str(k.key) && str(k.label)) ? "columns"
+    : !Array.isArray(c.rows) || !c.rows.every((r) => isObj(r) && Object.values(r).every(cell)) ? "rows" : "",
+  status: (c) =>
+    !str(c.title) ? "title" : !str(c.state) ? "state" : !optTone(c.tone) ? "tone"
+    : c.facts !== undefined && !(Array.isArray(c.facts) && c.facts.every((f) => isObj(f) && str(f.label) && str(f.value) && optTone(f.tone))) ? "facts" : "",
+  diff: (c) => (!str(c.path) ? "path" : !str(c.before) || !str(c.after) ? "before/after" : ""),
+  question: (c) =>
+    !str(c.question) ? "question"
+    : c.choices !== undefined && !(Array.isArray(c.choices) && c.choices.every((k) => isObj(k) && str(k.id) && str(k.label))) ? "choices"
+    : c.choices === undefined && !isObj(c.input) ? "choices or input" : "",
+  progress: (c) =>
+    !str(c.title) ? "title" : !oneOf(c.state, "running", "done", "failed", "cancelled") ? "state"
+    : c.steps !== undefined && !(Array.isArray(c.steps) && c.steps.every((s) => isObj(s) && str(s.id) && str(s.title) && oneOf(s.status, "pending", "running", "done", "failed", "skipped"))) ? "steps"
+    : (c.value !== undefined && typeof c.value !== "number") || (c.max !== undefined && typeof c.max !== "number") ? "value/max" : "",
+  show: (c) => (!str(c.label) ? "label" : !str(c.app) || !str(c.target) ? "app/target" : ""),
+  chart: (c) =>
+    !str(c.title) ? "title" : !oneOf(c.chart, "line", "bar") ? "chart"
+    : !Array.isArray(c.series) || !c.series.length || !c.series.every((s) => isObj(s) && str(s.id) && Array.isArray(s.data) && s.data.every((p) => isObj(p) && (str(p.x) || typeof p.x === "number") && typeof p.y === "number" && Number.isFinite(p.y))) ? "series" : "",
+};
+
+/** Long strings cut to MAX_TEXT (marked), rows to MAX_ROWS; everything else as sent. */
+function trim<T>(v: T): T {
+  if (typeof v === "string") return (v.length > MAX_TEXT ? v.slice(0, MAX_TEXT) + "\n… (cut)" : v) as T;
+  if (Array.isArray(v)) return v.map(trim) as T;
+  if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trim(x)])) as T;
+  return v;
+}
+
+/** One card, or the reason it isn't one. */
+export function parseCard(v: unknown): { card: AgentCard } | { error: string } {
+  if (!isObj(v)) return { error: "not an object" };
+  if (!str(v.kind) || !Object.hasOwn(CHECKS, v.kind)) return { error: `unknown kind ${JSON.stringify(v.kind)}` };
+  if (!str(v.id) || !v.id) return { error: `${v.kind}: no id` };
+  const wrong = CHECKS[v.kind as AgentCardKind](v);
+  if (wrong) return { error: `${v.kind} ${v.id}: bad ${wrong}` };
+  const card = trim(v) as Obj;
+  if (card.kind === "table" && Array.isArray(card.rows) && card.rows.length > MAX_ROWS) {
+    card.total ??= card.rows.length;
+    card.rows = card.rows.slice(0, MAX_ROWS);
+  }
+  return { card: card as AgentCard };
+}
+
+/** A list of cards: the ones that fit, and why the others were dropped. Duplicate ids keep the last. */
+export function parseCards(v: unknown): { cards: AgentCard[]; dropped: string[] } {
+  const list = Array.isArray(v) ? v : [v];
+  const byId = new Map<string, AgentCard>();
+  const dropped: string[] = [];
+  for (const x of list) {
+    const r = parseCard(x);
+    if ("card" in r) {
+      byId.delete(r.card.id);
+      byId.set(r.card.id, r.card);
+    } else dropped.push(r.error);
+  }
+  return { cards: [...byId.values()], dropped };
+}

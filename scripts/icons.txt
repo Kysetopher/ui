@@ -1,5 +1,6 @@
 # Lucide icon names (kebab-case) the apps may use. Add one per line, then: npm run icons
 alert-triangle
+activity
 archive
 arrow-down
 arrow-down-to-line

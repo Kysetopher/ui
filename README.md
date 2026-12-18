@@ -20,6 +20,12 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 - `@chris/ui`: the primitives, layout and general widgets (inputs, cards, auth). Calendar and markdown are not here: import them from their subpaths.
 - `@chris/ui/calendar`, `@chris/ui/markdown`: calendar views and pickers; the Markdown renderer. Their libraries are optional peers, so an app that uses one installs it: `date-fns` for calendar, `react-markdown` + `remark-gfm` for markdown.
 - `@chris/ui/chat`: chat log, messages, composer, suggestions, choices, diff review, plan card. No backend: the app supplies messages and `onSend`.
+- `@chris/ui/agent`: agent cards, what an agent attaches to a reply: `approval` (plan, tier, Approve/Deny, time left),
+  `result`, `done` (with Undo), `table`, `status`, `diff`, `question`, `progress`, `show` (open an app there), `chart`.
+  A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
+  doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for
+  the app to answer. `AGENT_CARD_KINDS` lists them for an agent's prompt. Gallery: `agent.html`; tests:
+  `npm run test:agent`.
 - `@chris/ui/billing`: plan badges and coins, credit donut, pricing cards, top-up card, payment method card, notice panel, and a `PaymentForm` shell. No payment-provider code: the app passes the provider's fields as children and `onSubmit`.
 - `@chris/ui/charts`, `@chris/ui/splash`: as before.
 - `@chris/ui/charts` → `CycleChart`: use against an allowance over one cycle (a billing month, a weekly limit): stacked running levels across the whole cycle, its start and end labelled, a dashed limit line, a "now" line, dashed `marks` (an earlier reset), and an `estimate` part drawn hatched where the shape wasn't measured. Needs `d3`. First used by Settings → Usage (2026-12-17).
@@ -61,7 +67,7 @@ this. Tested in a real Next.js 16 build (server page + client island, prerendere
 src/lib/                 cn, selection, icons (generated)
 src/primitives/          action, form, overlay, display, navigation, scroll
 src/layout/              app shell, sidebar, header, page, sections
-src/widgets/             audio, auth, billing, calendar, cards, chat, gantt, inputs, markdown, table (audio, billing, chat, calendar, gantt, markdown, table are subpath entries)
+src/widgets/             audio, auth, billing, calendar, agent, cards, chat, gantt, inputs, markdown, table (agent, audio, billing, chat, calendar, gantt, markdown, table are subpath entries)
 src/charts, src/splash   optional subpaths
 ```
 

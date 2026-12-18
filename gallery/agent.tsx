@@ -1,0 +1,58 @@
+import { createRoot } from "react-dom/client";
+import { useState } from "react";
+import "./gallery.css";
+import { AGENT_CARD_KINDS, AgentCards, SAMPLE_CARDS, type AgentCard, type AgentCardAction, type AgentCardKind } from "../src/widgets/agent";
+import { ChatLog, ChatMessage } from "../src/widgets/chat";
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Every agent card kind in every state; the buttons work here (pretend answers), and the last press is shown. */
+function App() {
+  const [cards, setCards] = useState<AgentCard[]>(SAMPLE_CARDS);
+  const [last, setLast] = useState<AgentCardAction | null>(null);
+  const update = (id: string, f: (c: AgentCard) => AgentCard) => setCards((cs) => cs.map((c) => (c.id === id ? f(c) : c)));
+  const onAction = async (a: AgentCardAction) => {
+    setLast(a);
+    await wait(500);
+    if (a.type === "approve" || a.type === "deny") update(a.id, (c) => (c.kind === "approval" ? { ...c, state: a.type === "approve" ? "approved" : "denied", answeredVia: "here" } : c));
+    if (a.type === "undo") update(a.id, (c) => (c.kind === "done" ? { ...c, undone: true } : c));
+    if (a.type === "cancel") update(a.id, (c) => (c.kind === "progress" ? { ...c, state: "cancelled", detail: "Cancelled" } : c));
+  };
+  const kinds = Object.keys(AGENT_CARD_KINDS) as AgentCardKind[];
+  return (
+    <div className="mx-auto grid max-w-6xl gap-6 p-6 lg:grid-cols-[1fr_22rem]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <header className="space-y-1">
+          <h1 className="text-lg font-medium">Agent cards</h1>
+          <p className="text-sm text-muted-foreground">@chris/ui/agent · {kinds.length} kinds · {cards.length} examples. Buttons work (pretend answers).</p>
+          <p className="font-mono text-xs text-muted-foreground">last action: {last ? JSON.stringify(last) : "none"}</p>
+        </header>
+        {kinds.map((k) => (
+          <section key={k} className="space-y-2">
+            <h2 className="text-xs uppercase tracking-wide text-muted-foreground">{k} <span className="normal-case tracking-normal">· {AGENT_CARD_KINDS[k]}</span></h2>
+            <AgentCards cards={cards.filter((c) => c.kind === k)} onAction={onAction} />
+          </section>
+        ))}
+      </div>
+      <aside className="flex h-[40rem] min-w-0 flex-col border border-border lg:sticky lg:top-6">
+        <h2 className="border-b border-border p-2 text-xs uppercase tracking-wide text-muted-foreground">In a conversation</h2>
+        <ChatLog className="flex-1">
+          <ChatMessage role="user">Split the test image into two partitions</ChatMessage>
+          <ChatMessage role="assistant">
+            Here's the plan. It erases /dev/loop0 (the 64 MB test image), so it needs your OK.
+            <AgentCards className="mt-2" cards={cards.filter((c) => c.id === "ap-waiting")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">What's using space?</ChatMessage>
+          <ChatMessage role="assistant">
+            Videos is the biggest by far.
+            <AgentCards className="mt-2" cards={cards.filter((c) => c.id === "ch-folders" || c.id === "show-bt")} onAction={onAction} />
+          </ChatMessage>
+        </ChatLog>
+      </aside>
+    </div>
+  );
+}
+
+// The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
+export const GalleryPage = () => <App />;
+if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);

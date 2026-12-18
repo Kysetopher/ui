@@ -1,0 +1,52 @@
+// node --test src/widgets/agent/parse.test.ts (npm run test:agent): the card checks, in plain Node.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseCard, parseCards } from "./parse.ts";
+import { SAMPLE_CARDS } from "./samples.ts";
+
+test("every sample card (the gallery's) passes", () => {
+  for (const c of SAMPLE_CARDS) assert.ok("card" in parseCard(c), JSON.stringify(parseCard(c)));
+});
+
+test("a card that doesn't fit its kind is dropped with the reason", () => {
+  const bad: [unknown, RegExp][] = [
+    [null, /not an object/],
+    [["approval"], /not an object/],
+    [{ kind: "script", id: "x" }, /unknown kind/],
+    [{ kind: "__proto__", id: "x" }, /unknown kind/],
+    [{ kind: "approval", tool: "x", tier: "apply", state: "waiting" }, /no id/],
+    [{ kind: "approval", id: "a", tool: "x", tier: "root", state: "waiting" }, /bad tier/],
+    [{ kind: "approval", id: "a", tool: "x", tier: "apply", state: "waiting", args: "rm -rf" }, /bad args/],
+    [{ kind: "approval", id: "a", tool: "x", tier: "apply", state: "waiting", expiresAt: "soon" }, /bad expiresAt/],
+    [{ kind: "result", id: "r", tool: "x", ok: "yes", output: "" }, /bad ok/],
+    [{ kind: "table", id: "t", columns: [], rows: [] }, /bad columns/],
+    [{ kind: "table", id: "t", columns: [{ key: "a", label: "A" }], rows: [{ a: { nested: 1 } }] }, /bad rows/],
+    [{ kind: "question", id: "q", question: "?" }, /choices or input/],
+    [{ kind: "chart", id: "c", title: "t", chart: "line", series: [{ id: "s", data: [{ x: 1, y: NaN }] }] }, /bad series/],
+    [{ kind: "status", id: "s", title: "t", state: "up", tone: "rainbow" }, /bad tone/],
+  ];
+  for (const [v, why] of bad) {
+    const r = parseCard(v);
+    assert.ok("error" in r, `accepted ${JSON.stringify(v)}`);
+    assert.match((r as { error: string }).error, why);
+  }
+});
+
+test("long text and long tables are cut, not refused", () => {
+  const r = parseCard({ kind: "result", id: "r", tool: "x", ok: true, output: "a".repeat(70_000) });
+  assert.ok("card" in r && r.card.kind === "result" && r.card.output.endsWith("… (cut)") && r.card.output.length < 65_000);
+  const rows = Array.from({ length: 600 }, (_, i) => ({ n: i }));
+  const t = parseCard({ kind: "table", id: "t", columns: [{ key: "n", label: "N" }], rows });
+  assert.ok("card" in t && t.card.kind === "table" && t.card.rows.length === 500 && t.card.total === 600);
+});
+
+test("a list keeps what fits, says what it dropped, and a repeated id replaces the earlier card", () => {
+  const { cards, dropped } = parseCards([
+    { kind: "show", id: "s", label: "Open", app: "settings", target: "bluetooth" },
+    { kind: "nope", id: "n" },
+    { kind: "show", id: "s", label: "Open again", app: "settings", target: "wifi" },
+  ]);
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].kind === "show" && cards[0].label, "Open again");
+  assert.equal(dropped.length, 1);
+});

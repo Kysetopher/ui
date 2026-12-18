@@ -1,0 +1,74 @@
+// Example cards, one or more per kind and state: the gallery draws them and parse.test.ts checks they all pass.
+// Taken from this machine's real tools (agentd, sys-*, fileop, settings). Plain data, only type imports.
+import type { AgentCard } from "./types";
+
+const inMinutes = (m: number) => new Date(Date.now() + m * 60_000).toISOString();
+
+const PLAN = `sys-partition: plan for /dev/loop0 · loop device (a disk image) · 64.0M
+  ERASES everything on /dev/loop0, then a new gpt table:
+    1  16.0M            linux  "first"
+    2  rest (~48.0M)    linux  "second"
+  runs: sfdisk --wipe always --wipe-partitions always /dev/loop0, with:
+    label: gpt
+    size=16MiB, type=L, name="first"
+    type=L, name="second"
+  (dry run: nothing changed)`;
+
+export const SAMPLE_CARDS: AgentCard[] = [
+  {
+    kind: "approval", id: "ap-waiting", tool: "sys-partition", args: ["/dev/loop0", "--table", "gpt", "--part", "16M:linux:first", "--part", "rest:linux:second"],
+    tier: "apply", reason: "You asked to split the test image into two partitions.", plan: PLAN, touches: ["disks"], by: "local agent",
+    expiresAt: inMinutes(9.5), state: "waiting",
+  },
+  { kind: "approval", id: "ap-approved", tool: "sys-service", args: ["restart", "ollama"], tier: "apply", touches: ["services"], state: "approved", answeredVia: "notification",
+    plan: "sys-service: restart the system service ollama (now active)\n  runs: systemctl --system restart ollama\n  (dry run: nothing changed)" },
+  { kind: "approval", id: "ap-denied", tool: "shell", args: ["rm -r ~/Downloads/old"], tier: "apply", reason: "Clean up the old downloads folder.", state: "denied", answeredVia: "here" },
+  { kind: "approval", id: "ap-expired", tool: "sysbuild", args: ["request", "--task", "603cc36d"], tier: "apply", touches: ["network"], state: "expired" },
+
+  { kind: "result", id: "res-ok", tool: "sys-disks", ok: true, ms: 84, localOnly: true,
+    output: "/dev/nvme0n1 · Samsung SSD 990 PRO 2TB · 1.8T · system disk\n  nvme0n1p1  1G  vfat  /boot\n  nvme0n1p2  1.2T  ext4  /\n  nvme0n1p3  600G  ntfs  /mnt/ssd\n/dev/sda · WD Elements · 4.5T · usb\n  sda1  4.5T  ext4  /mnt/backup\n/dev/loop0 · loop device (a disk image) · 64.0M\n  (no partitions)" },
+  { kind: "result", id: "res-failed", tool: "sys-format", args: ["/dev/sda1", "--fs", "ext4"], ok: false, exit: 2,
+    output: "sys-format: refused: /dev/sda1 is mounted (/mnt/backup): unmount it first (sys-mount unmount /dev/sda1); nothing was changed" },
+
+  { kind: "done", id: "done-undo", summary: "Copied report.pdf to ~/Documents/2026", tool: "fileop", auditId: "a1b2c3", undo: "fileop undo 7f3e" },
+  { kind: "done", id: "done-undone", summary: "Theme set to oasis", tool: "ui-theme", auditId: "d4e5f6", undo: "ui-theme mono", undone: true },
+  { kind: "done", id: "done-final", summary: "Partitioned /dev/loop0 (gpt, 2 partitions)", tool: "sys-partition", auditId: "0a9b8c", undo: null },
+
+  { kind: "table", id: "tbl-services", title: "Failed services", total: 3,
+    columns: [{ key: "unit", label: "Service", mono: true }, { key: "scope", label: "Scope" }, { key: "since", label: "Since", align: "right" }],
+    rows: [
+      { unit: "personal-calendar-sync", scope: "user", since: "06:12" },
+      { unit: "museum-scrape.timer", scope: "user", since: "yesterday" },
+      { unit: "fwupd-refresh", scope: "system", since: "Dec 16" },
+    ] },
+
+  { kind: "status", id: "st-drive", title: "WD Elements", subtitle: "/dev/sda · usb", state: "healthy", tone: "good",
+    facts: [{ label: "Size", value: "4.5T" }, { label: "Used", value: "61%" }, { label: "Mounted", value: "/mnt/backup" }, { label: "Temp", value: "41 °C" }] },
+  { kind: "status", id: "st-service", title: "personal-calendar-sync", subtitle: "user service", state: "failed", tone: "bad",
+    facts: [{ label: "Last run", value: "06:12" }, { label: "Exit", value: "1", tone: "bad" }, { label: "Reason", value: "museum site timed out" }] },
+
+  { kind: "diff", id: "diff-theme", path: "~/.config/ui/theme", before: "theme = \"mono\"\naccent = \"none\"\n", after: "theme = \"oasis\"\naccent = \"none\"\n" },
+
+  { kind: "question", id: "q-pick", question: "Which drive should I format?",
+    choices: [{ id: "sdb", label: "/dev/sdb · SanDisk 32G", detail: "usb, not mounted" }, { id: "loop0", label: "/dev/loop0 · test image 64M", detail: "a disk image" }] },
+  { kind: "question", id: "q-free", question: "What should the new partition be called?", input: { placeholder: "A label, like backup" } },
+  { kind: "question", id: "q-answered", question: "Which file system?", choices: [{ id: "ext4", label: "ext4" }, { id: "vfat", label: "FAT32" }], answer: "ext4" },
+
+  { kind: "progress", id: "pr-build", title: "Building the system", state: "running", cancellable: true, detail: "nixos-rebuild: building agentd-root",
+    steps: [
+      { id: "1", title: "Export ~/system 1e2c414", status: "done" },
+      { id: "2", title: "Build", status: "running", detail: "14 of 22 derivations" },
+      { id: "3", title: "Check", status: "pending" },
+      { id: "4", title: "Switch to generation 332", status: "pending" },
+    ] },
+  { kind: "progress", id: "pr-copy", title: "Copying photos to the backup drive", state: "running", value: 3.2, max: 7.5, detail: "3.2 of 7.5 GB" },
+  { kind: "progress", id: "pr-failed", title: "Formatting /dev/sdb1", state: "failed", detail: "mkfs.ext4: device is busy" },
+
+  { kind: "show", id: "show-bt", label: "Bluetooth settings", description: "Pair the headphones there", app: "settings", target: "bluetooth" },
+  { kind: "show", id: "show-task", label: "Planner task 603cc36d", description: "Agent cards", app: "planner", target: "603cc36d" },
+
+  { kind: "chart", id: "ch-disk", title: "Backup drive use", chart: "line", yLabel: "Used (GB)",
+    series: [{ id: "used", label: "Used", data: [["2026-12-12", 2510], ["2026-12-13", 2580], ["2026-12-14", 2575], ["2026-12-15", 2690], ["2026-12-16", 2710], ["2026-12-17", 2760], ["2026-12-18", 2790]].map(([x, y]) => ({ x: x as string, y: y as number })) }] },
+  { kind: "chart", id: "ch-folders", title: "Largest folders in ~", chart: "bar", yLabel: "GB",
+    series: [{ id: "size", data: [{ x: "Videos", y: 182 }, { x: "GitHub", y: 96 }, { x: "Downloads", y: 41 }, { x: ".cache", y: 23 }, { x: "Music", y: 12 }] }] },
+];
