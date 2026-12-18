@@ -10,7 +10,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import type { IconName } from "../../lib/icons";
 import { Button } from "../../primitives/action/button";
-import { Badge } from "../../primitives/display/badge";
 import { Icon } from "../../primitives/display/icon";
 import { ProgressBar } from "../../primitives/display/progress-bar";
 import { StatusDot } from "../../primitives/display/status-dot";
