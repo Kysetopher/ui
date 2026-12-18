@@ -8,6 +8,7 @@ export { MechanismFlowGraph, type MechanismNode, type MechanismLink } from "./me
 export { StackedAreaChart, type StackedAreaChartProps, type StackedRow, type StackedSeries } from "./stacked-area-chart";
 export { PieChart, type PieChartProps, type PieDatum } from "./pie-chart";
 export { Heatmap, type HeatmapProps, type HeatmapDatum } from "./heatmap";
+export { CycleChart, type CycleChartProps } from "./cycle-chart";
 export { RingGauge, type RingGaugeProps, type RingSegment } from "./ring-gauge";
 export { GraphTooltip, TooltipRow, Dot, type GraphTooltipProps } from "./graph-tooltip";
 export { TimeSeriesFrame, type TimeFrameProps, type TimeFrameContext } from "./time-frame";

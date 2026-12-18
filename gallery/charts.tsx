@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import type { ReactNode } from "react";
 import "./gallery.css";
-import { AreaChart, BarChart, ForecastCone, Heatmap, MechanismFlowGraph, PieChart, RadarChart, RingGauge, StackedAreaChart, TimelineGraph } from "../src/charts";
+import { AreaChart, BarChart, CycleChart, ForecastCone, Heatmap, MechanismFlowGraph, PieChart, RadarChart, RingGauge, StackedAreaChart, TimelineGraph } from "../src/charts";
 
 const d = (m: number, day = 1) => new Date(2026, m, day);
 const Card = ({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) => (
@@ -44,6 +44,20 @@ export const GalleryPage = () => (
     </Card>
     <Card title="Heatmap">
       <Heatmap height={220} xLabels={Array.from({ length: 24 }, (_, i) => String(i))} yLabels={["Mon", "Tue", "Wed", "Thu", "Fri"]} data={Array.from({ length: 120 }, (_, i) => ({ x: i % 24, y: Math.floor(i / 24), value: Math.max(0, Math.round(40 * Math.sin(((i % 24) - 6) / 4) + 10 * (i % 7))) }))} />
+    </Card>
+    <Card title="CycleChart">
+      <CycleChart
+        start={d(10, 20)}
+        end={d(11, 20)}
+        now={d(11, 12)}
+        limit={5}
+        limitLabel="5 GB limit"
+        estimate={{ until: d(11, 4), label: "by month" }}
+        marks={[{ at: d(11, 1), label: "change" }]}
+        series={[{ key: "a", label: "App A" }, { key: "b", label: "App B" }]}
+        data={[{ x: d(11, 4), a: 2.1, b: 0.4 }, { x: d(11, 6), a: 2.6, b: 0.5 }, { x: d(11, 8), a: 3.4, b: 0.7 }, { x: d(11, 10), a: 3.9, b: 0.8 }, { x: d(11, 12), a: 4.2, b: 0.9 }]}
+        formatY={(v) => `${v.toFixed(1)} GB`}
+      />
     </Card>
     <Card title="RingGauge">
       <div className="flex flex-wrap items-center gap-8">

@@ -66,7 +66,7 @@ export function PieChart({ data, innerRadius = 0, height = 260, center, legend =
                 );
               })}
               {showShare &&
-                arcs.map((a, i) => {
+                arcs.map((a) => {
                   if (a.endAngle - a.startAngle < 0.45) return null;
                   const [lx, ly] = label.centroid(a);
                   return (
