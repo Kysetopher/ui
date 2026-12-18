@@ -27,6 +27,8 @@ export const SAMPLE_CARDS: AgentCard[] = [
 
   { kind: "result", id: "res-ok", tool: "sys-disks", ok: true, ms: 84, localOnly: true,
     output: "/dev/nvme0n1 · Samsung SSD 990 PRO 2TB · 1.8T · system disk\n  nvme0n1p1  1G  vfat  /boot\n  nvme0n1p2  1.2T  ext4  /\n  nvme0n1p3  600G  ntfs  /mnt/ssd\n/dev/sda · WD Elements · 4.5T · usb\n  sda1  4.5T  ext4  /mnt/backup\n/dev/loop0 · loop device (a disk image) · 64.0M\n  (no partitions)" },
+  { kind: "result", id: "res-long", tool: "planner", args: ["ls", "--all"], ok: true, ms: 138,
+    output: Array.from({ length: 40 }, (_, i) => `${(0x1a2b3c4d + i * 7919).toString(16).slice(0, 8)}  [${i % 3 ? " " : "x"}] Task ${i + 1}`).join("\n") },
   { kind: "result", id: "res-failed", tool: "sys-format", args: ["/dev/sda1", "--fs", "ext4"], ok: false, exit: 2,
     output: "sys-format: refused: /dev/sda1 is mounted (/mnt/backup): unmount it first (sys-mount unmount /dev/sda1); nothing was changed" },
 

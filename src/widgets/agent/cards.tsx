@@ -145,27 +145,30 @@ export function ApprovalCardView({ card: c, onAction, className }: CardProps<App
   );
 }
 
-/** What a tool returned: its output (folds when long), ok or failed. */
+/** What a tool returned: its output (folds when long), ok or failed. Folded, it is one line: the command, its line
+ *  count, time and result; click the line (or the chevron) to unfold. */
 export function ResultCardView({ card: c, className }: CardProps<ResultCard>) {
-  const lines = c.output.split("\n").length;
+  const lines = c.output.trim() ? c.output.trimEnd().split("\n").length : 0;
   const [open, setOpen] = useState(lines <= 14);
+  const command = `${c.tool}${c.args?.length ? " " + c.args.join(" ") : ""}`;
   return (
     <Frame
       className={className}
       icon="terminal"
-      title={<span className="font-mono text-xs">{c.tool}{c.args?.length ? " " + c.args.join(" ") : ""}</span>}
+      title={
+        <button type="button" className="block w-full truncate text-left font-mono text-xs" title={command} aria-expanded={open} onClick={() => setOpen(!open)}>
+          {command}
+        </button>
+      }
       aside={<>
+        {!open && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{lines} {lines === 1 ? "line" : "lines"}</span>}
         {c.localOnly && <Badge icon="lock" variant="text" description="Stays on this machine: never sent to a cloud model">local</Badge>}
-        {c.ms !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{c.ms < 1000 ? `${c.ms} ms` : `${(c.ms / 1000).toFixed(1)} s`}</span>}
+        {c.ms !== undefined && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{c.ms < 1000 ? `${c.ms} ms` : `${(c.ms / 1000).toFixed(1)} s`}</span>}
         <Badge tone={c.ok ? "good" : "bad"}>{c.ok ? "ok" : c.exit !== undefined ? `failed (${c.exit})` : "failed"}</Badge>
         <Button variant="ghost" size="icon" aria-label={open ? "Fold" : "Show output"} aria-expanded={open} icon={open ? "chevron-up" : "chevron-down"} onClick={() => setOpen(!open)} />
       </>}
     >
-      {open ? <Output text={c.output} tone={c.ok ? undefined : "bad"} /> : (
-        <button type="button" className="text-left text-xs text-muted-foreground hover:text-foreground" onClick={() => setOpen(true)}>
-          {lines} lines · show
-        </button>
-      )}
+      {open ? <Output text={c.output} tone={c.ok ? undefined : "bad"} /> : null}
     </Frame>
   );
 }
