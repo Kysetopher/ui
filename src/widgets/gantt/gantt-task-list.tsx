@@ -6,6 +6,10 @@ import { AnimatedIcon, Icon } from "../../primitives/display/icon";
 import { cn } from "../../lib/cn";
 import type { GanttColumn, GanttRow } from "./types";
 
+/** The details pane's columns slide left by the pane's own horizontal scroll (set once on the Gantt as
+ * `--gantt-details-x`, so scrolling it doesn't re-render every row). */
+const detailsShift = { transform: "translateX(calc(-1 * var(--gantt-details-x, 0px)))" };
+
 const alignClass = { left: "justify-start text-left", right: "justify-end text-right", center: "justify-center text-center" };
 
 export type GanttTaskListHeaderProps = {
@@ -31,8 +35,10 @@ export function GanttTaskListHeader({ width, columns = [], title = "Task", detai
         {!split && heads}
       </div>
       {split && detailsWidth > 0 && (
-        <div className="flex h-full shrink-0 items-center gap-1.5 overflow-hidden border-r border-border px-2" style={{ width: detailsWidth }}>
-          {heads}
+        <div className="flex h-full shrink-0 items-center overflow-hidden border-r border-border px-2" style={{ width: detailsWidth }}>
+          <div className="flex h-full min-w-0 flex-1 items-center overflow-hidden">
+            <div className="flex shrink-0 items-center gap-1.5" style={detailsShift}>{heads}</div>
+          </div>
         </div>
       )}
     </div>
@@ -105,8 +111,10 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
       {!split && cells(true)}
     </div>
     {split && detailsWidth > 0 && (
-      <div className="flex h-full shrink-0 items-center gap-1.5 overflow-hidden border-r border-border px-2 group-hover:bg-muted" style={{ width: detailsWidth }}>
-        <span className={cn("flex min-w-0 items-center gap-1.5", task.done && "opacity-50")}>{cells(false)}</span>
+      <div className="flex h-full shrink-0 items-center overflow-hidden border-r border-border px-2 group-hover:bg-muted" style={{ width: detailsWidth }}>
+        <div className="flex h-full min-w-0 flex-1 items-center overflow-hidden">
+          <span className={cn("flex shrink-0 items-center gap-1.5", task.done && "opacity-50")} style={detailsShift}>{cells(false)}</span>
+        </div>
       </div>
     )}
     </div>

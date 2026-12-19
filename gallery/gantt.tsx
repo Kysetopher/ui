@@ -37,7 +37,12 @@ function Demo() {
       tasks={tasks}
       dependencies={dependencies}
       onTaskClick={(row) => setClicked(row.task.name)}
-      columns={[{ id: "done", header: "%", width: 32, align: "right", render: (r) => (r.hasChildren ? "" : `${Math.round((r.task.percentDone ?? 0) * 100)}`) }]}
+      columns={[
+        { id: "done", header: "%", width: 32, align: "right", render: (r) => (r.hasChildren ? "" : `${Math.round((r.task.percentDone ?? 0) * 100)}`) },
+        { id: "start", header: "Start", width: 56, align: "right", render: (r) => (r.start ? r.start.toLocaleDateString("en", { month: "short", day: "numeric" }) : "") },
+        { id: "end", header: "Finish", width: 56, align: "right", render: (r) => (r.end ? r.end.toLocaleDateString("en", { month: "short", day: "numeric" }) : "") },
+        { id: "days", header: "Days", width: 40, align: "right", render: (r) => (r.start && r.end ? String(Math.max(1, Math.round((r.end.getTime() - r.start.getTime()) / 864e5))) : "") },
+      ]}
       toolbar={
         <>
           <h2 className="text-sm font-semibold">Gantt</h2>

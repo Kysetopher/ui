@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { startOfDay } from "date-fns";
 import { cn } from "../../lib/cn";
 import { GanttBackground } from "./gantt-background";
 import { GanttRow } from "./gantt-row";
 import { GanttTaskListHeader } from "./gantt-task-list";
-import { fittingColumns } from "./columns";
 import { GanttTimeHeader } from "./gantt-time-header";
 import { GanttZoomControls } from "./gantt-zoom-controls";
 import { createScale, isWeekend, rangeOf, toDate } from "./time-scale";
@@ -18,8 +17,10 @@ export type GanttProps = TaskTreeOptions & {
   tasks: GanttTask[];
   dependencies?: GanttDependency[];
   /** Extra columns (duration, slack, warnings…), in the details pane right of the task names: its own divider
-   * resizes it (only whole columns are shown) and collapses it to the left (dragged narrower than
-   * `minDetailsWidth`, or a click on its line; a click on the line where it was brings it back). */
+   * resizes it like a table's window (up to the columns' full width; narrower, the edge cuts through a column and the
+   * rest scrolls sideways: the scrollbar under the pane, or a sideways / Shift + wheel over it) and collapses it to
+   * the left (dragged narrower than `minDetailsWidth`, or a click on its line; a click on the line where it was
+   * brings it back). */
   columns?: GanttColumn[];
   onTaskClick?: (row: Row) => void;
   /** Click on a task's status icon: the icon becomes a button (a checkbox when its status can be checked off,
@@ -106,7 +107,8 @@ export function Gantt({
   useEffect(() => setListWidth(listWidthProp), [listWidthProp]);
   // the details pane: room for every column unless the app (the user, earlier) chose a width
   const cols = columns ?? [];
-  const fullDetails = fittingColumns(cols, Infinity).reduce((w, c, i) => w + c.width + (i ? 6 : 0), 36);
+  const columnsWidth = cols.reduce((w, c, i) => w + c.width + (i ? 6 : 0), 0); // as drawn: 6px gaps
+  const fullDetails = columnsWidth + 36;
   const defaultDetails = detailsWidthProp ?? fullDetails;
   const [detailsWidth, setDetailsWidth] = useState(defaultDetails);
   const lastOpen = useRef(defaultDetails); // the width to restore after a drag that collapses
@@ -123,7 +125,10 @@ export function Gantt({
     onDetailsCollapsedChange?.(c);
   };
   const paneWidth = cols.length === 0 || detailsCollapsed ? 0 : detailsWidth;
-  const shownColumns = useMemo(() => fittingColumns(cols, paneWidth), [cols, paneWidth]);
+  // narrower than its columns, the pane is a window onto them that scrolls sideways
+  const maxDetailsX = Math.max(0, columnsWidth + 16 - paneWidth);
+  const [detailsXRaw, setDetailsX] = useState(0);
+  const detailsX = Math.min(detailsXRaw, maxDetailsX);
   const left = listWidth + paneWidth; // where the timeline starts
   const now = useMemo(() => new Date(), [tasks]); // eslint-disable-line react-hooks/exhaustive-deps -- refreshed with the data
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
@@ -159,6 +164,25 @@ export function Gantt({
   const zoom = useGanttZoom({ scroller, days: range.days, listWidth: left, defaultDayWidth, maxDayWidth, focus: focusDays });
   const scale = useMemo(() => createScale(range.first, range.days, zoom.dayWidth), [range, zoom.dayWidth]);
 
+  // a sideways (or Shift +) wheel over the details pane scrolls its columns, not the timeline
+  const paneEdges = useRef({ from: 0, to: 0, max: 0 });
+  paneEdges.current = { from: listWidth, to: left, max: maxDetailsX };
+  useEffect(() => {
+    if (!scroller) return;
+    const onWheel = (e: WheelEvent) => {
+      const { from, to, max } = paneEdges.current;
+      if (e.ctrlKey || max <= 0) return;
+      const x = e.clientX - scroller.getBoundingClientRect().left;
+      if (x < from || x > to) return;
+      const delta = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      if (!delta) return;
+      e.preventDefault();
+      setDetailsX((v) => Math.round(Math.min(max, Math.max(0, Math.min(v, max) + delta))));
+    };
+    scroller.addEventListener("wheel", onWheel, { passive: false });
+    return () => scroller.removeEventListener("wheel", onWheel);
+  }, [scroller]);
+
   return (
     <div className={cn("flex h-full min-h-0 flex-col", className)}>
       {toolbar !== false && (
@@ -170,13 +194,13 @@ export function Gantt({
       {rows.length === 0 ? (
         empty ?? <p className="py-8 text-center text-sm text-muted-foreground">Nothing to show.</p>
       ) : (
-        <div className="relative min-h-0 flex-1">
+        <div className="relative min-h-0 flex-1" style={{ "--gantt-details-x": `${detailsX}px` } as CSSProperties}>
         <div ref={setScroller} className="h-full overflow-auto">
           <div className="relative" style={{ width: left + scale.width, height: headerHeight + rows.length * rowHeight }}>
             <div className="sticky top-0 z-20 flex border-b border-border bg-background" style={{ width: left + scale.width, height: headerHeight }}>
               <GanttTaskListHeader
                 width={listWidth}
-                columns={shownColumns}
+                columns={cols}
                 title={listTitle}
                 detailsWidth={cols.length ? paneWidth : undefined}
               />
@@ -192,7 +216,7 @@ export function Gantt({
                 rowHeight={rowHeight}
                 listWidth={listWidth}
                 detailsWidth={cols.length ? paneWidth : undefined}
-                columns={shownColumns}
+                columns={cols}
                 onToggle={toggle}
                 onTaskClick={onTaskClick}
                 onStatusClick={onStatusClick}
@@ -220,7 +244,7 @@ export function Gantt({
             at={left}
             width={detailsWidth}
             min={0}
-            max={Math.max(minDetailsWidth, (scroller?.clientWidth ?? 900) - 120 - listWidth)}
+            max={Math.max(minDetailsWidth, Math.min(fullDetails, (scroller?.clientWidth ?? 900) - 120 - listWidth))}
             reset={fullDetails}
             label="the details (far left: hide them)"
             onToggle={() => collapse(true)}
@@ -237,8 +261,39 @@ export function Gantt({
             }}
           />
         )}
+        {paneWidth > 0 && maxDetailsX > 0 && scroller && (
+          <DetailsScrollbar
+            left={listWidth}
+            width={paneWidth}
+            bottom={scroller.offsetHeight - scroller.clientHeight}
+            content={columnsWidth + 16}
+            value={detailsX}
+            onChange={setDetailsX}
+          />
+        )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The details pane's own sideways scrollbar, under the pane (above the timeline's): the theme's native bar. */
+function DetailsScrollbar({ left, width, bottom, content, value, onChange }: {
+  left: number; width: number; bottom: number; content: number; value: number; onChange: (x: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ref.current && Math.abs(ref.current.scrollLeft - value) > 0.5) ref.current.scrollLeft = value;
+  }, [value]);
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="absolute z-30 overflow-x-auto overflow-y-hidden"
+      style={{ left, width, bottom, height: "var(--scrollbar-size, 6px)" }}
+      onScroll={(e) => onChange(e.currentTarget.scrollLeft)}
+    >
+      <div style={{ width: content, height: 1 }} />
     </div>
   );
 }
