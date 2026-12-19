@@ -14,12 +14,10 @@ export type GanttTaskListHeaderProps = {
   title?: ReactNode;
   /** The details pane's width: when given, the columns sit in their own pane right of the names (0: collapsed). */
   detailsWidth?: number;
-  /** Shows a button that hides (details open) or shows (collapsed) the details pane. */
-  onDetailsToggle?: () => void;
 };
 
 /** The header cell over the task list ("Task" + the extra columns' headers, or the details pane's). Pinned left. */
-export function GanttTaskListHeader({ width, columns = [], title = "Task", detailsWidth, onDetailsToggle }: GanttTaskListHeaderProps) {
+export function GanttTaskListHeader({ width, columns = [], title = "Task", detailsWidth }: GanttTaskListHeaderProps) {
   const split = detailsWidth !== undefined;
   const heads = columns.map((c) => (
     <span key={c.id} className={cn("flex shrink-0 truncate", alignClass[c.align ?? "left"])} style={{ width: c.width }}>
@@ -31,27 +29,13 @@ export function GanttTaskListHeader({ width, columns = [], title = "Task", detai
       <div className="flex h-full shrink-0 items-center gap-1.5 border-r border-border pl-3 pr-2" style={{ width }}>
         <span className="min-w-0 flex-1 truncate">{title}</span>
         {!split && heads}
-        {split && detailsWidth === 0 && onDetailsToggle && (
-          <DetailsToggle open={false} onClick={onDetailsToggle} />
-        )}
       </div>
       {split && detailsWidth > 0 && (
         <div className="flex h-full shrink-0 items-center gap-1.5 overflow-hidden border-r border-border px-2" style={{ width: detailsWidth }}>
           {heads}
-          <span className="flex-1" />
-          {onDetailsToggle && <DetailsToggle open onClick={onDetailsToggle} />}
         </div>
       )}
     </div>
-  );
-}
-
-function DetailsToggle({ open, onClick }: { open: boolean; onClick: () => void }) {
-  const label = open ? "Hide the details" : "Show the details";
-  return (
-    <button type="button" title={label} aria-label={label} onClick={onClick} className="flex shrink-0 text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none">
-      <Icon name={open ? "chevrons-left" : "chevrons-right"} size="sm" />
-    </button>
   );
 }
 

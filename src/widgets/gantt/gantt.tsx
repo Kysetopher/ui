@@ -19,7 +19,7 @@ export type GanttProps = TaskTreeOptions & {
   dependencies?: GanttDependency[];
   /** Extra columns (duration, slack, warnings…), in the details pane right of the task names: its own divider
    * resizes it (only whole columns are shown) and collapses it to the left (dragged narrower than
-   * `minDetailsWidth`, or its header button). */
+   * `minDetailsWidth`, or a click on its line; a click on the line where it was brings it back). */
   columns?: GanttColumn[];
   onTaskClick?: (row: Row) => void;
   /** Click on a task's status icon: the icon becomes a button (a checkbox when its status can be checked off,
@@ -106,7 +106,7 @@ export function Gantt({
   useEffect(() => setListWidth(listWidthProp), [listWidthProp]);
   // the details pane: room for every column unless the app (the user, earlier) chose a width
   const cols = columns ?? [];
-  const fullDetails = fittingColumns(cols, Infinity, 20).reduce((w, c, i) => w + c.width + (i ? 6 : 0), 36);
+  const fullDetails = fittingColumns(cols, Infinity).reduce((w, c, i) => w + c.width + (i ? 6 : 0), 36);
   const defaultDetails = detailsWidthProp ?? fullDetails;
   const [detailsWidth, setDetailsWidth] = useState(defaultDetails);
   const lastOpen = useRef(defaultDetails); // the width to restore after a drag that collapses
@@ -123,7 +123,7 @@ export function Gantt({
     onDetailsCollapsedChange?.(c);
   };
   const paneWidth = cols.length === 0 || detailsCollapsed ? 0 : detailsWidth;
-  const shownColumns = useMemo(() => fittingColumns(cols, paneWidth, 20), [cols, paneWidth]);
+  const shownColumns = useMemo(() => fittingColumns(cols, paneWidth), [cols, paneWidth]);
   const left = listWidth + paneWidth; // where the timeline starts
   const now = useMemo(() => new Date(), [tasks]); // eslint-disable-line react-hooks/exhaustive-deps -- refreshed with the data
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
@@ -179,7 +179,6 @@ export function Gantt({
                 columns={shownColumns}
                 title={listTitle}
                 detailsWidth={cols.length ? paneWidth : undefined}
-                onDetailsToggle={cols.length ? () => collapse(!detailsCollapsed) : undefined}
               />
               <GanttTimeHeader scale={scale} isNonWorking={isNonWorking} stickyLeft={left} {...zoom.headerHandlers} />
             </div>
