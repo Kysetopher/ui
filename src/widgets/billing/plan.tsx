@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn";
+import { ChevronStackShapes } from "../../primitives/display/chevron-stack";
 
 /** How one plan looks. The app owns the table of these; every component below takes one. */
 export type PlanStyle = {
@@ -13,19 +14,7 @@ export type PlanStyle = {
   ink: string;
 };
 
-function Shapes({ chevrons }: { chevrons: 0 | 1 | 2 | 3 }) {
-  if (chevrons === 0) return <circle cx="6" cy="6" r="3" fill="none" stroke="currentColor" strokeWidth="1.6" />;
-  const step = 3.5;
-  const top = (12 - (4 + step * (chevrons - 1))) / 2;
-  return (
-    <>
-      {Array.from({ length: chevrons }, (_, i) => {
-        const y = top + i * step;
-        return <path key={i} d={`M2.5 ${y + 4} L6 ${y + 0.5} L9.5 ${y + 4}`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />;
-      })}
-    </>
-  );
-}
+const Shapes = ChevronStackShapes;
 
 /** The plan's mark on its own, in the surrounding text colour. */
 export function PlanMark({ chevrons, size = 12 }: { chevrons: 0 | 1 | 2 | 3; size?: number }) {

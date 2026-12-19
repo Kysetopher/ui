@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
 import "./gallery.css";
-import { Button as GButton, Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger, PhoneInput, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, Segmented } from "../src";
+import { Button as GButton, Accordion, AccordionContent, AccordionItem, AccordionTrigger, ColorPicker, CopyableCell, FieldPicker, HoverCard, HoverCardContent, HoverCardTrigger, PhoneInput, PriorityBadge, PriorityMark, ProgressBar, RadioCard, RadioGroup, RadioGroupItem, ReferenceChip, ScrollableCard, SearchCard, TagSelect, Segmented } from "../src";
 import { DateTimePicker, TimePicker, YearPicker } from "../src/widgets/calendar";
 import { CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethodMini, PlanBadge, PricingCards, TopupCard } from "../src/widgets/billing";
 import { ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, DiffReview, PlanCard } from "../src/widgets/chat";
@@ -157,6 +157,13 @@ function App() {
         <Card title="Chat (ChatLog · ChatMessage · ChatSuggestions · ChatChoices · ChatComposer)"><ChatDemo /></Card>
         <Card title="DiffReview"><DiffReview files={[{ path: "/src/greet.ts", before: OLD, after: NEW }, { path: "/src/util.ts", before: "export const a = 1;", after: "export const a = 2;\nexport const b = 3;" }]} onAccept={() => {}} onReject={() => {}} onAcceptAll={() => {}} onRejectAll={() => {}} onEdit={() => {}} /></Card>
         <Card title="PlanCard"><PlanCard title="Organise Downloads" steps={[{ id: "1", title: "Scan 214 files", status: "done", detail: "Found 12 types" }, { id: "2", title: "Create folders", status: "done" }, { id: "3", title: "Move images", status: "running" }, { id: "4", title: "Move documents", status: "pending" }, { id: "5", title: "Delete empty folders", status: "skipped" }, { id: "6", title: "Write summary", status: "failed", detail: "Permission denied: /root" }]} /></Card>
+        <Card title="PriorityBadge, PriorityMark">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">{[0, 0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} />)}</div>
+            <div className="flex flex-wrap items-center gap-2">{[0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} size="md" />)}<PriorityBadge value={0.7} size="lg" /></div>
+            <div className="flex flex-wrap items-center gap-3">{[0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} label={false} />)}{[0, 0.25, 0.5, 0.75, 1].map((v) => <PriorityMark key={v} value={v} size={14} />)}</div>
+          </div>
+        </Card>
         <Card title="Billing: PlanBadge, CreditDonut, PaymentMethod, NoticePanel">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2"><PlanBadge plan={PLANS.steel} size="sm" /><PlanBadge plan={PLANS.silver} /><PlanBadge plan={PLANS.platinum} size="lg" meter={0.62} /></div>
