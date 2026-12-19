@@ -37,12 +37,30 @@ function App() {
       setCards((cs) => cs.map((c) => (c.kind === "tasks" && c.id === a.id ? { ...c, tasks: set(c.tasks) }
         : c.kind === "action" && c.card?.kind === "tasks" && c.card.id === a.id ? { ...c, card: { ...c.card, tasks: set(c.card.tasks) } } : c)));
     }
+    if (a.type === "answer" && a.value === "restart-apps") update(a.id, (c) => (c.kind === "build" ? { ...c, appsRestarted: true } : c));
     if (a.type === "cancel") update(a.id, (c) => (c.kind === "progress" ? { ...c, state: "cancelled", detail: "Cancelled" } : c));
   };
   const kinds = Object.keys(AGENT_CARD_KINDS) as AgentCardKind[];
   // the chat demo's "add a task": the action card arrives running, then the agent sends it again done, with the task
   const demo = cards.find((c) => c.id === "ac-done")!;
   const [replay, setReplay] = useState<AgentCard>({ ...demo, id: "ac-demo", state: "running", card: undefined } as AgentCard);
+  const steps = ["checking", "building", "switching", "restarting", "verifying"];
+  const buildAt = (i: number, progress?: number): AgentCard => ({
+    kind: "build", id: "build-demo", job: "demo", label: "Building the system", state: "running", startedAt: new Date().toISOString(),
+    steps: steps.map((s, j) => ({ id: s, title: s[0].toUpperCase() + s.slice(1), status: j < i ? "done" : j === i ? "running" : "pending" })),
+    ...(progress !== undefined ? { progress, detail: `${Math.round(progress * 17)}/17 built` } : {}),
+  });
+  const [build, setBuild] = useState<AgentCard>(() => cards.find((c) => c.id === "build-done")!);
+  const runBuild = async () => {
+    const t0 = new Date().toISOString();
+    setBuild({ ...buildAt(0), startedAt: t0, state: "queued", position: 1 } as AgentCard);
+    await wait(900);
+    for (const [i, p] of [[0], [1, 0], [1, 0.3], [1, 0.7], [1, 1], [2], [3], [4]] as [number, number?][]) {
+      setBuild({ ...buildAt(i, p), startedAt: t0 } as AgentCard);
+      await wait(700);
+    }
+    setBuild({ ...cards.find((c) => c.id === "build-done")!, id: "build-demo", startedAt: t0, finishedAt: new Date().toISOString() } as AgentCard);
+  };
   const run = async () => {
     setReplay({ ...demo, id: "ac-demo", state: "running", output: undefined, ms: undefined } as AgentCard);
     await wait(1800);
@@ -76,6 +94,12 @@ function App() {
             <AgentCards cards={[replay]} onAction={async (a) => { setLast(a); await wait(400); if (a.type === "undo") setReplay((c) => ({ ...c, undone: true }) as AgentCard); }} />
             Added it for Monday.{" "}
             <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void run()}>replay</button>
+          </ChatMessage>
+          <ChatMessage role="user">Build it</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={[build]} onAction={async (a) => { setLast(a); await wait(400); if (a.type === "answer" && a.value === "restart-apps") setBuild((c) => ({ ...c, appsRestarted: true }) as AgentCard); }} />
+            It's on generation 391.{" "}
+            <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void runBuild()}>replay</button>
           </ChatMessage>
           <ChatMessage role="user">What's left on the backup?</ChatMessage>
           <ChatMessage role="assistant">

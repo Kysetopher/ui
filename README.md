@@ -41,7 +41,10 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   `list` (information as a list, bulleted or numbered, nested; an item is text with `code` / **bold**, a `command` to
   copy (`CommandLine`), or any other card), `action` (a common action like creating a task, shown as what it does:
   sent `running` it looks like a command running; sent again `done` the command folds away, the line says what was
-  done and what it made slides in under it (its `card`, e.g. the new task), with Undo; the command is one click away).
+  done and what it made slides in under it (its `card`, e.g. the new task), with Undo; the command is one click away),
+  `build` (a system build, live: queued, its steps in a row with a bar while Nix builds, then the generation it switched
+  to, what was restarted, apps still on the old version (`restart-apps`), a log out it needs, the tasks it was for, and
+  Roll back (`rollback`); failed, what went wrong and whether it rolled back).
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for
   the app to answer. `AGENT_CARD_KINDS` lists them for an agent's prompt. Gallery: `agent.html`; tests:

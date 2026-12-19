@@ -226,7 +226,50 @@ export type ActionCard = {
   undone?: boolean;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** One step of a system build, in the order the build service runs them. */
+export type BuildStep = { id: string; title: string; status: "pending" | "running" | "done" | "failed" };
+/** A system build, upgrade, rollback or clean-up (the build service's job), live: queued, then its steps with a bar
+ * while Nix builds, then what came of it (the generation it switched to, what was restarted, what still needs the
+ * owner) with Restart apps and Roll back. The agent, or the window asking the agent, sends it again as the job moves. */
+export type BuildCard = {
+  kind: "build";
+  id: string;
+  /** The build service's job id. */
+  job: string;
+  /** What it does, while it runs ("Building the system", "Upgrading NixOS"). */
+  label: string;
+  state: "queued" | "running" | "done" | "failed";
+  /** Place in the queue while queued (1 = next). */
+  position?: number;
+  steps: BuildStep[];
+  /** The current step's detail ("12/17 built"). */
+  detail?: string | null;
+  /** How far the current step is, 0…1, when known (Nix's own counts). */
+  progress?: number | null;
+  /** What came of it, in a line ("Switched to generation 391", "Rolled back to generation 383"). */
+  doneLabel?: string;
+  /** The service's whole result text (the error, when it failed). */
+  result?: string;
+  before?: number;
+  generation?: number;
+  rolledBack?: boolean;
+  /** Services and parts restarted by the build. */
+  restarted?: string[];
+  /** Open apps that run old code until restarted (the bar's "System updated" click). */
+  apps?: string[];
+  appsRestarted?: boolean;
+  /** The desktop needs a log out (Hyprland or a plugin changed) or a restart (kernel) to finish. */
+  needs?: "log out" | "restart" | null;
+  /** The planner tasks this build was for. */
+  tasks?: AgentTask[];
+  /** ISO times. */
+  startedAt?: string;
+  finishedAt?: string;
+  /** Offer Roll back (to `before`). */
+  canRollBack?: boolean;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -245,6 +288,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
+  build: "a system build, upgrade, rollback or clean-up, live: its steps and a bar, then the generation it switched to, with Restart apps and Roll back (answers restart-apps / rollback)",
   action: "a common action (create or update a task) shown as what it does: a running command that turns into what it made, with Undo",
   table: "rows from a read (drives, services, files, results)",
   status: "one thing's state with a few facts (a drive, a service, a build)",

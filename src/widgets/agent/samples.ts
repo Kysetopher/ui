@@ -72,6 +72,27 @@ export const SAMPLE_CARDS: AgentCard[] = [
   { kind: "show", id: "show-bt", label: "Bluetooth settings", description: "Pair the headphones there", app: "settings", target: "bluetooth" },
   { kind: "show", id: "show-task", label: "Planner task 603cc36d", description: "Agent cards", app: "planner", target: "603cc36d" },
 
+  { kind: "build", id: "build-running", job: "ea722c2c", label: "Building the system", state: "running", startedAt: new Date(Date.now() - 74_000).toISOString(),
+    steps: [
+      { id: "checking", title: "Checking", status: "done" }, { id: "building", title: "Building", status: "running" },
+      { id: "switching", title: "Switching", status: "pending" }, { id: "restarting", title: "Restarting", status: "pending" },
+      { id: "verifying", title: "Verifying", status: "pending" },
+    ], detail: "12/17 built", progress: 12 / 17 },
+  { kind: "build", id: "build-done", job: "ac53f151", label: "Building the system", state: "done", doneLabel: "Switched to generation 391",
+    startedAt: "2026-12-19T15:48:37Z", finishedAt: "2026-12-19T15:49:11Z", before: 390, generation: 391, canRollBack: true,
+    steps: ["checking", "building", "switching", "restarting", "verifying"].map((s) => ({ id: s, title: s[0].toUpperCase() + s.slice(1), status: "done" as const })),
+    result: "switched to generation 391 (~/system d5ea861); restarted: agent.service restarted",
+    restarted: ["agent service"], apps: ["Planner"],
+    tasks: [{ id: "42a0cb16", title: "Action cards: planner commands shown as what they do", status: "user check", statusDetail: "generation 391" }] },
+  { kind: "build", id: "build-failed", job: "9b1f04aa", label: "Building the system", state: "failed", doneLabel: "Build failed: rolled back to generation 383",
+    startedAt: "2026-12-19T10:02:00Z", finishedAt: "2026-12-19T10:03:12Z", before: 383, generation: 383, rolledBack: true,
+    steps: [
+      { id: "checking", title: "Checking", status: "done" }, { id: "building", title: "Building", status: "done" },
+      { id: "switching", title: "Switching", status: "done" }, { id: "verifying", title: "Verifying", status: "failed" },
+      { id: "rolling back", title: "Rolling back", status: "done" },
+    ],
+    result: "rolled back to generation 383: system map: 1 problem(s): bin/web-search: see: no heading starting 'Web search' in docs/local-agent.md" },
+
   { kind: "action", id: "ac-running", label: "Creating a task", doneLabel: "Created a task", state: "running", tool: "planner",
     args: ["add", "Renew the domain", "--due", "2026-12-23", "--priority", "0.75"] },
   { kind: "action", id: "ac-done", label: "Creating a task", doneLabel: "Created a task", state: "done", tool: "planner",

@@ -21,7 +21,7 @@ import { TaskItem, TaskTree } from "../../primitives/display/task-item";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  ActionCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BuildCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -284,6 +284,102 @@ export function ActionCardView({ card: c, onAction, className }: CardProps<Actio
           <div className="min-h-0 overflow-hidden pl-6">
             {c.state === "done" && <AgentCardView card={c.card} onAction={onAction} className={!isLine(c.card) ? "my-1" : undefined} />}
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A system build, live. Queued: its place in the line. Running: a spinner and what it does, the steps in a row under
+ *  it (done ones checked, the current one turning) and a bar with Nix's counts while it builds. Finished: the steps fold
+ *  away and the line says what came of it ("Switched to generation 391"); under it what was restarted, apps that still
+ *  run old code (Restart apps), a log out it needs, and the tasks it was for. Roll back goes back to the generation
+ *  before. Failed: what went wrong and whether it rolled back. The buttons are answers (`restart-apps`, `rollback`). */
+export function BuildCardView({ card: c, onAction, className }: CardProps<BuildCard>) {
+  const live = c.state === "queued" || c.state === "running";
+  const failed = c.state === "failed";
+  const started = c.startedAt ? Date.parse(c.startedAt) : null;
+  const now = useNow(live && started !== null);
+  const [peek, setPeek] = useState(false);
+  const ms = started !== null ? (c.finishedAt ? Date.parse(c.finishedAt) : now ?? started) - started : null;
+  const label = live ? c.label : c.doneLabel ?? c.label;
+  const step = c.steps.find((t) => t.status === "running");
+  const fade = "col-start-1 row-start-1 transition-[opacity,transform] duration-300 ease-out";
+  const shown = (on: boolean) => (on ? "opacity-100 translate-y-0" : "pointer-events-none opacity-0");
+  const oneLine = "flex h-[1.625em] shrink-0 items-center";
+  const answer = (value: string) => onAction?.({ type: "answer", id: c.id, value });
+  const fold = (open: boolean) => cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0");
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)} aria-busy={live} aria-live="polite">
+      <div className="flex min-w-0 items-start gap-2">
+        <span className={cn(oneLine, "grid")}>
+          <span className={cn(fade, "flex", shown(live), !live && "scale-50")}>
+            <AnimatedIcon name="svg-spinners:180-ring" size="sm" className="text-muted-foreground" />
+          </span>
+          <span className={cn(fade, "flex", shown(!live), live && "scale-50")}>
+            <Icon name={failed ? "circle-x" : "circle-check"} size="sm" className={failed ? "text-bad" : "text-good"} />
+          </span>
+        </span>
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+          <span className={cn(failed && "text-bad")}>{label}</span>
+          {c.state === "queued" && <span className="ml-2 text-xs text-muted-foreground">{c.position && c.position > 1 ? `queued, ${c.position - 1} ahead` : "queued"}</span>}
+          {c.state === "running" && step && <span className="ml-2 text-xs text-muted-foreground">{step.title.toLowerCase()}{c.detail ? `: ${c.detail}` : ""}</span>}
+        </span>
+        <span className={cn(oneLine, "gap-2 text-xs tabular-nums text-muted-foreground")}>
+          {ms !== null && ms >= 0 && <span>{live ? mmss(ms) : took(ms)}</span>}
+          {!live && (
+            <button
+              type="button"
+              className={cn("flex h-[1.625em] items-center hover:text-foreground", peek && "text-foreground")}
+              aria-expanded={peek}
+              aria-label={peek ? "Hide the steps" : "Show the steps"}
+              title={`${peek ? "Hide" : "Show"} the steps and the build service's result (job ${c.job})`}
+              onClick={() => setPeek(!peek)}
+            >
+              <Icon name="terminal" size="sm" />
+            </button>
+          )}
+          {c.state === "done" && c.canRollBack && c.before !== undefined && (
+            <LineButton icon="rotate-ccw" title={`Switch back to generation ${c.before} (asks for your OK)`} onClick={() => answer("rollback")}>Roll back</LineButton>
+          )}
+        </span>
+      </div>
+      <div className={fold(live || peek)}>
+        <div className="min-h-0 overflow-hidden pl-6">
+          <ol className="flex flex-wrap items-center gap-x-1 gap-y-0.5 py-0.5 text-xs text-muted-foreground" aria-label="Steps">
+            {c.steps.map((t, i) => (
+              <li key={t.id} className="flex items-center gap-1">
+                {i > 0 && <Icon name="chevron-right" size="sm" className="opacity-50" />}
+                {t.status === "running" && live ? <AnimatedIcon name="svg-spinners:180-ring" size="sm" />
+                  : <Icon name={t.status === "done" ? "check" : t.status === "failed" ? "x" : "circle"} size="sm" className={cn(t.status === "failed" && "text-bad", t.status === "pending" && "opacity-40")} />}
+                <span className={cn(t.status === "running" && "text-foreground", t.status === "pending" && "opacity-60", t.status === "failed" && "text-bad")}>{t.title}</span>
+              </li>
+            ))}
+          </ol>
+          {c.state === "running" && typeof c.progress === "number" && (
+            <ProgressBar thin className="my-1 max-w-80" value={c.progress} max={1} />
+          )}
+          {peek && c.result && <Output text={c.result} tone={failed ? "bad" : undefined} maxLines={10} />}
+        </div>
+      </div>
+      {!live && (
+        <div className="flex flex-col pl-6 text-xs leading-relaxed text-muted-foreground">
+          {failed && c.result && !peek && <span className="text-bad [overflow-wrap:anywhere]">{c.result.length > 400 ? c.result.slice(0, 400) + "…" : c.result}</span>}
+          {!!c.restarted?.length && <span>Restarted {c.restarted.join(", ")}</span>}
+          {!!c.apps?.length && (
+            <span className="flex flex-wrap items-center gap-x-2">
+              {c.appsRestarted ? `Restarted ${c.apps.join(", ")}` : `${c.apps.join(", ")} ${c.apps.length === 1 ? "runs" : "run"} the old version until restarted`}
+              {!c.appsRestarted && <LineButton icon="refresh-cw" onClick={() => answer("restart-apps")}>Restart {c.apps.length === 1 ? c.apps[0] : "apps"}</LineButton>}
+            </span>
+          )}
+          {c.needs && (
+            <span className="text-warn">{c.needs === "log out" ? "Log out to finish: Hyprland or a plugin changed" : "Restart the computer to finish: the kernel or a driver changed"}</span>
+          )}
+        </div>
+      )}
+      {!!c.tasks?.length && (
+        <div className="pl-6">
+          <TaskTree tasks={c.tasks} onOpen={onAction ? (t) => onAction({ type: "open", id: c.id, app: "planner", target: t.id }) : undefined} />
         </div>
       )}
     </div>
@@ -580,6 +676,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "approval": return <ApprovalCardView card={card} onAction={onAction} className={className} />;
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
+    case "build": return <BuildCardView card={card} onAction={onAction} className={className} />;
     case "action": return <ActionCardView card={card} onAction={onAction} className={className} />;
     case "table": return <TableCardView card={card} className={className} />;
     case "status": return <StatusCardView card={card} className={className} />;
@@ -603,7 +700,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

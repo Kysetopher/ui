@@ -75,3 +75,12 @@ test("action: a state, a tool, and what it made is checked like any card (not an
   assert.ok("error" in parseCard({ kind: "action", id: "x", label: "L", state: "done", tool: "planner", card: { kind: "tasks", id: "t", tasks: [] } }));
   assert.ok("error" in parseCard({ kind: "action", id: "x", label: "L", state: "done", tool: "p", card: { kind: "action", id: "y", label: "L", state: "done", tool: "p" } }));
 });
+
+test("build: a job, a state, steps in order; tasks checked like a tasks card's", () => {
+  const steps = [{ id: "checking", title: "Checking", status: "done" }, { id: "building", title: "Building", status: "running" }];
+  assert.ok("card" in parseCard({ kind: "build", id: "b", job: "j1", label: "Building", state: "running", steps, progress: 0.5 }));
+  assert.ok("error" in parseCard({ kind: "build", id: "b", job: "j1", label: "Building", state: "running", steps, progress: 2 }));
+  assert.ok("error" in parseCard({ kind: "build", id: "b", job: "", label: "Building", state: "done", steps }));
+  assert.ok("error" in parseCard({ kind: "build", id: "b", job: "j", label: "Building", state: "done", steps, needs: "reboot" }));
+  assert.ok("error" in parseCard({ kind: "build", id: "b", job: "j", label: "Building", state: "done", steps, tasks: [{ id: "t" }] }));
+});

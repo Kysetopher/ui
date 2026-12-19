@@ -73,6 +73,13 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     : !str(c.tool) ? "tool" : !strList(c.args) || !optStr(c.output) ? "args/output"
     : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
     : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
+  build: (c) =>
+    !str(c.job) || !c.job ? "job" : !str(c.label) || !optStr(c.doneLabel) || !optStr(c.result) ? "label" : !oneOf(c.state, "queued", "running", "done", "failed") ? "state"
+    : !Array.isArray(c.steps) || !c.steps.every((s) => isObj(s) && str(s.id) && str(s.title) && oneOf(s.status, "pending", "running", "done", "failed")) ? "steps"
+    : c.progress !== undefined && c.progress !== null && !(typeof c.progress === "number" && c.progress >= 0 && c.progress <= 1) ? "progress"
+    : !strList(c.restarted) || !strList(c.apps) ? "restarted/apps"
+    : !(c.needs === undefined || c.needs === null || oneOf(c.needs, "log out", "restart")) ? "needs"
+    : c.tasks !== undefined ? checkTasks(c.tasks) : "",
   table: (c) =>
     !Array.isArray(c.columns) || !c.columns.length || !c.columns.every((k) => isObj(k) && str(k.key) && str(k.label)) ? "columns"
     : !Array.isArray(c.rows) || !c.rows.every((r) => isObj(r) && Object.values(r).every(cell)) ? "rows" : "",
