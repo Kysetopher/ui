@@ -6,6 +6,7 @@ import { cn } from "../../lib/cn";
 import { GanttBackground } from "./gantt-background";
 import { GanttRow } from "./gantt-row";
 import { GanttTaskListHeader } from "./gantt-task-list";
+import { fittingColumns } from "./columns";
 import { GanttTimeHeader } from "./gantt-time-header";
 import { GanttZoomControls } from "./gantt-zoom-controls";
 import { createScale, isWeekend, rangeOf, toDate } from "./time-scale";
@@ -16,7 +17,9 @@ import type { GanttColumn, GanttDate, GanttDependency, GanttRow as Row, GanttTas
 export type GanttProps = TaskTreeOptions & {
   tasks: GanttTask[];
   dependencies?: GanttDependency[];
-  /** Extra task-list columns after the name (duration, slack, warnings…). */
+  /** Extra columns (duration, slack, warnings…), in the details pane right of the task names: its own divider
+   * resizes it (only whole columns are shown) and collapses it to the left (dragged narrower than
+   * `minDetailsWidth`, or its header button). */
   columns?: GanttColumn[];
   onTaskClick?: (row: Row) => void;
   /** Click on a task's status icon: the icon becomes a button (a checkbox when its status can be checked off,
@@ -45,6 +48,14 @@ export type GanttProps = TaskTreeOptions & {
   /** Bounds for dragging the divider (px). */
   minListWidth?: number;
   maxListWidth?: number;
+  /** The details pane's width in px (default: room for every column); reported through `onDetailsWidthChange`. */
+  detailsWidth?: number;
+  onDetailsWidthChange?: (width: number) => void;
+  /** Narrower than this when let go, the pane collapses (default 60). */
+  minDetailsWidth?: number;
+  /** The details pane folded away to the left; the change is reported through `onDetailsCollapsedChange`. */
+  detailsCollapsed?: boolean;
+  onDetailsCollapsedChange?: (collapsed: boolean) => void;
   listTitle?: ReactNode;
   /** px per day before zooming; never narrower than fitting the window. */
   dayWidth?: number;
@@ -78,6 +89,11 @@ export function Gantt({
   onListWidthChange,
   minListWidth = 160,
   maxListWidth = 900,
+  detailsWidth: detailsWidthProp,
+  onDetailsWidthChange,
+  minDetailsWidth = 60,
+  detailsCollapsed: detailsCollapsedProp = false,
+  onDetailsCollapsedChange,
   listTitle,
   dayWidth: defaultDayWidth = 34,
   maxDayWidth = 2400,
@@ -88,6 +104,25 @@ export function Gantt({
   const { rows, toggle } = useTaskTree(tasks, tree);
   const [listWidth, setListWidth] = useState(listWidthProp);
   useEffect(() => setListWidth(listWidthProp), [listWidthProp]);
+  // the details pane: room for every column unless the app (the user, earlier) chose a width
+  const cols = columns ?? [];
+  const fullDetails = fittingColumns(cols, Infinity, 20).reduce((w, c, i) => w + c.width + (i ? 6 : 0), 36);
+  const defaultDetails = detailsWidthProp ?? fullDetails;
+  const [detailsWidth, setDetailsWidth] = useState(defaultDetails);
+  const lastOpen = useRef(defaultDetails); // the width to restore after a drag that collapses
+  useEffect(() => {
+    setDetailsWidth(defaultDetails);
+    lastOpen.current = defaultDetails;
+  }, [defaultDetails]);
+  const [detailsCollapsed, setDetailsCollapsed] = useState(detailsCollapsedProp);
+  useEffect(() => setDetailsCollapsed(detailsCollapsedProp), [detailsCollapsedProp]);
+  const collapse = (c: boolean) => {
+    setDetailsCollapsed(c);
+    onDetailsCollapsedChange?.(c);
+  };
+  const paneWidth = cols.length === 0 || detailsCollapsed ? 0 : detailsWidth;
+  const shownColumns = useMemo(() => fittingColumns(cols, paneWidth, 20), [cols, paneWidth]);
+  const left = listWidth + paneWidth; // where the timeline starts
   const now = useMemo(() => new Date(), [tasks]); // eslint-disable-line react-hooks/exhaustive-deps -- refreshed with the data
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
 
@@ -119,7 +154,7 @@ export function Gantt({
     return { from: Math.max(0, from - pad), to: Math.min(range.days, to + pad) };
   }, [focus, rows, range]);
 
-  const zoom = useGanttZoom({ scroller, days: range.days, listWidth, defaultDayWidth, maxDayWidth, focus: focusDays });
+  const zoom = useGanttZoom({ scroller, days: range.days, listWidth: left, defaultDayWidth, maxDayWidth, focus: focusDays });
   const scale = useMemo(() => createScale(range.first, range.days, zoom.dayWidth), [range, zoom.dayWidth]);
 
   return (
@@ -135,12 +170,18 @@ export function Gantt({
       ) : (
         <div className="relative min-h-0 flex-1">
         <div ref={setScroller} className="h-full overflow-auto">
-          <div className="relative" style={{ width: listWidth + scale.width, height: headerHeight + rows.length * rowHeight }}>
-            <div className="sticky top-0 z-20 flex border-b border-border bg-background" style={{ width: listWidth + scale.width, height: headerHeight }}>
-              <GanttTaskListHeader width={listWidth} columns={columns} title={listTitle} />
-              <GanttTimeHeader scale={scale} isNonWorking={isNonWorking} stickyLeft={listWidth} {...zoom.headerHandlers} />
+          <div className="relative" style={{ width: left + scale.width, height: headerHeight + rows.length * rowHeight }}>
+            <div className="sticky top-0 z-20 flex border-b border-border bg-background" style={{ width: left + scale.width, height: headerHeight }}>
+              <GanttTaskListHeader
+                width={listWidth}
+                columns={shownColumns}
+                title={listTitle}
+                detailsWidth={cols.length ? paneWidth : undefined}
+                onDetailsToggle={cols.length ? () => collapse(!detailsCollapsed) : undefined}
+              />
+              <GanttTimeHeader scale={scale} isNonWorking={isNonWorking} stickyLeft={left} {...zoom.headerHandlers} />
             </div>
-            <GanttBackground scale={scale} rows={rows} dependencies={dependencies} rowHeight={rowHeight} top={headerHeight} left={listWidth} isNonWorking={isNonWorking} today={today} />
+            <GanttBackground scale={scale} rows={rows} dependencies={dependencies} rowHeight={rowHeight} top={headerHeight} left={left} isNonWorking={isNonWorking} today={today} />
             {rows.map((row) => (
               <GanttRow
                 key={row.task.id}
@@ -149,7 +190,8 @@ export function Gantt({
                 top={headerHeight + row.index * rowHeight}
                 rowHeight={rowHeight}
                 listWidth={listWidth}
-                columns={columns}
+                detailsWidth={cols.length ? paneWidth : undefined}
+                columns={shownColumns}
                 onToggle={toggle}
                 onTaskClick={onTaskClick}
                 onStatusClick={onStatusClick}
@@ -162,21 +204,42 @@ export function Gantt({
         <GanttDivider
           width={listWidth}
           min={minListWidth}
-          max={Math.min(maxListWidth, Math.max(minListWidth, (scroller?.clientWidth ?? maxListWidth) - 120))}
+          max={Math.min(maxListWidth, Math.max(minListWidth, (scroller?.clientWidth ?? maxListWidth) - 120 - paneWidth))}
           reset={listWidthProp}
+          label="the task list"
           onChange={setListWidth}
           onCommit={(w) => onListWidthChange?.(w)}
         />
+        {paneWidth > 0 && (
+          <GanttDivider
+            at={left}
+            width={detailsWidth}
+            min={0}
+            max={Math.max(minDetailsWidth, (scroller?.clientWidth ?? 900) - 120 - listWidth)}
+            reset={fullDetails}
+            label="the details (far left: hide them)"
+            onChange={setDetailsWidth}
+            onCommit={(w) => {
+              if (w < minDetailsWidth) {
+                setDetailsWidth(lastOpen.current);
+                collapse(true);
+              } else {
+                lastOpen.current = w;
+                onDetailsWidthChange?.(w);
+              }
+            }}
+          />
+        )}
         </div>
       )}
     </div>
   );
 }
 
-/** The draggable edge between the task list and the chart: pointer drag (captured), double-click resets, arrow keys
- * nudge. It sits over the scroller (the list is pinned to the left, so its edge stays at `width`). */
-function GanttDivider({ width, min, max, reset, onChange, onCommit }: {
-  width: number; min: number; max: number; reset: number;
+/** A draggable edge (task list | details | chart): pointer drag (captured), double-click resets, arrow keys nudge.
+ * It sits over the scroller at `at` (default `width`: the panes are pinned to the left, so their edges stay put). */
+function GanttDivider({ width, at = width, min, max, reset, label, onChange, onCommit }: {
+  width: number; at?: number; min: number; max: number; reset: number; label: string;
   onChange: (w: number) => void; onCommit: (w: number) => void;
 }) {
   const drag = useRef<{ x: number; w: number } | null>(null);
@@ -186,14 +249,14 @@ function GanttDivider({ width, min, max, reset, onChange, onCommit }: {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize the task list"
+      aria-label={`Resize ${label}`}
       aria-valuenow={width}
       aria-valuemin={min}
       aria-valuemax={max}
       tabIndex={0}
-      title="Drag to resize the task list (double-click: default width)"
+      title={`Drag to resize ${label} (double-click: default width)`}
       className="group absolute top-0 bottom-0 z-30 flex w-2 -translate-x-1/2 cursor-col-resize touch-none justify-center focus-visible:outline-none"
-      style={{ left: width }}
+      style={{ left: at }}
       onPointerDown={(e) => {
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);

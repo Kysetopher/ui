@@ -12,6 +12,8 @@ export type GanttRowProps = {
   top: number;
   rowHeight: number;
   listWidth: number;
+  /** The details pane's width (see GanttTaskCell); the timeline starts after it. */
+  detailsWidth?: number;
   columns?: GanttColumn[];
   onToggle: (id: string) => void;
   onTaskClick?: (row: Row) => void;
@@ -22,16 +24,17 @@ export type GanttRowProps = {
 };
 
 /** One line of the chart: the task cell (pinned left) and its bar on the timeline. */
-export function GanttRow({ row, scale, top, rowHeight, listWidth, columns, onToggle, onTaskClick, onStatusClick, dataDate, onTaskContextMenu }: GanttRowProps) {
+export function GanttRow({ row, scale, top, rowHeight, listWidth, detailsWidth, columns, onToggle, onTaskClick, onStatusClick, dataDate, onTaskContextMenu }: GanttRowProps) {
   const click = onTaskClick ? () => onTaskClick(row) : undefined;
+  const left = listWidth + (detailsWidth ?? 0);
   return (
     <div
       className="group absolute left-0 flex items-center hover:bg-muted/30 active:bg-pressed active:transition-none"
-      style={{ top, height: rowHeight, width: listWidth + scale.width }}
+      style={{ top, height: rowHeight, width: left + scale.width }}
       onContextMenu={onTaskContextMenu ? (e) => (e.preventDefault(), onTaskContextMenu(row, e)) : undefined}
     >
-      <GanttTaskCell row={row} width={listWidth} columns={columns} onToggle={onToggle} onTaskClick={onTaskClick} onStatusClick={onStatusClick} />
-      <div className="absolute" style={{ left: listWidth, top: 0, height: rowHeight, width: scale.width }}>
+      <GanttTaskCell row={row} width={listWidth} detailsWidth={detailsWidth} columns={columns} onToggle={onToggle} onTaskClick={onTaskClick} onStatusClick={onStatusClick} />
+      <div className="absolute" style={{ left, top: 0, height: rowHeight, width: scale.width }}>
         <GanttRowBar row={row} scale={scale} rowHeight={rowHeight} onClick={click} dataDate={dataDate} />
       </div>
     </div>

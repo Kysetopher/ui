@@ -14,3 +14,4 @@ export { useGanttZoom, type GanttZoomOptions } from "./use-gantt-zoom";
 export { useTaskTree, type TaskTreeOptions } from "./use-task-tree";
 export { createScale, rangeOf, toDate, isWeekend, type GanttScale } from "./time-scale";
 export * from "./types";
+export { fittingColumns } from "./columns";

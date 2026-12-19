@@ -8,19 +8,50 @@ import type { GanttColumn, GanttRow } from "./types";
 
 const alignClass = { left: "justify-start text-left", right: "justify-end text-right", center: "justify-center text-center" };
 
-export type GanttTaskListHeaderProps = { width: number; columns?: GanttColumn[]; title?: ReactNode };
+export type GanttTaskListHeaderProps = {
+  width: number;
+  columns?: GanttColumn[];
+  title?: ReactNode;
+  /** The details pane's width: when given, the columns sit in their own pane right of the names (0: collapsed). */
+  detailsWidth?: number;
+  /** Shows a button that hides (details open) or shows (collapsed) the details pane. */
+  onDetailsToggle?: () => void;
+};
 
-/** The header cell over the task list ("Task" + the extra columns' headers). Pinned left. */
-export function GanttTaskListHeader({ width, columns = [], title = "Task" }: GanttTaskListHeaderProps) {
+/** The header cell over the task list ("Task" + the extra columns' headers, or the details pane's). Pinned left. */
+export function GanttTaskListHeader({ width, columns = [], title = "Task", detailsWidth, onDetailsToggle }: GanttTaskListHeaderProps) {
+  const split = detailsWidth !== undefined;
+  const heads = columns.map((c) => (
+    <span key={c.id} className={cn("flex shrink-0 truncate", alignClass[c.align ?? "left"])} style={{ width: c.width }}>
+      {c.header}
+    </span>
+  ));
   return (
-    <div className="sticky left-0 z-30 flex h-full shrink-0 items-center gap-1.5 border-r border-border bg-background pl-3 pr-2 text-xs text-muted-foreground" style={{ width }}>
-      <span className="min-w-0 flex-1 truncate">{title}</span>
-      {columns.map((c) => (
-        <span key={c.id} className={cn("flex shrink-0", alignClass[c.align ?? "left"])} style={{ width: c.width }}>
-          {c.header}
-        </span>
-      ))}
+    <div className="sticky left-0 z-30 flex h-full shrink-0 bg-background text-xs text-muted-foreground" style={{ width: width + (detailsWidth ?? 0) }}>
+      <div className="flex h-full shrink-0 items-center gap-1.5 border-r border-border pl-3 pr-2" style={{ width }}>
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        {!split && heads}
+        {split && detailsWidth === 0 && onDetailsToggle && (
+          <DetailsToggle open={false} onClick={onDetailsToggle} />
+        )}
+      </div>
+      {split && detailsWidth > 0 && (
+        <div className="flex h-full shrink-0 items-center gap-1.5 overflow-hidden border-r border-border px-2" style={{ width: detailsWidth }}>
+          {heads}
+          <span className="flex-1" />
+          {onDetailsToggle && <DetailsToggle open onClick={onDetailsToggle} />}
+        </div>
+      )}
     </div>
+  );
+}
+
+function DetailsToggle({ open, onClick }: { open: boolean; onClick: () => void }) {
+  const label = open ? "Hide the details" : "Show the details";
+  return (
+    <button type="button" title={label} aria-label={label} onClick={onClick} className="flex shrink-0 text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none">
+      <Icon name={open ? "chevrons-left" : "chevrons-right"} size="sm" />
+    </button>
   );
 }
 
@@ -45,14 +76,25 @@ export type GanttTaskCellProps = {
   onTaskClick?: (row: GanttRow) => void;
   /** Makes the status icon a button (see Gantt's `onStatusClick`). */
   onStatusClick?: (row: GanttRow) => void;
+  /** The details pane's width: when given, the columns sit in their own pane right of the name (0: collapsed). */
+  detailsWidth?: number;
 };
 
-/** One task in the list: indent, toggle, name, then the extra columns. Pinned left while the timeline scrolls. */
-export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick, onStatusClick }: GanttTaskCellProps) {
+/** One task in the list: indent, toggle, name, then the extra columns (inline, or in the details pane when
+ * `detailsWidth` is given). Pinned left while the timeline scrolls. */
+export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick, onStatusClick, detailsWidth }: GanttTaskCellProps) {
   const { task } = row;
+  const split = detailsWidth !== undefined;
+  const cells = (small: boolean) =>
+    columns.map((c) => (
+      <span key={c.id} className={cn("flex shrink-0 items-center tabular-nums text-muted-foreground", small ? "text-[10px]" : "text-xs", alignClass[c.align ?? "left"])} style={{ width: c.width }}>
+        {c.render(row)}
+      </span>
+    ));
   return (
+    <div className="sticky left-0 z-10 flex h-full shrink-0 bg-background text-sm" style={{ width: width + (detailsWidth ?? 0) }}>
     <div
-      className="sticky left-0 z-10 flex h-full shrink-0 items-center gap-1.5 border-r border-border bg-background pr-2 text-sm group-hover:bg-muted"
+      className="flex h-full shrink-0 items-center gap-1.5 border-r border-border pr-2 group-hover:bg-muted"
       style={{ width, paddingLeft: 8 + row.depth * indent }}
     >
       <GanttTreeToggle row={row} onToggle={onToggle} />
@@ -76,11 +118,13 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
       >
         {task.name}
       </button>
-      {columns.map((c) => (
-        <span key={c.id} className={cn("flex shrink-0 items-center text-[10px] tabular-nums text-muted-foreground", alignClass[c.align ?? "left"])} style={{ width: c.width }}>
-          {c.render(row)}
-        </span>
-      ))}
+      {!split && cells(true)}
+    </div>
+    {split && detailsWidth > 0 && (
+      <div className="flex h-full shrink-0 items-center gap-1.5 overflow-hidden border-r border-border px-2 group-hover:bg-muted" style={{ width: detailsWidth }}>
+        <span className={cn("flex min-w-0 items-center gap-1.5", task.done && "opacity-50")}>{cells(false)}</span>
+      </div>
+    )}
     </div>
   );
 }

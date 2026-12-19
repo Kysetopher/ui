@@ -233,3 +233,6 @@ unlock
 wrap-text
 wrench
 zap
+chart-gantt
+chevrons-left
+chevrons-right
