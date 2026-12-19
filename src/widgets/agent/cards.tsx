@@ -18,10 +18,11 @@ import { AreaChart } from "../../charts/area-chart";
 import { BarChart } from "../../charts/bar-chart";
 import { DiffView } from "../chat/diff";
 import { TaskItem, TaskTree } from "../../primitives/display/task-item";
+import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
   AgentCard, AgentCardAction, AgentTier, ApprovalCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
-  ShowMeCard, StatusCard, TableCard, TasksCard,
+  ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
 export type OnAgentAction = (action: AgentCardAction) => void | Promise<void>;
@@ -429,6 +430,69 @@ export function TasksCardView({ card: c, onAction, className }: CardProps<TasksC
   );
 }
 
+/** A line of an agent's text: `code` and **bold**, nothing else (the rest is plain). */
+function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith("`") && part.endsWith("`") && part.length > 1 ? (
+          <code key={i} className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-[0.85em]">{part.slice(1, -1)}</code>
+        ) : part.startsWith("**") && part.endsWith("**") && part.length > 3 ? (
+          <strong key={i} className="font-medium">{part.slice(2, -2)}</strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+/** A command to copy: mono, on the secondary surface, with a copy button that says when it has copied. */
+export function CommandLine({ command, className }: { command: string; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <span className={cn("inline-flex max-w-full items-center gap-1 rounded-sm bg-secondary pl-1.5 align-top font-mono text-[0.85em]", className)}>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{command}</span>
+      <button
+        type="button"
+        aria-label={copied ? "Copied" : `Copy ${command}`}
+        title={copied ? "Copied" : "Copy"}
+        className="flex h-[1.625em] w-6 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none"
+        onClick={() => navigator.clipboard.writeText(command).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)))}
+      >
+        <Icon name={copied ? "check" : "copy"} size="sm" />
+      </button>
+    </span>
+  );
+}
+
+/** Information as a list, drawn like the task tree (OutlineList): bullets or numbers, nested items under fold arrows
+ *  on guide lines. An item is text, a command to copy, or a whole card (its buttons work as anywhere else). */
+export function ListCardView({ card: c, onAction, className }: CardProps<ListCard>) {
+  const draw = (items: ListEntry[], ordered: boolean | undefined) => (
+    <OutlineList ordered={ordered}>
+      {items.map((e, i) => (
+        <OutlineItem key={i} aside={e.aside} sub={e.children?.length ? draw(e.children, e.ordered ?? ordered) : undefined}>
+          {e.text && <Inline text={e.text} />}
+          {e.command && <span className={cn("block", e.text && "mt-0.5")}><CommandLine command={e.command} /></span>}
+          {e.detail && <span className="block text-xs leading-snug text-muted-foreground"><Inline text={e.detail} /></span>}
+          {e.card && <AgentCardView card={e.card} onAction={onAction} className={cn((e.text || e.command) && "mt-1", !isLine(e.card) && "my-1")} />}
+        </OutlineItem>
+      ))}
+    </OutlineList>
+  );
+  return (
+    <div className={cn("min-w-0", className)}>
+      {c.title && (
+        <Line icon="list">
+          <span className="font-medium">{c.title}</span>
+        </Line>
+      )}
+      <div className={cn(c.title && "pl-6")}>{draw(c.items, c.ordered)}</div>
+    </div>
+  );
+}
+
 /** One card, whatever its kind. */
 export function AgentCardView({ card, onAction, className }: CardProps<AgentCard>) {
   switch (card.kind) {
@@ -443,6 +507,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "show": return <ShowMeCardView card={card} onAction={onAction} className={className} />;
     case "chart": return <ChartCardView card={card} className={className} />;
     case "tasks": return <TasksCardView card={card} onAction={onAction} className={className} />;
+    case "list": return <ListCardView card={card} onAction={onAction} className={className} />;
   }
 }
 
@@ -456,7 +521,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

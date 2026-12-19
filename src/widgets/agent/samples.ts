@@ -89,6 +89,24 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { id: "d2", title: "Planner: priority chevrons", done: true },
   ] },
 
+  { kind: "list", id: "ls-wifi", title: "If the Wi-Fi drops again", ordered: true, items: [
+    { text: "See whether the link is up at all", command: "nmcli device status" },
+    { text: "Turn power saving off for the card", command: "sudo iw dev wlan0 set power_save off",
+      detail: "It comes back on at the next boot unless it's set in the **NixOS** config." },
+    { text: "Check the router", children: [
+      { text: "Restart it from its page" },
+      { text: "Or open its settings here", card: { kind: "show", id: "ls-wifi-show", label: "Network settings", app: "settings", target: "network" } },
+    ] },
+  ] },
+  { kind: "list", id: "ls-disks", items: [
+    { text: "**/** on the system disk", aside: "1.2 TB", children: [
+      { text: "`~/Videos`", aside: "182 GB" },
+      { text: "`~/GitHub`", aside: "96 GB" },
+    ] },
+    { text: "**/mnt/backup** on the WD Elements", aside: "4.5 TB",
+      card: { kind: "status", id: "ls-disks-backup", title: "Backup drive", state: "mounted", tone: "good" } },
+  ] },
+
   { kind: "chart", id: "ch-disk", title: "Backup drive use", chart: "line", yLabel: "Used (GB)",
     series: [{ id: "used", label: "Used", data: [["2026-12-12", 2510], ["2026-12-13", 2580], ["2026-12-14", 2575], ["2026-12-15", 2690], ["2026-12-16", 2710], ["2026-12-17", 2760], ["2026-12-18", 2790]].map(([x, y]) => ({ x: x as string, y: y as number })) }] },
   { kind: "chart", id: "ch-folders", title: "Largest folders in ~", chart: "bar", yLabel: "GB",

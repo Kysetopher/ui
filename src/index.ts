@@ -83,6 +83,7 @@ export { ProgressRing, type ProgressRingProps, type ProgressRingSegment } from "
 export { PRIORITY_TIERS, PriorityBadge, PriorityMark, priorityText, priorityTier, type PriorityBadgeProps, type PriorityMarkProps, type PriorityTier } from "./primitives/display/priority";
 export { TaskItem, TaskStatusButton, TaskTree, TaskWho, type TaskItemProps, type TaskStatusButtonProps, type TaskTreeProps, type TaskWhoProps } from "./primitives/display/task-item";
 export { taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./primitives/display/task-data";
+export { Outline, OutlineIcon, OutlineItem, OutlineList, type OutlineEntry, type OutlineItemProps, type OutlineListProps, type OutlineProps } from "./primitives/display/outline";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
 export { CommitChip, type CommitInfo } from "./widgets/cards/commit-chip";
 export { VersionChip, versionReference, generationChanges, generationVersion, type BuildVersion, type GenerationRecord } from "./widgets/cards/version-chip";

@@ -37,6 +37,28 @@ function checkTasks(v: unknown, n = { count: 0 }, depth = 0): string {
   return "";
 }
 
+/** "" when every list entry (any depth) fits; a card inside one is checked like any card. */
+function checkEntries(v: unknown, n = { count: 0 }, depth = 0): string {
+  if (!Array.isArray(v) || !v.length) return "items";
+  if (depth > 12) return "items (nested too deep)";
+  for (const e of v) {
+    if (++n.count > MAX_TASKS) return `items (more than ${MAX_TASKS})`;
+    if (!isObj(e)) return "item";
+    if (!optStr(e.text) || !optStr(e.detail) || !optStr(e.command) || !optStr(e.aside)) return "item text/detail/command/aside";
+    if (e.ordered !== undefined && typeof e.ordered !== "boolean") return "item ordered";
+    if (e.text === undefined && e.command === undefined && e.card === undefined) return "item: text, command or card";
+    if (e.card !== undefined) {
+      const r = parseCard(e.card);
+      if ("error" in r) return `item card (${r.error})`;
+    }
+    if (e.children !== undefined) {
+      const bad = checkEntries(e.children, n, depth + 1);
+      if (bad) return bad;
+    }
+  }
+  return "";
+}
+
 /** Each kind's check: "" when it fits, else what is wrong. */
 const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
   approval: (c) =>
@@ -61,6 +83,7 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     !str(c.title) ? "title" : !oneOf(c.state, "running", "done", "failed", "cancelled") ? "state"
     : c.steps !== undefined && !(Array.isArray(c.steps) && c.steps.every((s) => isObj(s) && str(s.id) && str(s.title) && oneOf(s.status, "pending", "running", "done", "failed", "skipped"))) ? "steps"
     : (c.value !== undefined && typeof c.value !== "number") || (c.max !== undefined && typeof c.max !== "number") ? "value/max" : "",
+  list: (c) => (!optStr(c.title) ? "title" : c.ordered !== undefined && typeof c.ordered !== "boolean" ? "ordered" : checkEntries(c.items)),
   tasks: (c) => (!optStr(c.title) || !optStr(c.app) ? "title/app" : !Array.isArray(c.tasks) || !c.tasks.length ? "tasks" : c.readOnly !== undefined && typeof c.readOnly !== "boolean" ? "readOnly" : checkTasks(c.tasks)),
   show: (c) => (!str(c.label) ? "label" : !str(c.app) || !str(c.target) ? "app/target" : ""),
   chart: (c) =>

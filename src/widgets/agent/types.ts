@@ -172,7 +172,33 @@ export type TasksCard = {
   readOnly?: boolean;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard;
+/** One item of a list card: a line of text (with `code` and **bold**), a command to copy, or a whole card; any of
+ * them, and items under it. */
+export type ListEntry = {
+  text?: string;
+  /** A quieter line under it. */
+  detail?: string;
+  /** A shell command, shown in mono with a copy button. */
+  command?: string;
+  /** Any agent card, drawn inside the item (a status, a show-me link, a result). */
+  card?: AgentCard;
+  /** Quiet bits on the right ("2.1 GB", "3 min"). */
+  aside?: string;
+  children?: ListEntry[];
+  /** Number the children (default: the list's own). */
+  ordered?: boolean;
+};
+
+/** Information as a list, bulleted or numbered, flat or a hierarchy, drawn like the task tree. */
+export type ListCard = {
+  kind: "list";
+  id: string;
+  title?: string;
+  ordered?: boolean;
+  items: ListEntry[];
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -198,5 +224,6 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   progress: "something long running, live (a build, a format)",
   show: "open the right app at the right place",
   chart: "numbers over time or across categories",
+  list: "information as a list, bulleted or numbered, nested; an item is text, a command to copy, or another card",
   tasks: "tasks the owner can check off: one on its own, or a hierarchy (the planner's tasks)",
 };

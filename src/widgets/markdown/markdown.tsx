@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { cn } from "../../lib/cn";
 import { Icon } from "../../primitives/display/icon";
 import { ScrollArea } from "../../primitives/scroll/scroll-area";
+import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 
 /** Absolute paths: /a/b/c.ext or C:\a\b\c.ext (at least two segments). */
 const FILE_PATH = /(?:\/(?:[a-zA-Z0-9._-]+\/)+[a-zA-Z0-9._-]+)|(?:[A-Za-z]:[/\\](?:[^\s:*?"<>|]+[/\\])*[^\s:*?"<>|]+)/g;
@@ -73,6 +74,19 @@ function CodeBlock({ code, language, onApplyCode, onSaveCodeAsFile }: { code: st
   );
 }
 
+// Lists are the library's OutlineList: bullets or numbers in a marker column, nested lists under a fold arrow on a
+// guide line, like the task tree. Module-level so an item can tell a nested list from its other content by type.
+type ListProps = { node?: unknown; className?: string; start?: number; children?: ReactNode };
+const nested = (c: ReactNode) => isValidElement(c) && (c.type === MdUl || c.type === MdOl);
+const hasNested = (children: ReactNode) =>
+  Children.toArray(children).some((li) => isValidElement<{ children?: ReactNode }>(li) && Children.toArray(li.props.children).some(nested));
+function MdUl({ children }: ListProps) {
+  return <OutlineList foldable={hasNested(children)} className="my-2">{children}</OutlineList>;
+}
+function MdOl({ start, children }: ListProps) {
+  return <OutlineList ordered start={start ?? 1} foldable={hasNested(children)} className="my-2">{children}</OutlineList>;
+}
+
 const textOf = (node: ReactNode): string => (typeof node === "string" ? node : Array.isArray(node) ? node.map(textOf).join("") : isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : "");
 
 /**
@@ -80,13 +94,12 @@ const textOf = (node: ReactNode): string => (typeof node === "string" ? node : A
  * Streams fine (re-render with the growing string). Links, code-block actions and file-path rendering are hooks for the host app.
  */
 export function Markdown({ children, className, onLinkClick, onApplyCode, onSaveCodeAsFile, renderFilePath }: MarkdownProps) {
-  const text = (Tag: "p" | "li" | "td", cls?: string) =>
+  const text = (Tag: "p" | "td", cls?: string) =>
     function T({ node: _n, children: c, ...p }: ComponentProps<typeof Tag> & { node?: unknown }) {
-      const task = typeof p.className === "string" && p.className.includes("task-list-item");
-      return <Tag {...(p as object)} className={cn(cls, task && "list-none")}>{withFilePaths(c, renderFilePath)}</Tag>;
+      return <Tag {...(p as object)} className={cls}>{withFilePaths(c, renderFilePath)}</Tag>;
     };
   return (
-    <div className={cn("min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere]", "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0", className)}>
+    <div className={cn("min-w-0 whitespace-normal text-sm leading-relaxed [overflow-wrap:anywhere]", "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -95,10 +108,25 @@ export function Markdown({ children, className, onLinkClick, onApplyCode, onSave
           h3: ({ node: _n, ...p }) => <h3 className="mb-1 mt-3 text-sm font-semibold" {...p} />,
           h4: ({ node: _n, ...p }) => <h4 className="mb-1 mt-3 text-sm font-medium" {...p} />,
           p: text("p", "my-2"),
-          li: text("li", "my-0.5"),
+          li: ({ node: _n, children: c }) => {
+            // a nested list hangs under the item; a task-list checkbox ("- [x]") becomes the planner's status mark
+            const parts = Children.toArray(c);
+            const sub = parts.filter(nested);
+            const box = parts.find((x) => isValidElement<{ type?: string }>(x) && x.props.type === "checkbox");
+            const checked = isValidElement<{ checked?: boolean }>(box) && !!box.props.checked;
+            const rest = parts.filter((x) => !nested(x) && x !== box);
+            return (
+              <OutlineItem
+                sub={sub.length ? <>{sub}</> : undefined}
+                marker={box ? <Icon name={checked ? "circle-check" : "circle"} size="sm" aria-label={checked ? "Done" : "Not done"} /> : undefined}
+              >
+                {checked ? <span className="text-muted-foreground line-through">{withFilePaths(rest, renderFilePath)}</span> : withFilePaths(rest, renderFilePath)}
+              </OutlineItem>
+            );
+          },
           td: text("td", "px-2 py-1"),
-          ul: ({ node: _n, className: _c, ...p }) => <ul className={"my-2 list-disc pl-5"} {...p} />,
-          ol: ({ node: _n, className: _c, ...p }) => <ol className={"my-2 list-decimal pl-5"} {...p} />,
+          ul: MdUl,
+          ol: MdOl,
           a: ({ node: _n, href, ...p }) => (
             <a
               href={href}

@@ -18,6 +18,11 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 
 ## Entry points
 - `@chris/ui`: the primitives, layout and general widgets (inputs, cards, auth). Calendar and markdown are not here: import them from their subpaths.
+- Lists (in `@chris/ui`, 2026-12-19): `OutlineList` + `OutlineItem` = a bulleted or numbered list in the task tree's
+  rows (same size and line height, a marker column, fold arrows and guide lines for nested lists in `sub`). An item's
+  content is any element (text, a command, a chip, a card); `marker` takes any element (an icon, a status), `aside`
+  quiet bits on the right. `Outline` builds one from data (`OutlineEntry`, any depth). Markdown lists are drawn with
+  it (task-list items get the planner's circle / check).
 - Tasks (in `@chris/ui`, 2026-12-19): the one way to show a task anywhere. `TaskItem` = one row (status icon as its
   checkbox, title that opens it, a line under it, then who, due date and priority chevrons; they wrap under the title
   when the row is narrow); a task with children shows a progress ring and "done/total" instead of a checkbox.
@@ -32,7 +37,9 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 - `@chris/ui/chat`: chat log, messages, composer, suggestions, choices, diff review, plan card. No backend: the app supplies messages and `onSend`.
 - `@chris/ui/agent`: agent cards, what an agent attaches to a reply: `approval` (plan, tier, Approve/Deny, time left),
   `result`, `done` (with Undo), `table`, `status`, `diff`, `question`, `progress`, `show` (open an app there), `chart`,
-  `tasks` (one task or a hierarchy to check off in the reply: `check` / `open` actions; `readOnly` for a summary).
+  `tasks` (one task or a hierarchy to check off in the reply: `check` / `open` actions; `readOnly` for a summary),
+  `list` (information as a list, bulleted or numbered, nested; an item is text with `code` / **bold**, a `command` to
+  copy (`CommandLine`), or any other card).
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for
   the app to answer. `AGENT_CARD_KINDS` lists them for an agent's prompt. Gallery: `agent.html`; tests:

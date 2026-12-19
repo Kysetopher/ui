@@ -59,3 +59,10 @@ test("tasks: nested children are checked at every depth", () => {
   assert.ok("error" in parseCard({ kind: "tasks", id: "t", tasks: [] }));
   assert.ok("error" in parseCard({ kind: "tasks", id: "t", tasks: [{ id: "a", title: "A", due: "soon" }] }));
 });
+
+test("list: entries need text, a command or a card; a card inside is checked too", () => {
+  assert.ok("card" in parseCard({ kind: "list", id: "l", items: [{ text: "a", children: [{ command: "ls" }] }] }));
+  assert.ok("error" in parseCard({ kind: "list", id: "l", items: [{ detail: "only a detail" }] }));
+  const bad = parseCard({ kind: "list", id: "l", items: [{ text: "a", card: { kind: "show", id: "s" } }] });
+  assert.ok("error" in bad && bad.error.includes("item card"));
+});

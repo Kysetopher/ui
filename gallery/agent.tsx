@@ -3,6 +3,21 @@ import { useState } from "react";
 import "./gallery.css";
 import { AGENT_CARD_KINDS, AgentCards, SAMPLE_CARDS, type AgentCard, type AgentCardAction, type AgentCardKind, type AgentTask } from "../src/widgets/agent";
 import { ChatLog, ChatMessage } from "../src/widgets/chat";
+import { Markdown } from "../src/widgets/markdown";
+
+// A reply in plain markdown: its lists are drawn with OutlineList (bullets, numbers, nesting, task-list items).
+const LIST_REPLY = `Three things use most of the disk:
+
+1. **Videos** in \`~/Videos\` (182 GB)
+   - the screen recordings from OBS
+   - two films
+2. **GitHub** checkouts (96 GB)
+3. The Nix store; clear old generations with \`sudo nix-collect-garbage --delete-older-than 14d\`
+
+Before you clean up:
+
+- [x] the backup ran last night
+- [ ] move the recordings to \`/mnt/backup\``;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -51,6 +66,15 @@ function App() {
           <ChatMessage role="assistant">
             Two things are mine and one is yours. Restoring a file is overdue.
             <AgentCards className="mt-2" cards={cards.filter((c) => c.id === "tk-tree")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">What's filling the disk?</ChatMessage>
+          <ChatMessage role="assistant">
+            <Markdown>{LIST_REPLY}</Markdown>
+          </ChatMessage>
+          <ChatMessage role="user">The Wi-Fi keeps dropping</ChatMessage>
+          <ChatMessage role="assistant">
+            Try these in order.
+            <AgentCards className="mt-2" cards={cards.filter((c) => c.id === "ls-wifi")} onAction={onAction} />
           </ChatMessage>
           <ChatMessage role="user">What's using space?</ChatMessage>
           <ChatMessage role="assistant">
