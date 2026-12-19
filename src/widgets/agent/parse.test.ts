@@ -50,3 +50,12 @@ test("a list keeps what fits, says what it dropped, and a repeated id replaces t
   assert.equal(cards[0].kind === "show" && cards[0].label, "Open again");
   assert.equal(dropped.length, 1);
 });
+
+test("tasks: nested children are checked at every depth", () => {
+  const ok = parseCard({ kind: "tasks", id: "t", tasks: [{ id: "a", title: "A", children: [{ id: "b", title: "B", priority: 0.5, due: "2026-12-20" }] }] });
+  assert.ok("card" in ok);
+  const deep = parseCard({ kind: "tasks", id: "t", tasks: [{ id: "a", title: "A", children: [{ id: "b", title: "B", priority: 2 }] }] });
+  assert.ok("error" in deep && deep.error.includes("task b priority"));
+  assert.ok("error" in parseCard({ kind: "tasks", id: "t", tasks: [] }));
+  assert.ok("error" in parseCard({ kind: "tasks", id: "t", tasks: [{ id: "a", title: "A", due: "soon" }] }));
+});

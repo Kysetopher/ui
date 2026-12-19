@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import "./gallery.css";
-import { AGENT_CARD_KINDS, AgentCards, SAMPLE_CARDS, type AgentCard, type AgentCardAction, type AgentCardKind } from "../src/widgets/agent";
+import { AGENT_CARD_KINDS, AgentCards, SAMPLE_CARDS, type AgentCard, type AgentCardAction, type AgentCardKind, type AgentTask } from "../src/widgets/agent";
 import { ChatLog, ChatMessage } from "../src/widgets/chat";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -16,6 +16,11 @@ function App() {
     await wait(500);
     if (a.type === "approve" || a.type === "deny") update(a.id, (c) => (c.kind === "approval" ? { ...c, state: a.type === "approve" ? "approved" : "denied", answeredVia: "here" } : c));
     if (a.type === "undo") update(a.id, (c) => (c.kind === "done" ? { ...c, undone: true } : c));
+    if (a.type === "check") {
+      if (a.taskId === "b6") throw new Error("pretend: couldn't save"); // shows the rollback
+      const set = (ts: AgentTask[]): AgentTask[] => ts.map((t) => (t.id === a.taskId ? { ...t, done: a.done, status: a.done ? "done" : t.status === "done" ? undefined : t.status } : { ...t, children: t.children && set(t.children) }));
+      update(a.id, (c) => (c.kind === "tasks" ? { ...c, tasks: set(c.tasks) } : c));
+    }
     if (a.type === "cancel") update(a.id, (c) => (c.kind === "progress" ? { ...c, state: "cancelled", detail: "Cancelled" } : c));
   };
   const kinds = Object.keys(AGENT_CARD_KINDS) as AgentCardKind[];
@@ -41,6 +46,11 @@ function App() {
           <ChatMessage role="assistant">
             Here's the plan. It erases /dev/loop0 (the 64 MB test image), so it needs your OK.
             <AgentCards className="mt-2" cards={cards.filter((c) => c.id === "ap-waiting")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">What's left on the backup?</ChatMessage>
+          <ChatMessage role="assistant">
+            Two things are mine and one is yours. Restoring a file is overdue.
+            <AgentCards className="mt-2" cards={cards.filter((c) => c.id === "tk-tree")} onAction={onAction} />
           </ChatMessage>
           <ChatMessage role="user">What's using space?</ChatMessage>
           <ChatMessage role="assistant">

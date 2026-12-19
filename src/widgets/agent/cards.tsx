@@ -17,9 +17,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { AreaChart } from "../../charts/area-chart";
 import { BarChart } from "../../charts/bar-chart";
 import { DiffView } from "../chat/diff";
+import { TaskItem, TaskTree } from "../../primitives/display/task-item";
+import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
   AgentCard, AgentCardAction, AgentTier, ApprovalCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
-  ShowMeCard, StatusCard, TableCard,
+  ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
 export type OnAgentAction = (action: AgentCardAction) => void | Promise<void>;
@@ -407,6 +409,26 @@ export function ChartCardView({ card: c, className }: CardProps<ChartCard>) {
   );
 }
 
+/** Tasks to check off in the reply: a lone task is one line; with a title or a hierarchy, a title line (with how many
+ *  are done) over the tree. A check sends `{type: "check", taskId, done}`; the title opens the task in its app. */
+export function TasksCardView({ card: c, onAction, className }: CardProps<TasksCard>) {
+  const onToggle = onAction && !c.readOnly ? (t: TaskItemData, done: boolean) => onAction({ type: "check", id: c.id, taskId: t.id, done }) : undefined;
+  const onOpen = onAction ? (t: TaskItemData) => onAction({ type: "open", id: c.id, app: c.app ?? "planner", target: t.id }) : undefined;
+  if (!c.title && c.tasks.length === 1 && !c.tasks[0].children?.length)
+    return <TaskItem className={className} task={c.tasks[0]} onToggle={onToggle} onOpen={onOpen} />;
+  const roll = c.tasks.map(taskRollup).reduce((a, b) => ({ done: a.done + b.done, total: a.total + b.total }), { done: 0, total: 0 });
+  return (
+    <div className={cn("min-w-0", className)}>
+      {c.title && (
+        <Line icon="list-checks" aside={<span title={`${roll.done} of ${roll.total} done`}>{roll.done}/{roll.total}</span>}>
+          <span className="font-medium">{c.title}</span>
+        </Line>
+      )}
+      <TaskTree className={cn(c.title && "pl-6")} tasks={c.tasks} onToggle={onToggle} onOpen={onOpen} />
+    </div>
+  );
+}
+
 /** One card, whatever its kind. */
 export function AgentCardView({ card, onAction, className }: CardProps<AgentCard>) {
   switch (card.kind) {
@@ -420,6 +442,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "progress": return <ProgressCardView card={card} onAction={onAction} className={className} />;
     case "show": return <ShowMeCardView card={card} onAction={onAction} className={className} />;
     case "chart": return <ChartCardView card={card} className={className} />;
+    case "tasks": return <TasksCardView card={card} onAction={onAction} className={className} />;
   }
 }
 
@@ -433,7 +456,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

@@ -2,6 +2,7 @@
 // <AgentCards> draws them and reports what the user pressed through one `onAction`. Most cards come straight from the
 // agent's tools (agentd's answers), not from the model's words: a figure on a card should be data, never a guess.
 // Plain module (types + data): safe on a server and in Node (parse.ts is tested there).
+import type { TaskStatus } from "../../primitives/display/task-status";
 
 /** agentd's risk tiers (docs/system-map.md): read/show run, do runs and is logged, apply/pay wait for the owner. */
 export type AgentTier = "read" | "show" | "do" | "apply" | "pay";
@@ -140,7 +141,38 @@ export type ChartCard = {
   series: { id: string; label?: string; data: { x: string | number; y: number }[] }[];
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard;
+/** A task as an agent sends it (the planner's fields; see TaskItemData in @chris/ui). */
+export type AgentTask = {
+  id: string;
+  title: string;
+  done?: boolean;
+  /** The planner's status ("in progress", "user check", "build failed"…); default from `done`. */
+  status?: TaskStatus;
+  statusDetail?: string | null;
+  working?: boolean;
+  /** 0 (none) … 1 (urgent). */
+  priority?: number;
+  /** "YYYY-MM-DD" or an ISO date-time. */
+  due?: string | null;
+  assignee?: string | null;
+  detail?: string | null;
+  children?: AgentTask[];
+};
+
+/** Tasks the owner can check off right in the reply: one on its own, or a hierarchy. */
+export type TasksCard = {
+  kind: "tasks";
+  id: string;
+  /** A line over them ("Plan for the backup", "Due this week"); none for a lone task. */
+  title?: string;
+  tasks: AgentTask[];
+  /** Where the title opens them (default "planner"; the target is the task id). */
+  app?: string;
+  /** Shown, not checkable (a summary of what was done). */
+  readOnly?: boolean;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -150,7 +182,9 @@ export type AgentCardAction =
   | { type: "undo"; id: string; auditId: string }
   | { type: "answer"; id: string; value: string }
   | { type: "cancel"; id: string }
-  | { type: "open"; id: string; app: string; target: string };
+  | { type: "open"; id: string; app: string; target: string }
+  /** A task checked off (done) or back on, in a tasks card. */
+  | { type: "check"; id: string; taskId: string; done: boolean };
 
 /** Every kind, with what it is for: the list an agent's prompt can carry, and the gallery's index. */
 export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
@@ -164,4 +198,5 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   progress: "something long running, live (a build, a format)",
   show: "open the right app at the right place",
   chart: "numbers over time or across categories",
+  tasks: "tasks the owner can check off: one on its own, or a hierarchy (the planner's tasks)",
 };

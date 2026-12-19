@@ -18,10 +18,18 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 
 ## Entry points
 - `@chris/ui`: the primitives, layout and general widgets (inputs, cards, auth). Calendar and markdown are not here: import them from their subpaths.
+- Tasks (in `@chris/ui`, 2026-12-19): the one way to show a task anywhere. `TaskItem` = one row (status icon as its
+  checkbox, title that opens it, a line under it, then who, due date and priority chevrons; they wrap under the title
+  when the row is narrow); a task with children shows a progress ring and "done/total" instead of a checkbox.
+  `TaskTree` = a hierarchy (fold arrows, guide lines). `onToggle(task, done)` may be async: the new state shows at once
+  and goes back, with "Couldn't save that", if it rejects. `TaskStatusButton` is the checkbox alone (the Gantt uses it).
+  `TaskItemData` is plain JSON; `taskRollup` / `taskStatusOf` work on it. `PriorityBadge` / `PriorityMark`: a priority
+  (0…1) as its tier's chevron stack.
 - `@chris/ui/calendar`, `@chris/ui/markdown`: calendar views and pickers; the Markdown renderer. Their libraries are optional peers, so an app that uses one installs it: `date-fns` for calendar, `react-markdown` + `remark-gfm` for markdown.
 - `@chris/ui/chat`: chat log, messages, composer, suggestions, choices, diff review, plan card. No backend: the app supplies messages and `onSend`.
 - `@chris/ui/agent`: agent cards, what an agent attaches to a reply: `approval` (plan, tier, Approve/Deny, time left),
-  `result`, `done` (with Undo), `table`, `status`, `diff`, `question`, `progress`, `show` (open an app there), `chart`.
+  `result`, `done` (with Undo), `table`, `status`, `diff`, `question`, `progress`, `show` (open an app there), `chart`,
+  `tasks` (one task or a hierarchy to check off in the reply: `check` / `open` actions; `readOnly` for a summary).
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for
   the app to answer. `AGENT_CARD_KINDS` lists them for an agent's prompt. Gallery: `agent.html`; tests:

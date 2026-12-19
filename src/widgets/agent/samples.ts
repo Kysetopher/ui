@@ -2,6 +2,7 @@
 // Taken from this machine's real tools (agentd, sys-*, fileop, settings). Plain data, only type imports.
 import type { AgentCard } from "./types";
 
+const inDays = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 const inMinutes = (m: number) => new Date(Date.now() + m * 60_000).toISOString();
 
 const PLAN = `sys-partition: plan for /dev/loop0 · loop device (a disk image) · 64.0M
@@ -70,6 +71,23 @@ export const SAMPLE_CARDS: AgentCard[] = [
 
   { kind: "show", id: "show-bt", label: "Bluetooth settings", description: "Pair the headphones there", app: "settings", target: "bluetooth" },
   { kind: "show", id: "show-task", label: "Planner task 603cc36d", description: "Agent cards", app: "planner", target: "603cc36d" },
+
+  { kind: "tasks", id: "tk-one", tasks: [{ id: "e5201198", title: "Try the new priority badges in the planner", status: "user check", priority: 0.5, due: inDays(0), assignee: "chris" }] },
+  { kind: "tasks", id: "tk-tree", title: "Backup drive plan", tasks: [
+    { id: "b1", title: "Backup drive", children: [
+      { id: "b2", title: "Check the drive's health", done: true, priority: 0.5, detail: "SMART: passed, 0 reallocated sectors" },
+      { id: "b3", title: "Nightly snapshot", children: [
+        { id: "b4", title: "Write the restic service", status: "in progress", working: true, assignee: "claude", priority: 0.75, due: inDays(1) },
+        { id: "b5", title: "Build it", status: "building", statusDetail: "14/22 built", assignee: "claude" },
+        { id: "b6", title: "Restore one file to prove it works", priority: 1, due: inDays(-1), assignee: "chris" },
+      ] },
+      { id: "b7", title: "Move old photos off ~/Pictures", priority: 0.25, due: inDays(6) },
+    ] },
+  ] },
+  { kind: "tasks", id: "tk-done", title: "Done this morning", readOnly: true, tasks: [
+    { id: "d1", title: "Wi-Fi drops: power saving off", done: true },
+    { id: "d2", title: "Planner: priority chevrons", done: true },
+  ] },
 
   { kind: "chart", id: "ch-disk", title: "Backup drive use", chart: "line", yLabel: "Used (GB)",
     series: [{ id: "used", label: "Used", data: [["2026-12-12", 2510], ["2026-12-13", 2580], ["2026-12-14", 2575], ["2026-12-15", 2690], ["2026-12-16", 2710], ["2026-12-17", 2760], ["2026-12-18", 2790]].map(([x, y]) => ({ x: x as string, y: y as number })) }] },

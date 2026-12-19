@@ -16,6 +16,27 @@ const TONES = ["neutral", "good", "warn", "bad", "info"];
 const optTone = (v: unknown) => v === undefined || oneOf(v, ...TONES);
 const cell = (v: unknown) => v === null || ["string", "number", "boolean"].includes(typeof v);
 
+const MAX_TASKS = 500;
+/** "" when every task (and child, any depth) fits, else what is wrong; counts them in `n`. */
+function checkTasks(v: unknown, n = { count: 0 }, depth = 0): string {
+  if (!Array.isArray(v)) return "tasks";
+  if (depth > 12) return "tasks (nested too deep)";
+  for (const t of v) {
+    if (++n.count > MAX_TASKS) return `tasks (more than ${MAX_TASKS})`;
+    if (!isObj(t) || !str(t.id) || !t.id || !str(t.title)) return "task id/title";
+    if ((t.done !== undefined && typeof t.done !== "boolean") || (t.working !== undefined && typeof t.working !== "boolean")) return `task ${t.id} done/working`;
+    if (!optStr(t.status)) return `task ${t.id} status`;
+    if (t.priority !== undefined && !(typeof t.priority === "number" && t.priority >= 0 && t.priority <= 1)) return `task ${t.id} priority`;
+    for (const k of ["due", "assignee", "detail", "statusDetail"]) if (!(t[k] === undefined || t[k] === null || str(t[k]))) return `task ${t.id} ${k}`;
+    if (t.due && Number.isNaN(Date.parse(t.due as string))) return `task ${t.id} due`;
+    if (t.children !== undefined) {
+      const bad = checkTasks(t.children, n, depth + 1);
+      if (bad) return bad;
+    }
+  }
+  return "";
+}
+
 /** Each kind's check: "" when it fits, else what is wrong. */
 const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
   approval: (c) =>
@@ -40,6 +61,7 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     !str(c.title) ? "title" : !oneOf(c.state, "running", "done", "failed", "cancelled") ? "state"
     : c.steps !== undefined && !(Array.isArray(c.steps) && c.steps.every((s) => isObj(s) && str(s.id) && str(s.title) && oneOf(s.status, "pending", "running", "done", "failed", "skipped"))) ? "steps"
     : (c.value !== undefined && typeof c.value !== "number") || (c.max !== undefined && typeof c.max !== "number") ? "value/max" : "",
+  tasks: (c) => (!optStr(c.title) || !optStr(c.app) ? "title/app" : !Array.isArray(c.tasks) || !c.tasks.length ? "tasks" : c.readOnly !== undefined && typeof c.readOnly !== "boolean" ? "readOnly" : checkTasks(c.tasks)),
   show: (c) => (!str(c.label) ? "label" : !str(c.app) || !str(c.target) ? "app/target" : ""),
   chart: (c) =>
     !str(c.title) ? "title" : !oneOf(c.chart, "line", "bar") ? "chart"
