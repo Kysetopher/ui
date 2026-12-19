@@ -116,7 +116,9 @@ export function Gantt({
   }, [defaultDetails]);
   const [detailsCollapsed, setDetailsCollapsed] = useState(detailsCollapsedProp);
   useEffect(() => setDetailsCollapsed(detailsCollapsedProp), [detailsCollapsedProp]);
+  const lastToggle = useRef(0);
   const collapse = (c: boolean) => {
+    lastToggle.current = Date.now();
     setDetailsCollapsed(c);
     onDetailsCollapsedChange?.(c);
   };
@@ -209,6 +211,10 @@ export function Gantt({
           label="the task list"
           onChange={setListWidth}
           onCommit={(w) => onListWidthChange?.(w)}
+          // with the details folded away this line is where they were: a click brings them back
+          onToggle={cols.length && detailsCollapsed ? () => collapse(false) : undefined}
+          toggleLabel="show the details"
+          resetBlocked={() => Date.now() - lastToggle.current < 600}
         />
         {paneWidth > 0 && (
           <GanttDivider
@@ -218,6 +224,8 @@ export function Gantt({
             max={Math.max(minDetailsWidth, (scroller?.clientWidth ?? 900) - 120 - listWidth)}
             reset={fullDetails}
             label="the details (far left: hide them)"
+            onToggle={() => collapse(true)}
+            toggleLabel="hide the details"
             onChange={setDetailsWidth}
             onCommit={(w) => {
               if (w < minDetailsWidth) {
@@ -238,9 +246,14 @@ export function Gantt({
 
 /** A draggable edge (task list | details | chart): pointer drag (captured), double-click resets, arrow keys nudge.
  * It sits over the scroller at `at` (default `width`: the panes are pinned to the left, so their edges stay put). */
-function GanttDivider({ width, at = width, min, max, reset, label, onChange, onCommit }: {
+function GanttDivider({ width, at = width, min, max, reset, label, onChange, onCommit, onToggle, toggleLabel, resetBlocked }: {
   width: number; at?: number; min: number; max: number; reset: number; label: string;
   onChange: (w: number) => void; onCommit: (w: number) => void;
+  /** A click (no drag) on the line, or Enter/Space: e.g. fold or unfold the details. Replaces double-click reset. */
+  onToggle?: () => void;
+  toggleLabel?: string;
+  /** Skip a double-click reset (the second click of a click that just toggled the pane next to it). */
+  resetBlocked?: () => boolean;
 }) {
   const drag = useRef<{ x: number; w: number } | null>(null);
   const [active, setActive] = useState(false);
@@ -254,7 +267,7 @@ function GanttDivider({ width, at = width, min, max, reset, label, onChange, onC
       aria-valuemin={min}
       aria-valuemax={max}
       tabIndex={0}
-      title={`Drag to resize ${label} (double-click: default width)`}
+      title={onToggle ? `Click: ${toggleLabel} · drag: resize ${label}` : `Drag to resize ${label} (double-click: default width)`}
       className="group absolute top-0 bottom-0 z-30 flex w-2 -translate-x-1/2 cursor-col-resize touch-none justify-center focus-visible:outline-none"
       style={{ left: at }}
       onPointerDown={(e) => {
@@ -268,18 +281,31 @@ function GanttDivider({ width, at = width, min, max, reset, label, onChange, onC
       }}
       onPointerUp={(e) => {
         if (!drag.current) return;
-        const w = clamp(drag.current.w + e.clientX - drag.current.x);
+        const start = drag.current;
         drag.current = null;
         setActive(false);
+        if (onToggle && Math.abs(e.clientX - start.x) < 3) {
+          // a click, not a drag: toggle instead of resizing
+          onChange(start.w);
+          onToggle();
+          return;
+        }
+        const w = clamp(start.w + e.clientX - start.x);
         onChange(w);
         onCommit(w);
       }}
       onDoubleClick={() => {
+        if (onToggle || resetBlocked?.()) return;
         const w = clamp(reset);
         onChange(w);
         onCommit(w);
       }}
       onKeyDown={(e) => {
+        if (onToggle && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onToggle();
+          return;
+        }
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         e.preventDefault();
         const w = clamp(width + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 64 : 16));
