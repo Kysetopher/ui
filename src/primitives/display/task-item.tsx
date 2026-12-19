@@ -10,7 +10,7 @@ import { Icon } from "./icon";
 import { PriorityMark, priorityText } from "./priority";
 import { ProgressRing } from "./progress-ring";
 import { TaskStatusIcon, canToggle, taskStatusLabel, type TaskStatus } from "./task-status";
-import { taskRollup, taskStatusOf, type TaskItemData } from "./task-data";
+import { taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./task-data";
 
 export type { TaskItemData };
 
@@ -60,20 +60,22 @@ export function TaskStatusButton({ status, done, detail, working, name, onClick,
   );
 }
 
-/** "today", "tomorrow", "yesterday", "Dec 21" (with the time when it has one). */
-function dueText(due: string, today: Date): { text: string; overdue: boolean } {
-  const day = due.slice(0, 10);
-  const d = new Date(`${day}T00:00:00`);
-  const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const days = Math.round((d.getTime() - t0.getTime()) / 864e5);
-  const word = days === 0 ? "today" : days === 1 ? "tomorrow" : days === -1 ? "yesterday" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  const time = due.length > 10 ? ` ${due.slice(11, 16)}` : "";
-  return { text: word + time, overdue: days < 0 };
+export type TaskWhoProps = { assignee: string; className?: string };
+
+/** Who a task is for: a person icon and the name ("claude", "opencode:gemini…": cut short, whole on hover). */
+export function TaskWho({ assignee, className }: TaskWhoProps) {
+  return (
+    <span className={cn("flex min-w-0 max-w-[9rem] items-center gap-1", className)} title={`For ${assignee}`}>
+      <Icon name="user" size="sm" className="shrink-0" />
+      <span className="truncate">{assignee}</span>
+    </span>
+  );
 }
 
 export type TaskItemProps = {
   task: TaskItemData;
-  /** Check it off (or back on). Async: the checkbox waits until it settles, and goes back if it rejects. */
+  /** Check it off (or back on). Async: the checkbox waits until it settles, and goes back if it rejects. A status
+   * that can't be checked off (a build running or failed) opens the task instead (`onOpen`). */
   onToggle?: (task: TaskItemData, done: boolean) => void | Promise<void>;
   /** Click on the title: open it (in the planner, say). */
   onOpen?: (task: TaskItemData) => void;
@@ -81,8 +83,16 @@ export type TaskItemProps = {
   expanded?: boolean;
   onExpandedChange?: (open: boolean) => void;
   inTree?: boolean;
+  /** One line at the row's height (a table or the Gantt): the title cut with …, no line under it. */
+  dense?: boolean;
   /** Hide the bits on the right (priority, due, who). */
   bare?: boolean;
+  /** A parent's leaves, when its `children` aren't in the data (default: counted from them). */
+  rollup?: { done: number; total: number } | null;
+  /** A parent's mark in place of the plain progress ring (e.g. one with overdue / late sections). */
+  parentMark?: ReactNode;
+  /** A parent shows its `status` icon instead of the ring (a roll-up worth seeing: a build, a failure). */
+  parentStatus?: boolean;
   /** The date "today" is (default: now). */
   today?: Date;
   /** Before the bits on the right (e.g. a button). */
@@ -90,21 +100,23 @@ export type TaskItemProps = {
   className?: string;
 };
 
-/** One task: status checkbox, title (struck through when done), a line under it, then priority, due date and who. A
- * task with children shows its leaves' progress as a ring instead of a checkbox (it is done when they all are). Same
- * size and line height as chat text, so it sits in a reply like a line of it. Optimistic: a click shows the new state
- * at once. */
-export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, inTree, bare, today, aside, className }: TaskItemProps) {
+/** One task: status checkbox, title (struck through when done), a line under it, then who, due date and priority. A
+ * task with children shows its leaves' progress as a ring and "done/total" instead of a checkbox (it is done when they
+ * all are). Same size and line height as chat text, so it sits in a reply like a line of it; `dense` fits it in a
+ * fixed-height row. Optimistic: a click shows the new state at once. */
+export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, inTree, dense, bare, rollup, parentMark, parentStatus, today, aside, className }: TaskItemProps) {
   const [override, setOverride] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  useEffect(() => setOverride(null), [task.done, task.status]); // the data caught up (or changed): show it
+  // new data for the task (the save landed, or it changed elsewhere): show that instead of the guess
+  useEffect(() => setOverride(null), [task]);
   const done = override ?? !!(task.done || task.status === "done");
   const status: TaskStatus = override === null ? taskStatusOf(task) : override ? "done" : task.status && task.status !== "done" ? task.status : "not started";
-  const parent = !!task.children?.length;
-  const roll = parent ? taskRollup(task) : null;
+  const roll = rollup !== undefined ? rollup : task.children?.length ? taskRollup(task) : null;
+  const parent = !!roll;
   const toggle = onToggle
     ? async () => {
+        if (!canToggle(status)) return onOpen?.(task);
         const next = status === "user check" ? true : !done;
         setOverride(next);
         setFailed(false);
@@ -119,82 +131,84 @@ export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, i
         }
       }
     : undefined;
-  const due = task.due ? dueText(task.due, today ?? new Date()) : null;
+  const due = task.due ? taskDueText(task.due, today ?? new Date()) : null;
+  const titleClass = cn(parent && "font-medium", done && "text-muted-foreground line-through", dense ? "truncate" : "[overflow-wrap:anywhere]");
+  const line = dense ? "flex h-full shrink-0 items-center" : ICON_LINE;
+  const meta = !bare && (due || task.assignee || (task.priority ?? 0) > 0);
   return (
-    <div className={cn("group/task flex min-w-0 items-start gap-2 rounded-sm text-sm leading-relaxed", className)}>
+    <div className={cn("group/task flex min-w-0 gap-2 text-sm", dense ? "h-full items-center" : "items-start leading-relaxed", className)}>
       {inTree &&
         (expanded === undefined ? (
           <span className="w-4 shrink-0" />
         ) : (
           <button
             type="button"
-            className={cn(ICON_LINE, "text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none")}
+            className={cn(line, "w-4 justify-center text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none")}
             aria-label={expanded ? `Collapse ${task.title}` : `Expand ${task.title}`}
             onClick={() => onExpandedChange?.(!expanded)}
           >
             <Icon name={expanded ? "chevron-down" : "chevron-right"} size="sm" />
           </button>
         ))}
-      <span className={ICON_LINE}>
-        {roll ? (
-          <ProgressRing
-            total={roll.total}
-            size={14}
-            strokeWidth={2.5}
-            trackColor="var(--color-border)"
-            segments={[{ value: roll.done, color: "var(--color-primary)" }]}
-            title={`${roll.done} of ${roll.total} done`}
-          />
+      <span className={line}>
+        {parent && !(parentStatus && task.status) ? (
+          parentMark ?? (
+            <ProgressRing
+              total={roll!.total}
+              size={14}
+              strokeWidth={2.5}
+              trackColor="var(--color-border)"
+              segments={[{ value: roll!.done, color: "var(--color-primary)" }]}
+              title={`${roll!.done} of ${roll!.total} done`}
+            />
+          )
         ) : (
-          <TaskStatusButton status={status} done={done} detail={task.statusDetail} working={task.working} name={task.title} onClick={toggle} busy={busy} />
+          <TaskStatusButton status={status} done={done} detail={task.statusDetail} working={task.working} name={task.title} onClick={parent ? undefined : toggle} busy={busy} />
         )}
       </span>
       {/* the bits on the right wrap under the title when the row is narrow (a chat column), never squeezing it */}
-      <span className="flex min-w-0 flex-1 flex-wrap items-start gap-x-2.5">
-      <span className="min-w-0 flex-1 basis-40">
-        {onOpen ? (
-          <button
-            type="button"
-            onClick={() => onOpen(task)}
-            className={cn("max-w-full text-left underline-offset-2 [overflow-wrap:anywhere] hover:underline active:opacity-70 active:transition-none", parent && "font-medium", done && "text-muted-foreground line-through")}
-          >
-            {task.title}
-          </button>
-        ) : (
-          <span className={cn("[overflow-wrap:anywhere]", parent && "font-medium", done && "text-muted-foreground line-through")}>{task.title}</span>
-        )}
-        {roll && (
-          <span className="ml-2 text-xs tabular-nums text-muted-foreground" title={`${roll.done} of ${roll.total} done`}>
-            {roll.done}/{roll.total}
-          </span>
-        )}
-        {(task.detail || failed) && (
-          <span className={cn("block text-xs leading-snug [overflow-wrap:anywhere]", failed ? "text-bad" : "text-muted-foreground", done && !failed && "opacity-60")}>
-            {failed ? "Couldn't save that. Try again." : task.detail}
-          </span>
-        )}
-      </span>
-      {(aside || (!bare && (due || task.assignee || (task.priority ?? 0) > 0))) && (
-        <span className={cn(ICON_LINE, "ml-auto gap-2.5 text-xs tabular-nums text-muted-foreground", done && "opacity-60")}>
-          {aside}
-          {!bare && task.assignee && (
-            <span className="flex max-w-[9rem] items-center gap-1" title={`For ${task.assignee}`}>
-              <Icon name="user" size="sm" className="shrink-0" />
-              <span className="truncate">{task.assignee}</span>
+      <span className={cn("flex min-w-0 flex-1 gap-x-2.5", dense ? "items-center" : "flex-wrap items-start")}>
+        <span className={cn("min-w-0 flex-1", dense ? "flex items-center" : "basis-40")}>
+          {onOpen ? (
+            <button
+              type="button"
+              onClick={() => onOpen(task)}
+              className={cn("max-w-full text-left underline-offset-2 hover:underline active:opacity-70 active:transition-none", titleClass)}
+            >
+              {task.title}
+            </button>
+          ) : (
+            <span className={titleClass}>{task.title}</span>
+          )}
+          {roll && (
+            <span className="ml-2 shrink-0 text-xs tabular-nums text-muted-foreground" title={`${roll.done} of ${roll.total} done`}>
+              {roll.done}/{roll.total}
             </span>
           )}
-          {!bare && due && (
-            <span className={cn(due.overdue && !done && "text-bad")} title={`Due ${task.due!.replace("T", " ")}`}>
-              {due.text}
-            </span>
-          )}
-          {!bare && (task.priority ?? 0) > 0 && (
-            <span title={`Priority ${priorityText(task.priority!)}`}>
-              <PriorityMark value={task.priority!} />
-            </span>
-          )}
+          {dense
+            ? failed && <span className="ml-2 shrink-0 text-xs text-bad" title="Couldn't save that. Try again.">not saved</span>
+            : (task.detail || failed) && (
+                <span className={cn("block text-xs leading-snug [overflow-wrap:anywhere]", failed ? "text-bad" : "text-muted-foreground", done && !failed && "opacity-60")}>
+                  {failed ? "Couldn't save that. Try again." : task.detail}
+                </span>
+              )}
         </span>
-      )}
+        {(aside || meta) && (
+          <span className={cn(line, "ml-auto gap-2.5 text-xs tabular-nums text-muted-foreground", done && "opacity-60")}>
+            {aside}
+            {!bare && task.assignee && <TaskWho assignee={task.assignee} />}
+            {!bare && due && (
+              <span className={cn(due.overdue && !done && "text-bad")} title={`Due ${task.due!.replace("T", " ")}`}>
+                {due.text}
+              </span>
+            )}
+            {!bare && (task.priority ?? 0) > 0 && (
+              <span title={`Priority ${priorityText(task.priority!)}`}>
+                <PriorityMark value={task.priority!} />
+              </span>
+            )}
+          </span>
+        )}
       </span>
     </div>
   );

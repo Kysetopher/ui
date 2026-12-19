@@ -81,8 +81,8 @@ export { HoverCard, HoverCardContent, HoverCardLink, HoverCardTrigger } from "./
 export { ProgressBar, type ProgressBarProps } from "./primitives/display/progress-bar";
 export { ProgressRing, type ProgressRingProps, type ProgressRingSegment } from "./primitives/display/progress-ring";
 export { PRIORITY_TIERS, PriorityBadge, PriorityMark, priorityText, priorityTier, type PriorityBadgeProps, type PriorityMarkProps, type PriorityTier } from "./primitives/display/priority";
-export { TaskItem, TaskStatusButton, TaskTree, type TaskItemProps, type TaskStatusButtonProps, type TaskTreeProps } from "./primitives/display/task-item";
-export { taskRollup, taskStatusOf, type TaskItemData } from "./primitives/display/task-data";
+export { TaskItem, TaskStatusButton, TaskTree, TaskWho, type TaskItemProps, type TaskStatusButtonProps, type TaskTreeProps, type TaskWhoProps } from "./primitives/display/task-item";
+export { taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./primitives/display/task-data";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
 export { CommitChip, type CommitInfo } from "./widgets/cards/commit-chip";
 export { VersionChip, versionReference, generationChanges, generationVersion, type BuildVersion, type GenerationRecord } from "./widgets/cards/version-chip";

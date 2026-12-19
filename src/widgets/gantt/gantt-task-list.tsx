@@ -1,9 +1,9 @@
 "use client";
 
-import { TaskStatusIcon, taskStatusLabel } from "../../primitives/display/task-status";
-import { TaskStatusButton } from "../../primitives/display/task-item";
-import type { ReactNode } from "react";
-import { AnimatedIcon, Icon } from "../../primitives/display/icon";
+import { useMemo, type ReactNode } from "react";
+import { TaskItem } from "../../primitives/display/task-item";
+import type { TaskItemData } from "../../primitives/display/task-data";
+import { Icon } from "../../primitives/display/icon";
 import { cn } from "../../lib/cn";
 import type { GanttColumn, GanttRow } from "./types";
 
@@ -66,16 +66,24 @@ export type GanttTaskCellProps = {
   onToggle: (id: string) => void;
   onTaskClick?: (row: GanttRow) => void;
   /** Makes the status icon a button (see Gantt's `onStatusClick`). */
-  onStatusClick?: (row: GanttRow) => void;
+  onStatusClick?: (row: GanttRow) => void | Promise<void>;
+  /** A summary's mark in place of its progress ring (see Gantt's `renderParentMark`). */
+  renderParentMark?: (row: GanttRow) => ReactNode;
   /** The details pane's width: when given, the columns sit in their own pane right of the name (0: collapsed). */
   detailsWidth?: number;
 };
 
-/** One task in the list: indent, toggle, name, then the extra columns (inline, or in the details pane when
+/** One task in the list: indent and guide lines, then the shared task row (fold arrow, status checkbox or a summary's
+ * progress ring and done/total, name), then the extra columns (inline, or in the details pane when
  * `detailsWidth` is given). Pinned left while the timeline scrolls. */
-export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick, onStatusClick, detailsWidth }: GanttTaskCellProps) {
+export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick, onStatusClick, renderParentMark, detailsWidth }: GanttTaskCellProps) {
   const { task } = row;
   const split = detailsWidth !== undefined;
+  // the shared task row draws it; same object while the task is, so its optimistic check holds until new data
+  const item = useMemo<TaskItemData>(
+    () => ({ id: task.id, title: task.name, done: task.done, status: task.status, statusDetail: task.statusDetail, working: task.working }),
+    [task],
+  );
   const cells = (small: boolean) =>
     columns.map((c) => (
       <span key={c.id} className={cn("flex shrink-0 items-center tabular-nums text-muted-foreground", small ? "text-[10px]" : "text-xs", alignClass[c.align ?? "left"])} style={{ width: c.width }}>
@@ -85,30 +93,27 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
   return (
     <div className="sticky left-0 z-10 flex h-full shrink-0 bg-background text-sm" style={{ width: width + (detailsWidth ?? 0) }}>
     <div
-      className="flex h-full shrink-0 items-center gap-1.5 border-r border-border pr-2 group-hover:bg-muted"
+      className="relative flex h-full shrink-0 items-center gap-1.5 border-r border-border pr-2 group-hover:bg-muted"
       style={{ width, paddingLeft: 8 + row.depth * indent }}
     >
-      <GanttTreeToggle row={row} onToggle={onToggle} />
-      {task.status ? (
-        // detail tasks always; a parent only when the app passes a status (e.g. its children's roll-up needs attention)
-        (!row.hasChildren || task.statusOnParent) &&
-        (onStatusClick && !row.hasChildren ? (
-          <TaskStatusButton status={task.status} done={task.done} detail={task.statusDetail} working={task.working} name={task.name} onClick={() => onStatusClick(row)} />
-        ) : (
-          <span className="flex shrink-0 text-muted-foreground" title={taskStatusLabel(task.status, task.statusDetail)}>
-            <TaskStatusIcon status={task.status} detail={task.statusDetail} working={task.working} />
-          </span>
-        ))
-      ) : (
-        task.working && !task.done && <AnimatedIcon name="svg-spinners:3-dots-bounce" size="sm" aria-label="In progress now" />
-      )}
-      <button
-        type="button"
-        onClick={() => onTaskClick?.(row)}
-        className={cn("min-w-0 flex-1 truncate text-left underline-offset-2 hover:underline active:opacity-70 active:transition-none", row.hasChildren && "font-semibold", task.done && "line-through opacity-50")}
-      >
-        {task.name}
-      </button>
+      {/* a guide line down each open branch, under its parent's fold arrow (as TaskTree draws them) */}
+      {Array.from({ length: row.depth }, (_, d) => (
+        <span key={d} aria-hidden="true" className="absolute inset-y-0 w-px bg-border" style={{ left: 8 + d * indent + 7.5 }} />
+      ))}
+      <TaskItem
+        dense
+        bare
+        inTree
+        className="min-w-0 flex-1"
+        task={item}
+        rollup={row.rollup}
+        parentStatus={task.statusOnParent}
+        parentMark={row.hasChildren ? renderParentMark?.(row) : undefined}
+        expanded={row.hasChildren ? !row.collapsed : undefined}
+        onExpandedChange={() => onToggle(task.id)}
+        onToggle={onStatusClick ? () => onStatusClick(row) : undefined}
+        onOpen={onTaskClick ? () => onTaskClick(row) : undefined}
+      />
       {!split && cells(true)}
     </div>
     {split && detailsWidth > 0 && (

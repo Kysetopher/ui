@@ -25,7 +25,10 @@ export type GanttProps = TaskTreeOptions & {
   onTaskClick?: (row: Row) => void;
   /** Click on a task's status icon: the icon becomes a button (a checkbox when its status can be checked off,
    * `canToggle`), and the app decides what it does (check it off, confirm a user check, open the task). */
-  onStatusClick?: (row: Row) => void;
+  onStatusClick?: (row: Row) => void | Promise<void>;
+  /** A summary's mark beside its name, in place of the plain progress ring of its leaves (e.g. one with overdue and
+   * late sections). */
+  renderParentMark?: (row: Row) => ReactNode;
   /** Right-click on a row (name or bar): open your own menu at `e.clientX/Y`. */
   onTaskContextMenu?: (row: Row, e: MouseEvent) => void;
   /** Left side of the toolbar (title, legend). The right side holds the zoom controls. `toolbar={false}` hides it. */
@@ -76,6 +79,7 @@ export function Gantt({
   columns,
   onTaskClick,
   onStatusClick,
+  renderParentMark,
   onTaskContextMenu,
   toolbar,
   empty,
@@ -220,6 +224,7 @@ export function Gantt({
                 onToggle={toggle}
                 onTaskClick={onTaskClick}
                 onStatusClick={onStatusClick}
+                renderParentMark={renderParentMark}
                 onTaskContextMenu={onTaskContextMenu}
                 dataDate={dataDate ?? (today || now)}
               />

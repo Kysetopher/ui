@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { GanttRowBar } from "./gantt-bars";
 import { GanttTaskCell } from "./gantt-task-list";
 import type { GanttScale } from "./time-scale";
@@ -17,14 +17,15 @@ export type GanttRowProps = {
   columns?: GanttColumn[];
   onToggle: (id: string) => void;
   onTaskClick?: (row: Row) => void;
-  onStatusClick?: (row: Row) => void;
+  onStatusClick?: (row: Row) => void | Promise<void>;
+  renderParentMark?: (row: Row) => ReactNode;
   dataDate?: Date;
   /** Right-click (anywhere on the row: its name or its bar). */
   onTaskContextMenu?: (row: Row, e: MouseEvent) => void;
 };
 
 /** One line of the chart: the task cell (pinned left) and its bar on the timeline. */
-export function GanttRow({ row, scale, top, rowHeight, listWidth, detailsWidth, columns, onToggle, onTaskClick, onStatusClick, dataDate, onTaskContextMenu }: GanttRowProps) {
+export function GanttRow({ row, scale, top, rowHeight, listWidth, detailsWidth, columns, onToggle, onTaskClick, onStatusClick, renderParentMark, dataDate, onTaskContextMenu }: GanttRowProps) {
   const click = onTaskClick ? () => onTaskClick(row) : undefined;
   const left = listWidth + (detailsWidth ?? 0);
   return (
@@ -33,7 +34,7 @@ export function GanttRow({ row, scale, top, rowHeight, listWidth, detailsWidth, 
       style={{ top, height: rowHeight, width: left + scale.width }}
       onContextMenu={onTaskContextMenu ? (e) => (e.preventDefault(), onTaskContextMenu(row, e)) : undefined}
     >
-      <GanttTaskCell row={row} width={listWidth} detailsWidth={detailsWidth} columns={columns} onToggle={onToggle} onTaskClick={onTaskClick} onStatusClick={onStatusClick} />
+      <GanttTaskCell row={row} width={listWidth} detailsWidth={detailsWidth} columns={columns} onToggle={onToggle} onTaskClick={onTaskClick} onStatusClick={onStatusClick} renderParentMark={renderParentMark} />
       <div className="absolute" style={{ left, top: 0, height: rowHeight, width: scale.width }}>
         <GanttRowBar row={row} scale={scale} rowHeight={rowHeight} onClick={click} dataDate={dataDate} />
       </div>

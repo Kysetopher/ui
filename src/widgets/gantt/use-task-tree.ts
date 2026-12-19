@@ -73,6 +73,19 @@ export function useTaskTree(tasks: GanttTask[], { collapsed: controlled, onColla
       return result;
     };
 
+    // a summary's leaves, done and in all
+    const leaves = new Map<string, { done: number; total: number }>();
+    const leavesOf = (t: GanttTask): { done: number; total: number } => {
+      const hit = leaves.get(t.id);
+      if (hit) return hit;
+      const kids = children.get(t.id) ?? [];
+      const r = kids.length
+        ? kids.map(leavesOf).reduce((a, b) => ({ done: a.done + b.done, total: a.total + b.total }), { done: 0, total: 0 })
+        : { done: t.done ? 1 : 0, total: 1 };
+      leaves.set(t.id, r);
+      return r;
+    };
+
     const out: GanttRow[] = [];
     const walk = (list: GanttTask[], depth: number) => {
       for (const task of list) {
@@ -86,6 +99,7 @@ export function useTaskTree(tasks: GanttTask[], { collapsed: controlled, onColla
           depth,
           hasChildren: kids.length > 0,
           collapsed: isCollapsed,
+          rollup: kids.length ? leavesOf(task) : null,
           start,
           end,
           slackEnd: toDate(task.slackEnd),

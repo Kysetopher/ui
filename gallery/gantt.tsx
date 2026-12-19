@@ -32,9 +32,15 @@ const dependencies: GanttDependency[] = [
 
 function Demo() {
   const [clicked, setClicked] = useState<string | null>(null);
+  const [list, setList] = useState(tasks);
   return (
     <Gantt
-      tasks={tasks}
+      tasks={list}
+      // pretend save: a moment's wait, then the task flips (its status icon is a checkbox)
+      onStatusClick={async ({ task }) => {
+        await new Promise((r) => setTimeout(r, 400));
+        setList((l) => l.map((t) => (t.id === task.id ? { ...t, done: !t.done, percentDone: t.done ? t.percentDone : 1 } : t)));
+      }}
       dependencies={dependencies}
       onTaskClick={(row) => setClicked(row.task.name)}
       columns={[

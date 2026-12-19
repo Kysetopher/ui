@@ -60,6 +60,8 @@ export type GanttRow = {
   depth: number;
   hasChildren: boolean;
   collapsed: boolean;
+  /** A summary's leaves (all of them, folded or not): how many, how many done. Null for a leaf. */
+  rollup: { done: number; total: number } | null;
   start: Date | null;
   end: Date | null;
   slackEnd: Date | null;
