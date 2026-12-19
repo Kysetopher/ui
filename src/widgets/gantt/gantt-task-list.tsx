@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskStatusIcon, taskStatusLabel } from "../../primitives/display/task-status";
+import { TaskStatusIcon, canToggle, taskStatusLabel } from "../../primitives/display/task-status";
 import type { ReactNode } from "react";
 import { AnimatedIcon, Icon } from "../../primitives/display/icon";
 import { cn } from "../../lib/cn";
@@ -43,10 +43,12 @@ export type GanttTaskCellProps = {
   indent?: number;
   onToggle: (id: string) => void;
   onTaskClick?: (row: GanttRow) => void;
+  /** Makes the status icon a button (see Gantt's `onStatusClick`). */
+  onStatusClick?: (row: GanttRow) => void;
 };
 
 /** One task in the list: indent, toggle, name, then the extra columns. Pinned left while the timeline scrolls. */
-export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick }: GanttTaskCellProps) {
+export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick, onStatusClick }: GanttTaskCellProps) {
   const { task } = row;
   return (
     <div
@@ -56,11 +58,14 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
       <GanttTreeToggle row={row} onToggle={onToggle} />
       {task.status ? (
         // detail tasks always; a parent only when the app passes a status (e.g. its children's roll-up needs attention)
-        (!row.hasChildren || task.statusOnParent) && (
+        (!row.hasChildren || task.statusOnParent) &&
+        (onStatusClick && !row.hasChildren ? (
+          <GanttStatusButton row={row} onClick={onStatusClick} />
+        ) : (
           <span className="flex shrink-0 text-muted-foreground" title={taskStatusLabel(task.status, task.statusDetail)}>
             <TaskStatusIcon status={task.status} detail={task.statusDetail} working={task.working} />
           </span>
-        )
+        ))
       ) : (
         task.working && !task.done && <AnimatedIcon name="svg-spinners:3-dots-bounce" size="sm" aria-label="In progress now" />
       )}
@@ -77,5 +82,29 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
         </span>
       ))}
     </div>
+  );
+}
+
+/** A detail task's status icon as a button: a checkbox when the status can be checked off (`canToggle`), otherwise
+ * a plain button (during a build or after a failed one the app should open the task, not check it off). */
+function GanttStatusButton({ row, onClick }: { row: GanttRow; onClick: (row: GanttRow) => void }) {
+  const { task } = row;
+  const toggles = canToggle(task.status);
+  const label = taskStatusLabel(task.status!, task.statusDetail);
+  return (
+    <button
+      type="button"
+      {...(toggles ? { role: "checkbox", "aria-checked": !!task.done } : {})}
+      title={toggles ? `${label} (click: ${task.done ? "not done" : "done"})` : label}
+      aria-label={toggles ? (task.done ? `Mark ${task.name} not done` : `Mark ${task.name} done`) : `${task.name}: ${label}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.detail > 1) return; // the rest of a double-click: one click checks off, a second mustn't undo it
+        onClick(row);
+      }}
+      className="flex shrink-0 text-muted-foreground hover:text-foreground active:opacity-70 active:transition-none"
+    >
+      <TaskStatusIcon status={task.status!} detail={task.statusDetail} working={task.working} />
+    </button>
   );
 }

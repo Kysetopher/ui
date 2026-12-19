@@ -19,6 +19,9 @@ export type GanttProps = TaskTreeOptions & {
   /** Extra task-list columns after the name (duration, slack, warnings…). */
   columns?: GanttColumn[];
   onTaskClick?: (row: Row) => void;
+  /** Click on a task's status icon: the icon becomes a button (a checkbox when its status can be checked off,
+   * `canToggle`), and the app decides what it does (check it off, confirm a user check, open the task). */
+  onStatusClick?: (row: Row) => void;
   /** Right-click on a row (name or bar): open your own menu at `e.clientX/Y`. */
   onTaskContextMenu?: (row: Row, e: MouseEvent) => void;
   /** Left side of the toolbar (title, legend). The right side holds the zoom controls. `toolbar={false}` hides it. */
@@ -54,12 +57,13 @@ export type GanttProps = TaskTreeOptions & {
 
 /** A Gantt chart: task tree on the left, bars on a zoomable time axis, dependency arrows, today line.
  * Fills its parent; the body scrolls both ways with the task list and the dates pinned. Data only, no editing:
- * the app maps its own model to tasks and handles `onTaskClick`. */
+ * the app maps its own model to tasks and handles `onTaskClick` (and `onStatusClick`, `onTaskContextMenu`). */
 export function Gantt({
   tasks,
   dependencies = [],
   columns,
   onTaskClick,
+  onStatusClick,
   onTaskContextMenu,
   toolbar,
   empty,
@@ -148,6 +152,7 @@ export function Gantt({
                 columns={columns}
                 onToggle={toggle}
                 onTaskClick={onTaskClick}
+                onStatusClick={onStatusClick}
                 onTaskContextMenu={onTaskContextMenu}
                 dataDate={dataDate ?? (today || now)}
               />
