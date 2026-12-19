@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Icon } from "../src/primitives/display/icon";
 import "./gallery.css";
 import { AreaChart, BarChart, CycleChart, ForecastCone, Heatmap, MechanismFlowGraph, PieChart, RadarChart, RingGauge, StackedAreaChart, TimelineGraph } from "../src/charts";
 
@@ -10,6 +11,45 @@ const Card = ({ title, children, wide }: { title: string; children: ReactNode; w
     {children}
   </section>
 );
+
+// A cycle past its limit, with the cycle before (a reset between them), pace, a second ceiling and markers in the
+// tooltip; click a section to pick that series out (click it again to clear).
+const day = (m: number, dd: number, hr = 0) => new Date(2026, m, dd, hr);
+function climb(from: Date, days: number, rates: Record<string, number>, wobble = 0) {
+  const level: Record<string, number> = Object.fromEntries(Object.keys(rates).map((k) => [k, 0]));
+  return Array.from({ length: days }, (_, i) => {
+    Object.keys(rates).forEach((k, j) => (level[k] += Math.max(0, rates[k] * (1 + wobble * Math.sin(i * 1.7 + j * 2)))));
+    return { x: new Date(from.getTime() + (i + 1) * 86_400_000), ...level };
+  });
+}
+const SERVICES = [
+  { key: "search", label: "Search", marker: <Icon name="search" size="sm" /> },
+  { key: "mail", label: "Mail", marker: <Icon name="mail" size="sm" /> },
+  { key: "images", label: "Images", marker: <Icon name="image" size="sm" /> },
+];
+const OVER = [...climb(day(9, 18), 30, { search: 9, mail: 6, images: 3 }, 0.6), ...climb(day(10, 18), 23, { search: 14, mail: 9, images: 6 }, 0.8)];
+function OverLimitCycle() {
+  const [picked, setPicked] = useState<string | null>(null);
+  return (
+    <CycleChart
+      start={day(9, 18)}
+      resetAt={day(10, 18)}
+      end={day(11, 18)}
+      now={day(11, 11, 12)}
+      limit={500}
+      limitLabel="Plan · 500"
+      ceiling={{ value: 800, label: "with extra · 800" }}
+      pace
+      deltas
+      series={SERVICES}
+      data={OVER}
+      selected={picked}
+      onSeriesClick={(k) => setPicked((p) => (p === k ? null : k))}
+      formatY={(v) => Math.round(v).toLocaleString()}
+      height={240}
+    />
+  );
+}
 
 // The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
 export const GalleryPage = () => (
@@ -58,6 +98,15 @@ export const GalleryPage = () => (
         data={[{ x: d(11, 4), a: 2.1, b: 0.4 }, { x: d(11, 6), a: 2.6, b: 0.5 }, { x: d(11, 8), a: 3.4, b: 0.7 }, { x: d(11, 10), a: 3.9, b: 0.8 }, { x: d(11, 12), a: 4.2, b: 0.9 }]}
         formatY={(v) => `${v.toFixed(1)} GB`}
       />
+    </Card>
+    <Card title="CycleChart (over the limit, reset, pace, ceiling, deltas; click a section)" wide>
+      <OverLimitCycle />
+    </Card>
+    <Card title="CycleChart (under the limit, on pace to pass it)">
+      <CycleChart start={day(11, 1)} end={day(12, 1)} now={day(11, 14, 12)} limit={300} limitLabel="300" pace series={SERVICES} data={climb(day(11, 1), 13, { search: 7, mail: 5, images: 2 }, 0.5)} formatY={(v) => Math.round(v).toLocaleString()} />
+    </Card>
+    <Card title="CycleChart (overLimit off, selected)">
+      <CycleChart start={day(11, 1)} end={day(12, 1)} now={day(11, 20)} limit={120} limitLabel="120" overLimit={false} selected="mail" series={SERVICES} data={climb(day(11, 1), 19, { search: 4, mail: 3, images: 1 })} formatY={(v) => Math.round(v).toLocaleString()} />
     </Card>
     <Card title="RingGauge">
       <div className="flex flex-wrap items-center gap-8">

@@ -50,15 +50,19 @@ export function ChartLayer({ left, top, width, height, children }: { left: numbe
   );
 }
 
-/** A label + value row for tooltips: `<TooltipRow marker={<Dot color=… />} label="Events" value="12" />`. */
-export function TooltipRow({ marker, label, value }: { marker?: ReactNode; label: ReactNode; value: ReactNode }) {
+/** A label + value row for tooltips: `<TooltipRow marker={<Dot color=… />} label="Events" value="12" />`.
+ *  `note` sits muted after the value (a change, a unit); `active` highlights the row (the series under the pointer). */
+export function TooltipRow({ marker, label, value, note, active, className }: { marker?: ReactNode; label: ReactNode; value: ReactNode; note?: ReactNode; active?: boolean; className?: string }) {
   return (
-    <div className="mt-1 flex items-center justify-between gap-3">
+    <div className={cn("mt-1 flex items-center justify-between gap-3", active && "-mx-1 rounded-sm bg-accent px-1 text-accent-foreground", className)}>
       <span className="flex items-center gap-2">
         {marker}
         {label}
       </span>
-      <span className="font-medium tabular-nums">{value}</span>
+      <span className="flex items-baseline gap-2">
+        <span className="font-medium tabular-nums">{value}</span>
+        {note != null && <span className="min-w-8 text-right tabular-nums text-muted-foreground">{note}</span>}
+      </span>
     </div>
   );
 }
