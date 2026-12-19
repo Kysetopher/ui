@@ -79,6 +79,7 @@ export { SlideSelector, type SlideSelectorItem, type SlideSelectorProps } from "
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./primitives/navigation/accordion";
 export { HoverCard, HoverCardContent, HoverCardLink, HoverCardTrigger } from "./primitives/overlay/hover-card";
 export { ProgressBar, type ProgressBarProps } from "./primitives/display/progress-bar";
+export { ProgressRing, type ProgressRingProps, type ProgressRingSegment } from "./primitives/display/progress-ring";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
 export { CommitChip, type CommitInfo } from "./widgets/cards/commit-chip";
 export { VersionChip, versionReference, generationChanges, generationVersion, type BuildVersion, type GenerationRecord } from "./widgets/cards/version-chip";
