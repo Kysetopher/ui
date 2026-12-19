@@ -66,3 +66,12 @@ test("list: entries need text, a command or a card; a card inside is checked too
   const bad = parseCard({ kind: "list", id: "l", items: [{ text: "a", card: { kind: "show", id: "s" } }] });
   assert.ok("error" in bad && bad.error.includes("item card"));
 });
+
+test("action: a state, a tool, and what it made is checked like any card (not another action)", () => {
+  const task = { kind: "tasks", id: "t", tasks: [{ id: "a", title: "A" }] };
+  assert.ok("card" in parseCard({ kind: "action", id: "x", label: "Creating a task", state: "running", tool: "planner", args: ["add", "A"] }));
+  assert.ok("card" in parseCard({ kind: "action", id: "x", label: "Creating a task", state: "done", tool: "planner", card: task, auditId: "1", undo: null }));
+  assert.ok("error" in parseCard({ kind: "action", id: "x", label: "L", state: "waiting", tool: "planner" }));
+  assert.ok("error" in parseCard({ kind: "action", id: "x", label: "L", state: "done", tool: "planner", card: { kind: "tasks", id: "t", tasks: [] } }));
+  assert.ok("error" in parseCard({ kind: "action", id: "x", label: "L", state: "done", tool: "p", card: { kind: "action", id: "y", label: "L", state: "done", tool: "p" } }));
+});

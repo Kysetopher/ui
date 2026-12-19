@@ -72,6 +72,18 @@ export const SAMPLE_CARDS: AgentCard[] = [
   { kind: "show", id: "show-bt", label: "Bluetooth settings", description: "Pair the headphones there", app: "settings", target: "bluetooth" },
   { kind: "show", id: "show-task", label: "Planner task 603cc36d", description: "Agent cards", app: "planner", target: "603cc36d" },
 
+  { kind: "action", id: "ac-running", label: "Creating a task", doneLabel: "Created a task", state: "running", tool: "planner",
+    args: ["add", "Renew the domain", "--due", "2026-12-23", "--priority", "0.75"] },
+  { kind: "action", id: "ac-done", label: "Creating a task", doneLabel: "Created a task", state: "done", tool: "planner",
+    args: ["add", "Order the backup drive", "--due", "2026-12-21", "--priority", "0.5"], output: "4c1e9a20-7f0b-4b3e-9a51-2d6f0c8e1b77\n", ms: 412,
+    auditId: "a-901", undo: "planner rm 4c1e9a20",
+    card: { kind: "tasks", id: "ac-done-task", tasks: [{ id: "4c1e9a20", title: "Order the backup drive", priority: 0.5, due: "2026-12-21" }] } },
+  { kind: "action", id: "ac-edit", label: "Updating the task", doneLabel: "Updated the task", state: "done", tool: "planner",
+    args: ["edit", "b4", "--due", "2026-12-22"], output: "b4  [ ] Write the restic service  due Tue Dec 22\n", ms: 288, auditId: "a-902", undo: null,
+    card: { kind: "tasks", id: "ac-edit-task", tasks: [{ id: "b4", title: "Write the restic service", status: "in progress", working: true, assignee: "claude", priority: 0.75, due: "2026-12-22" }] } },
+  { kind: "action", id: "ac-failed", label: "Checking off the task", failedLabel: "Couldn't check off the task", state: "failed", tool: "planner",
+    args: ["done", "backup"], output: "planner: 'backup' matches 3 tasks: be more specific (an id)\n", exit: 1, ms: 190 },
+
   { kind: "tasks", id: "tk-one", tasks: [{ id: "e5201198", title: "Try the new priority badges in the planner", status: "user check", priority: 0.5, due: inDays(0), assignee: "chris" }] },
   { kind: "tasks", id: "tk-tree", title: "Backup drive plan", tasks: [
     { id: "b1", title: "Backup drive", children: [

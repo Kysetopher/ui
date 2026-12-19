@@ -30,15 +30,24 @@ function App() {
     setLast(a);
     await wait(500);
     if (a.type === "approve" || a.type === "deny") update(a.id, (c) => (c.kind === "approval" ? { ...c, state: a.type === "approve" ? "approved" : "denied", answeredVia: "here" } : c));
-    if (a.type === "undo") update(a.id, (c) => (c.kind === "done" ? { ...c, undone: true } : c));
+    if (a.type === "undo") update(a.id, (c) => (c.kind === "done" || c.kind === "action" ? { ...c, undone: true } : c));
     if (a.type === "check") {
       if (a.taskId === "b6") throw new Error("pretend: couldn't save"); // shows the rollback
       const set = (ts: AgentTask[]): AgentTask[] => ts.map((t) => (t.id === a.taskId ? { ...t, done: a.done, status: a.done ? "done" : t.status === "done" ? undefined : t.status } : { ...t, children: t.children && set(t.children) }));
-      update(a.id, (c) => (c.kind === "tasks" ? { ...c, tasks: set(c.tasks) } : c));
+      setCards((cs) => cs.map((c) => (c.kind === "tasks" && c.id === a.id ? { ...c, tasks: set(c.tasks) }
+        : c.kind === "action" && c.card?.kind === "tasks" && c.card.id === a.id ? { ...c, card: { ...c.card, tasks: set(c.card.tasks) } } : c)));
     }
     if (a.type === "cancel") update(a.id, (c) => (c.kind === "progress" ? { ...c, state: "cancelled", detail: "Cancelled" } : c));
   };
   const kinds = Object.keys(AGENT_CARD_KINDS) as AgentCardKind[];
+  // the chat demo's "add a task": the action card arrives running, then the agent sends it again done, with the task
+  const demo = cards.find((c) => c.id === "ac-done")!;
+  const [replay, setReplay] = useState<AgentCard>({ ...demo, id: "ac-demo", state: "running", card: undefined } as AgentCard);
+  const run = async () => {
+    setReplay({ ...demo, id: "ac-demo", state: "running", output: undefined, ms: undefined } as AgentCard);
+    await wait(1800);
+    setReplay({ ...demo, id: "ac-demo" });
+  };
   return (
     <div className="mx-auto grid max-w-6xl gap-6 p-6 lg:grid-cols-[1fr_22rem]">
       <div className="flex min-w-0 flex-col gap-6">
@@ -61,6 +70,12 @@ function App() {
           <ChatMessage role="assistant">
             Here's the plan. It erases /dev/loop0 (the 64 MB test image), so it needs your OK.
             <AgentCards className="mt-2" cards={cards.filter((c) => c.id === "ap-waiting")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Remind me to order the backup drive by Monday</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={[replay]} onAction={async (a) => { setLast(a); await wait(400); if (a.type === "undo") setReplay((c) => ({ ...c, undone: true }) as AgentCard); }} />
+            Added it for Monday.{" "}
+            <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void run()}>replay</button>
           </ChatMessage>
           <ChatMessage role="user">What's left on the backup?</ChatMessage>
           <ChatMessage role="assistant">

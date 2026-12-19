@@ -198,7 +198,35 @@ export type ListCard = {
   items: ListEntry[];
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** A common action (create a task, update one) shown as what it does, not as a command: it starts as a running
+ * command line, and once done the command folds away and what it made or changed takes its place (`card`, e.g. the
+ * new task), with Undo. The command and its output stay one click away. The agent sends it again, same id, as the
+ * state moves on. */
+export type ActionCard = {
+  kind: "action";
+  id: string;
+  /** What it does, while running ("Creating a task"). */
+  label: string;
+  /** What it did, once done ("Created a task"); default: the label. */
+  doneLabel?: string;
+  /** What failed says ("Couldn't create the task"); default: the label + "failed". */
+  failedLabel?: string;
+  state: "running" | "done" | "failed";
+  tool: string;
+  args?: string[];
+  output?: string;
+  exit?: number;
+  ms?: number;
+  /** What it made or changed, shown in the command's place once done (a tasks card, a status…). */
+  card?: AgentCard;
+  /** agentd's audit id: what Undo undoes. */
+  auditId?: string;
+  /** The command Undo runs; null = it can't be undone. */
+  undo?: string | null;
+  undone?: boolean;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -217,6 +245,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
+  action: "a common action (create or update a task) shown as what it does: a running command that turns into what it made, with Undo",
   table: "rows from a read (drives, services, files, results)",
   status: "one thing's state with a few facts (a drive, a service, a build)",
   diff: "before and after (a setting, a config line, a file)",

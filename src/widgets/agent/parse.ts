@@ -68,6 +68,11 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     : c.expiresAt !== undefined && (!str(c.expiresAt) || Number.isNaN(Date.parse(c.expiresAt as string))) ? "expiresAt" : "",
   result: (c) => (!str(c.tool) ? "tool" : !strList(c.args) ? "args" : typeof c.ok !== "boolean" ? "ok" : !str(c.output) ? "output" : ""),
   done: (c) => (!str(c.summary) ? "summary" : !optStr(c.auditId) ? "auditId" : !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo" : ""),
+  action: (c) =>
+    !str(c.label) || !optStr(c.doneLabel) || !optStr(c.failedLabel) ? "label" : !oneOf(c.state, "running", "done", "failed") ? "state"
+    : !str(c.tool) ? "tool" : !strList(c.args) || !optStr(c.output) ? "args/output"
+    : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
+    : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
   table: (c) =>
     !Array.isArray(c.columns) || !c.columns.length || !c.columns.every((k) => isObj(k) && str(k.key) && str(k.label)) ? "columns"
     : !Array.isArray(c.rows) || !c.rows.every((r) => isObj(r) && Object.values(r).every(cell)) ? "rows" : "",

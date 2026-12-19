@@ -10,7 +10,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import type { IconName } from "../../lib/icons";
 import { Button } from "../../primitives/action/button";
-import { Icon } from "../../primitives/display/icon";
+import { AnimatedIcon, Icon } from "../../primitives/display/icon";
 import { ProgressBar } from "../../primitives/display/progress-bar";
 import { StatusDot } from "../../primitives/display/status-dot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../primitives/display/table";
@@ -21,7 +21,7 @@ import { TaskItem, TaskTree } from "../../primitives/display/task-item";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  AgentCard, AgentCardAction, AgentTier, ApprovalCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -206,6 +206,87 @@ export function DoneCardView({ card: c, onAction, className }: CardProps<DoneCar
     >
       <span className={cn(c.undone && "line-through")}>{c.summary}</span>
     </Line>
+  );
+}
+
+/** A common action shown as what it does. While it runs it looks like a command running (a spinner and the command in
+ *  mono); when it's done the command folds away: the line says what was done ("Created a task") and what it made slides
+ *  in under it (`card`, e.g. the new task, still checkable), with Undo. The command and its output are one click away
+ *  ("command" on the right). Failed, the line says so and the output shows. The change animates only when the card was
+ *  seen running; one loaded already done is drawn as it is. */
+export function ActionCardView({ card: c, onAction, className }: CardProps<ActionCard>) {
+  const command = `${c.tool}${c.args?.length ? " " + c.args.join(" ") : ""}`;
+  const running = c.state === "running";
+  const failed = c.state === "failed";
+  const [since, setSince] = useState(() => Date.now());
+  useEffect(() => void (running && setSince(Date.now())), [running]);
+  const now = useNow(running);
+  const [peek, setPeek] = useState(false);
+  const output = c.output?.trim() ? c.output : "";
+  const showOutput = failed || peek;
+  const label = running ? c.label : failed ? c.failedLabel ?? `${c.label}: failed` : c.doneLabel ?? c.label;
+  const fade = "col-start-1 row-start-1 transition-[opacity,transform] duration-300 ease-out";
+  const shown = (on: boolean) => (on ? "opacity-100 translate-y-0" : "pointer-events-none opacity-0");
+  const oneLine = "flex h-[1.625em] shrink-0 items-center";
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", c.undone && "opacity-70", className)} aria-busy={running} aria-live="polite">
+      <div className="flex min-w-0 items-start gap-2">
+        <span className={cn(oneLine, "grid")}>
+          <span className={cn(fade, "flex", shown(running), !running && "scale-50")}>
+            <AnimatedIcon name="svg-spinners:180-ring" size="sm" className="text-muted-foreground" />
+          </span>
+          <span className={cn(fade, "flex", shown(!running), running && "scale-50")}>
+            <Icon
+              name={failed ? "circle-x" : c.undone ? "rotate-ccw" : "circle-check"}
+              size="sm"
+              className={failed ? "text-bad" : c.undone ? "text-muted-foreground" : "text-good"}
+            />
+          </span>
+        </span>
+        <span className="grid min-w-0 flex-1">
+          <span className={cn(fade, "truncate", shown(running), !running && "-translate-y-1")} title={command} aria-hidden={!running}>
+            <span className="font-mono text-xs">{command}</span>
+          </span>
+          <span className={cn(fade, "truncate", shown(!running), running && "translate-y-1", c.undone && "line-through")} aria-hidden={running}>
+            {running ? c.doneLabel ?? c.label : label}
+          </span>
+        </span>
+        <span className={cn(oneLine, "gap-2 text-xs tabular-nums text-muted-foreground")}>
+          {running && now !== null && <span>{mmss(now - since)}</span>}
+          {failed && took(c.ms) && <span>{took(c.ms)}</span>}
+          {c.state === "done" && (
+            <button
+              type="button"
+              className={cn("flex h-[1.625em] items-center hover:text-foreground", peek && "text-foreground")}
+              aria-expanded={peek}
+              aria-label={peek ? "Hide the command" : "Show the command"}
+              title={`${peek ? "Hide" : "Show"} the command: ${command}${took(c.ms) ? ` (${took(c.ms)})` : ""}`}
+              onClick={() => setPeek(!peek)}
+            >
+              <Icon name="terminal" size="sm" />
+            </button>
+          )}
+          {failed && <span className="text-bad">{c.exit !== undefined ? `failed (${c.exit})` : "failed"}</span>}
+          {c.state === "done" && (c.undone ? <span>undone</span>
+            : c.undo && c.auditId ? <LineButton icon="rotate-ccw" title={`Runs: ${c.undo}`} onClick={() => onAction?.({ type: "undo", id: c.id, auditId: c.auditId! })}>Undo</LineButton>
+            : null)}
+        </span>
+      </div>
+      {showOutput && (
+        <div className="flex flex-col gap-1 py-1 pl-6">
+          {!failed && <span className="block"><CommandLine command={command} /></span>}
+          {failed && <span className="block truncate font-mono text-xs text-muted-foreground" title={command}>{command}</span>}
+          {output && <Output text={output} tone={failed ? "bad" : undefined} />}
+        </div>
+      )}
+      {c.card && (
+        <div className={cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out", c.state === "done" && !c.undone ? "grid-rows-[1fr] opacity-100" : c.state === "done" ? "grid-rows-[1fr] opacity-70" : "grid-rows-[0fr] opacity-0")}>
+          <div className="min-h-0 overflow-hidden pl-6">
+            {c.state === "done" && <AgentCardView card={c.card} onAction={onAction} className={!isLine(c.card) ? "my-1" : undefined} />}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -499,6 +580,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "approval": return <ApprovalCardView card={card} onAction={onAction} className={className} />;
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
+    case "action": return <ActionCardView card={card} onAction={onAction} className={className} />;
     case "table": return <TableCardView card={card} className={className} />;
     case "status": return <StatusCardView card={card} className={className} />;
     case "diff": return <DiffCardView card={card} className={className} />;
@@ -521,7 +603,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {
