@@ -128,3 +128,12 @@ test("drives and a partition layout on an approval", () => {
   assert.ok("card" in parseCard(ap));
   assert.ok("error" in parseCard({ ...ap, layout: { before: { size: 10, parts: [] } } }));
 });
+
+test("files, and an action's progress", () => {
+  const f = { kind: "files", id: "f", files: [{ path: "/home/x/a.txt", kind: "file", size: 3 }] };
+  assert.ok("card" in parseCard(f));
+  assert.ok("error" in parseCard({ ...f, files: [{ path: "a.txt" }] }));   // absolute paths only
+  const run = { kind: "action", id: "a", label: "Copying", state: "running", tool: "fileop", progress: 0.4, detail: "1G of 2G" };
+  assert.ok("card" in parseCard(run));
+  assert.ok("error" in parseCard({ ...run, progress: 2 }));
+});

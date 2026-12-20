@@ -23,7 +23,7 @@ import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitive
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, GenerationsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -281,6 +281,12 @@ export function ActionCardView({ card: c, onAction, className }: CardProps<Actio
             : null)}
         </span>
       </div>
+      {running && c.progress !== undefined && (
+        <div className="flex min-w-0 items-center gap-2 pl-6 text-xs tabular-nums text-muted-foreground">
+          <ProgressBar thin className="min-w-16 max-w-40 flex-1" value={c.progress} max={1} />
+          <span className="min-w-0 truncate">{c.detail ?? `${Math.round(c.progress * 100)}%`}</span>
+        </div>
+      )}
       {showOutput && (
         <div className="flex flex-col gap-1 py-1 pl-6">
           {!failed && <span className="block"><CommandLine command={command} /></span>}
@@ -579,6 +585,64 @@ export function DrivesCardView({ card: c, onAction, className }: CardProps<Drive
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+const EXT_ICON: [RegExp, IconName][] = [
+  [/\.(png|jpe?g|gif|webp|svg|avif|heic|bmp)$/i, "image"],
+  [/\.(mp3|flac|ogg|wav|m4a|opus)$/i, "music"],
+  [/\.(zip|tar|gz|tgz|xz|zst|7z|rar|iso)$/i, "archive"],
+  [/\.(ts|tsx|js|py|rs|nix|sh|c|cpp|go|java|lua|json|toml|ya?ml)$/i, "file-code"],
+  [/\.(txt|md|pdf|docx?|odt|rtf|csv)$/i, "file-text"],
+];
+const fileIcon = (f: FileChip): IconName => (f.kind === "folder" ? "folder" : EXT_ICON.find(([re]) => re.test(f.path))?.[1] ?? "file");
+const baseName = (p: string) => p.replace(/\/+$/, "").split("/").pop() || p;
+const folderOf = (p: string) => p.replace(/\/+$/, "").split("/").slice(0, -1).join("/") || "/";
+/** A path as people read it: the home folder as ~. */
+const tilde = (p: string) => p.replace(/^\/home\/[^/]+(?=\/|$)/, "~");
+
+/** Files an action touched, as chips: its icon, name and size, the folder it's in (and where it came from, for a
+ *  rename or move), Open and Show in folder. A trashed one is struck through, with no buttons (Undo brings it back).
+ *  Six show; the rest one click away. */
+export function FilesCardView({ card: c, onAction, className }: CardProps<FilesCard>) {
+  const [all, setAll] = useState(false);
+  const shown = all ? c.files : c.files.slice(0, 6);
+  const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1 text-sm leading-relaxed", className)}>
+      {shown.map((f) => {
+        const name = baseName(f.path);
+        const was = f.from && baseName(f.from) !== name ? baseName(f.from) : null;
+        const moved = f.from && folderOf(f.from) !== folderOf(f.path) ? tilde(folderOf(f.from)) : null;
+        return (
+          <div key={f.path} className="group flex min-w-0 items-center gap-2 rounded-sm border border-border bg-card px-2 py-1">
+            <Icon name={fileIcon(f)} size="sm" className="shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1">
+              <span className={cn("block truncate", f.trashed && "text-muted-foreground line-through")} title={f.path}>{name}</span>
+              <span className="block truncate text-xs text-muted-foreground" title={f.from ? `from ${f.from}` : folderOf(f.path)}>
+                {f.trashed ? `was in ${tilde(folderOf(f.path))} · in the trash` : tilde(folderOf(f.path))}
+                {was && ` · was ${was}`}
+                {moved && !f.trashed && ` · from ${moved}`}
+              </span>
+            </span>
+            {f.size !== undefined && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{sizeText(f.size)}</span>}
+            {!f.trashed && onAction && (
+              <span className="flex shrink-0 items-center gap-0.5">
+                {f.kind !== "folder" && <LineButton icon="external-link" title={`Open ${name}`} onClick={() => open("file", f.path)}><span className="sr-only">Open</span></LineButton>}
+                <LineButton icon="folder-open" title={f.kind === "folder" ? `Open ${name} in Files` : `Show it in Files (${tilde(folderOf(f.path))})`} onClick={() => open("browse", f.kind === "folder" ? f.path : folderOf(f.path))}>
+                  <span className="sr-only">{f.kind === "folder" ? "Open in Files" : "Show in Files"}</span>
+                </LineButton>
+              </span>
+            )}
+          </div>
+        );
+      })}
+      {c.files.length > 6 && (
+        <button type="button" className="self-start text-xs text-muted-foreground hover:text-foreground" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `${c.files.length - 6} more`}
+        </button>
+      )}
     </div>
   );
 }
@@ -1123,6 +1187,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "approval": return <ApprovalCardView card={card} onAction={onAction} className={className} />;
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
+    case "files": return <FilesCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;
     case "generations": return <GenerationsCardView card={card} onAction={onAction} className={className} />;

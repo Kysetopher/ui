@@ -125,6 +125,18 @@ function App() {
             It asks for your email, name, organization and a short research plan; four of the nine fields are required.{" "}
             <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void runTrail()}>replay</button>
           </ChatMessage>
+          <ChatMessage role="user">Put the report and the photos in this year's documents</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-copied")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Copy the holiday video to the backup drive</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-copying")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Bin the old notes and rename the beach photo</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-trashed" || c.id === "ac-renamed")} onAction={onAction} />
+          </ChatMessage>
           <ChatMessage role="user">What drives do I have?</ChatMessage>
           <ChatMessage role="assistant">
             <AgentCards cards={cards.filter((c) => c.id === "drives")} onAction={onAction} />

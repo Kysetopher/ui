@@ -86,10 +86,14 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
   result: (c) => (!str(c.tool) ? "tool" : !strList(c.args) ? "args" : typeof c.ok !== "boolean" ? "ok" : !str(c.output) ? "output" : ""),
   done: (c) => (!str(c.summary) ? "summary" : !optStr(c.auditId) ? "auditId" : !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo" : ""),
   action: (c) =>
+    c.progress !== undefined && !(typeof c.progress === "number" && c.progress >= 0 && c.progress <= 1) ? "progress" : !optStr(c.detail) ? "detail" :
     !str(c.label) || !optStr(c.doneLabel) || !optStr(c.failedLabel) ? "label" : !oneOf(c.state, "running", "done", "failed") ? "state"
     : !str(c.tool) ? "tool" : !strList(c.args) || !optStr(c.output) ? "args/output"
     : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
     : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
+  files: (c) =>
+    !Array.isArray(c.files) || !c.files.length || c.files.length > 500 || !c.files.every((f) => isObj(f) && str(f.path) && (f.path as string).startsWith("/")
+      && (f.kind === undefined || oneOf(f.kind, "file", "folder")) && (f.size === undefined || bytes(f.size)) && optStr(f.from)) ? "files" : "",
   drives: (c) =>
     !optStr(c.focus) ? "focus"
     : !Array.isArray(c.drives) || c.drives.length > 64 || !c.drives.every((d) => isObj(d) && str(d.name) && str(d.path) && bytes(d.size) && optStr(d.model) && optStr(d.tran) && optStr(d.healthNote)

@@ -44,6 +44,20 @@ const DRIVES: Extract<AgentCard, { kind: "drives" }>["drives"] = [
 
 export const SAMPLE_CARDS: AgentCard[] = [
   { kind: "drives", id: "drives", drives: DRIVES },
+  { kind: "action", id: "ac-copying", label: "Copying 1 item to ~/mnt/backup", state: "running", tool: "fileop",
+    args: ["copy", "~/Videos/holiday.mkv", "/mnt/backup/videos"], progress: 0.42, detail: "1.4G of 3.3G · holiday.mkv" },
+  { kind: "action", id: "ac-copied", label: "Copying", doneLabel: "Copied 2 items to Documents/2026", state: "done", tool: "fileop",
+    args: ["copy", "~/Downloads/report.pdf", "~/Downloads/photos", "~/Documents/2026"], ms: 2300, auditId: "a-920", undo: "fileop undo 20261220-130317-ff73",
+    card: { kind: "files", id: "ac-copied-f", files: [
+      { path: "/home/chris/Documents/2026/report.pdf", kind: "file", size: 2.4 * MB, from: "/home/chris/Downloads/report.pdf" },
+      { path: "/home/chris/Documents/2026/photos", kind: "folder", size: 812 * MB, from: "/home/chris/Downloads/photos" },
+    ] } },
+  { kind: "action", id: "ac-trashed", label: "Moving to the trash", doneLabel: "Moved old-notes.md to the trash", state: "done", tool: "fileop",
+    args: ["trash", "~/Desktop/old-notes.md"], ms: 40, auditId: "a-921", undo: "fileop undo 20261220-130318-8f8e",
+    card: { kind: "files", id: "ac-trashed-f", files: [{ path: "/home/chris/Desktop/old-notes.md", kind: "file", size: 3100, trashed: true }] } },
+  { kind: "action", id: "ac-renamed", label: "Renaming", doneLabel: "Renamed IMG_2041.jpg to beach.jpg", state: "done", tool: "fileop",
+    args: ["rename", "~/Pictures/IMG_2041.jpg", "beach.jpg"], ms: 12, auditId: "a-922", undo: "fileop undo 20261220-130318-07d2",
+    card: { kind: "files", id: "ac-renamed-f", files: [{ path: "/home/chris/Pictures/beach.jpg", kind: "file", size: 4.1 * MB, from: "/home/chris/Pictures/IMG_2041.jpg" }] } },
   { kind: "action", id: "ac-mount", label: "Mounting /dev/sdb1", doneLabel: "Mounted STICK at /run/media/chris/STICK", state: "done", tool: "sys-mount",
     args: ["mount", "/dev/sdb1"], ms: 640, auditId: "a-911", undo: "sys-mount unmount /dev/sdb1",
     card: { kind: "drives", id: "ac-mount-d", focus: "/dev/sdb1", drives: [DRIVES[2]] } },

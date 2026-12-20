@@ -219,6 +219,9 @@ export type ActionCard = {
   output?: string;
   exit?: number;
   ms?: number;
+  /** While running, how far it is (0–1), and in words ("1.2G of 3.4G · big.iso"): a bar under the command. */
+  progress?: number;
+  detail?: string;
   /** What it made or changed, shown in the command's place once done (a tasks card, a status…). */
   card?: AgentCard;
   /** agentd's audit id: what Undo undoes. */
@@ -314,6 +317,21 @@ export type AgendaCard = {
   entries: AgentEvent[];
   app?: string;
 };
+
+/** A file or folder an action touched: where it is now (or was, when it went to the trash). */
+export type FileChip = {
+  path: string;
+  kind?: "file" | "folder";
+  /** Bytes (a folder: all it holds). */
+  size?: number;
+  /** In the trash now (Open and Show in folder don't apply). */
+  trashed?: boolean;
+  /** Where it came from (a copy's source, a move's or rename's old path). */
+  from?: string;
+};
+
+/** Files as chips: icon, name, folder, size, Open and Show in folder (a trashed one struck through). */
+export type FilesCard = { kind: "files"; id: string; files: FileChip[] };
 
 /** A disk's partitions as a bar: each one's share of the disk, its name and filesystem. */
 export type PartitionLayout = {
@@ -447,7 +465,7 @@ export type BrowserCard = {
   title?: string;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -466,6 +484,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
+  files: "files an action touched, as chips: name, folder, size, Open and Show in folder",
   drives: "the drives: partition bars, each partition's label, filesystem, size, usage and mount point; health",
   updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",
   generations: "the kept system versions: date, version, the tasks each was built for, Roll back",
