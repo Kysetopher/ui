@@ -1,6 +1,7 @@
 {
   "name": "@chris/ui",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Shared React primitives (Tailwind v4 + @chris/tokens) for the desktop's apps",
