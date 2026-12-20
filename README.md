@@ -4,6 +4,7 @@ Shared React primitives for the desktop's apps (calendar, application-harness, b
 **Lucide icons only, through Iconify (bundled offline)**; one look, few variants. Source package: no build step.
 
     npm run gallery      # every component, the type scale and the icons, with a theme switcher
+    npm run gallery:check  # which exported components the gallery never draws (exits 1 while any are missing)
 
 ## Use
 ```css
