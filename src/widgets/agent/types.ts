@@ -313,6 +313,51 @@ export type AgendaCard = {
   app?: string;
 };
 
+/** One thing newer than what runs (system-updates): the OS channel, an app's library pin, Hyprland… */
+export type UpdateEntry = {
+  group: string;
+  name: string;
+  installed: string;
+  available: string;
+  /** "release" (the OS channel), "commits", "upstream"… */
+  kind?: string;
+  note?: string;
+};
+
+/** What's newer than what this machine runs. The OS release leads, with Upgrade (answer `upgrade`: it asks for the
+ *  owner's OK, then a build card follows it); the rest are grouped lines. */
+export type UpdatesCard = {
+  kind: "updates";
+  id: string;
+  checkedAt?: string;
+  entries: UpdateEntry[];
+  /** offered: Upgrade can be pressed; started: an upgrade was asked for from this card. */
+  upgrade?: "offered" | "started" | null;
+};
+
+/** A kept system version (a NixOS generation). */
+export type Generation = {
+  number: number;
+  date: string;
+  /** The NixOS version it runs ("26.11.937.dd3cfcafd316"). */
+  version: string;
+  current?: boolean;
+  booted?: boolean;
+  /** The planner tasks it was built for. */
+  tasks?: { id: string; title: string }[];
+};
+
+/** The kept system versions, newest first: each with its date, the tasks it was built for and Roll back
+ *  (answer `rollback:N`: it asks for the owner's OK, then a build card follows it). */
+export type GenerationsCard = {
+  kind: "generations";
+  id: string;
+  generations: Generation[];
+  canRollBack?: boolean;
+  /** The generation a rollback was asked for from this card. */
+  rollingBackTo?: number | null;
+};
+
 /** A page a web search answered from. */
 export type SourceLink = { title: string; url: string };
 
@@ -354,7 +399,7 @@ export type BrowserCard = {
   title?: string;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -373,6 +418,8 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
+  updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",
+  generations: "the kept system versions: date, version, the tasks each was built for, Roll back",
   sources: "the pages a web search answered from: numbered chips that open them, the search's answer folded",
   browser: "a browser task as one trail: one line per step (opened, read, filled, clicked), folded once done",
   event: "calendar events (what was added or changed): date, time, place, repeat, reminder; the title opens it",

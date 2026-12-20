@@ -48,7 +48,9 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   changed: date tile, time, place, repeat, reminder; the title opens it), `agenda` (what's on over some days: each day's
   events by time with task deadlines among them, checkable), `sources` (the pages a web search answered from: numbered
   chips that open them, the search's own answer folded), `browser` (a browser task as one trail: a line per step,
-  folded once done, with the page it ended on). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
+  folded once done, with the page it ended on), `updates` (what's newer than what runs: the OS release with Upgrade, answer
+  `upgrade`; app and library lines grouped), `generations` (the kept system versions with their tasks and Roll back,
+  answer `rollback:N`). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
   entry (plain dates, no date library), the counterpart of `TaskItem` for things that happen at a time.
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for

@@ -89,6 +89,13 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     : !str(c.tool) ? "tool" : !strList(c.args) || !optStr(c.output) ? "args/output"
     : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
     : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
+  updates: (c) =>
+    !optStr(c.checkedAt) ? "checkedAt" : c.upgrade != null && !oneOf(c.upgrade, "offered", "started") ? "upgrade"
+    : !Array.isArray(c.entries) || c.entries.length > 100 || !c.entries.every((x) => isObj(x) && str(x.group) && str(x.name) && str(x.installed) && str(x.available) && optStr(x.kind) && optStr(x.note)) ? "entries" : "",
+  generations: (c) =>
+    c.rollingBackTo != null && typeof c.rollingBackTo !== "number" ? "rollingBackTo"
+    : !Array.isArray(c.generations) || !c.generations.length || c.generations.length > 500 || !c.generations.every((g) => isObj(g) && typeof g.number === "number" && str(g.date) && str(g.version)
+        && (g.tasks === undefined || (Array.isArray(g.tasks) && g.tasks.every((t) => isObj(t) && str(t.id) && str(t.title))))) ? "generations" : "",
   sources: (c) =>
     !optStr(c.query) || !optStr(c.by) || !optStr(c.answer) ? "query/by/answer"
     : !Array.isArray(c.sources) || !c.sources.length || c.sources.length > 50 || !c.sources.every((x) => isObj(x) && str(x.title) && str(x.url) && /^https?:\/\//.test(x.url as string)) ? "sources" : "",

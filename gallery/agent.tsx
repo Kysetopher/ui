@@ -125,6 +125,15 @@ function App() {
             It asks for your email, name, organization and a short research plan; four of the nine fields are required.{" "}
             <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void runTrail()}>replay</button>
           </ChatMessage>
+          <ChatMessage role="user">Any updates?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "build-upd")} onAction={onAction} />
+            A NixOS point release is out; three apps are behind on the library and catch up when they're next changed.
+          </ChatMessage>
+          <ChatMessage role="user">What versions do I have?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "build-gen")} onAction={onAction} />
+          </ChatMessage>
           <ChatMessage role="user">Build it</ChatMessage>
           <ChatMessage role="assistant">
             <AgentCards cards={[build]} onAction={async (a) => { setLast(a); await wait(400); if (a.type === "answer" && a.value === "restart-apps") setBuild((c) => ({ ...c, appsRestarted: true }) as AgentCard); }} />

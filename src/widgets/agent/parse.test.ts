@@ -106,3 +106,14 @@ test("sources and browser: links must be web addresses, steps need text", () => 
   assert.ok("error" in parseCard({ ...br, state: "maybe" }));
   assert.ok("error" in parseCard({ ...br, steps: [{ id: "1", tool: "browser_open", ok: true }] }));
 });
+
+test("updates and generations", () => {
+  const up = { kind: "updates", id: "u", upgrade: "offered", entries: [{ group: "OS", name: "NixOS", installed: "1", available: "2", kind: "release" }] };
+  assert.ok("card" in parseCard(up));
+  assert.ok("card" in parseCard({ ...up, entries: [] }));
+  assert.ok("error" in parseCard({ ...up, upgrade: "now" }));
+  const gen = { kind: "generations", id: "g", canRollBack: true, generations: [{ number: 3, date: "2026-12-19 17:01", version: "26.11.937", current: true, tasks: [{ id: "t", title: "T" }] }] };
+  assert.ok("card" in parseCard(gen));
+  assert.ok("error" in parseCard({ ...gen, generations: [] }));
+  assert.ok("error" in parseCard({ ...gen, generations: [{ number: "3", date: "d", version: "v" }] }));
+});

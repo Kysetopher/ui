@@ -23,7 +23,7 @@ import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitive
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, EventCard, SourcesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, EventCard, GenerationsCard, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -468,6 +468,133 @@ export function AgendaCardView({ card: c, onAction, className }: CardProps<Agend
   );
 }
 
+/** An answer button's pending state: busy while the agent works on it; a refusal leaves the card as it was. */
+function useAnswer(id: string, onAction?: OnAgentAction) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const answer = onAction ? async (value: string) => {
+    setBusy(value);
+    try {
+      await onAction({ type: "answer", id, value });
+    } catch {
+      /* the window says why */
+    } finally {
+      setBusy(null);
+    }
+  } : undefined;
+  return [busy, answer] as const;
+}
+
+/** What's newer than what runs. The OS release leads: what runs → what's out, its note, and Upgrade (asks for your
+ *  OK; the build then follows as a card of its own). The rest are lines grouped as system-updates groups them. */
+export function UpdatesCardView({ card: c, onAction, className }: CardProps<UpdatesCard>) {
+  const [busy, answer] = useAnswer(c.id, onAction);
+  const os = c.entries.filter((e) => e.kind === "release");
+  const rest = c.entries.filter((e) => e.kind !== "release");
+  const groups = [...new Set(rest.map((e) => e.group))];
+  const checked = c.checkedAt ? new Date(c.checkedAt) : null;
+  if (!c.entries.length) {
+    return <Line icon="circle-check" iconClass="text-good" className={className} aside={checked && <span>checked {timeOf(checked)}</span>}>Everything is up to date</Line>;
+  }
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      {os.map((e) => (
+        <Line
+          key={e.name}
+          icon="download"
+          wrap
+          aside={c.upgrade === "offered" ? (
+            <LineButton variant="primary" icon={busy ? undefined : "download"} title="Build the new release and switch to it (asks for your OK)" onClick={answer && (() => answer("upgrade"))}>
+              {busy ? <AnimatedIcon name="svg-spinners:180-ring" size="sm" /> : null}Upgrade
+            </LineButton>
+          ) : c.upgrade === "started" ? <span>upgrade asked for</span> : undefined}
+          below={<span className="text-xs text-muted-foreground"><span className="font-mono">{e.installed} → {e.available}</span>{e.note && ` · ${e.note}`}</span>}
+        >
+          <span className="font-medium">{e.name}</span>
+        </Line>
+      ))}
+      {groups.map((g) => (
+        <div key={g} className="mt-1">
+          <div className="pl-6 text-xs text-muted-foreground">{g}</div>
+          {rest.filter((e) => e.group === g).map((e) => (
+            <div key={e.name} className="flex min-w-0 items-baseline gap-2 pl-6" title={`${e.name}: ${e.installed} → ${e.available}`}>
+              <span className="shrink-0">{e.name.split(": ")[0]}</span>
+              <span className="min-w-0 truncate text-xs text-muted-foreground">{e.note ?? <span className="font-mono">{e.installed} → {e.available}</span>}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+      {checked && <div className="pl-6 text-xs text-muted-foreground">checked {timeOf(checked)}</div>}
+    </div>
+  );
+}
+
+const timeOf = (d: Date) => {
+  const today = new Date();
+  const same = d.toDateString() === today.toDateString();
+  return same ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString([], { month: "short", day: "numeric" });
+};
+
+/** The kept system versions, newest first: number, date, the NixOS version where it changes, the tasks each was
+ *  built for (they open in the planner) and Roll back on the others (asks for your OK; the rollback follows as a
+ *  build card). The newest eight show; the rest one click away. */
+export function GenerationsCardView({ card: c, onAction, className }: CardProps<GenerationsCard>) {
+  const [busy, answer] = useAnswer(c.id, onAction);
+  const [all, setAll] = useState(false);
+  const shown = all ? c.generations : c.generations.slice(0, 8);
+  const current = c.generations.find((g) => g.current);
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      <Line icon="layers" aside={<span>{c.generations.length} kept</span>}>
+        System versions{current && <span className="ml-2 text-xs text-muted-foreground">on {current.number}</span>}
+      </Line>
+      <ol className="pl-6">
+        {shown.map((g, i) => {
+          const prev = shown[i + 1];
+          const newOs = !prev || prev.version !== g.version || g.current;
+          return (
+            <li key={g.number} className={cn("group flex min-w-0 items-start gap-2", !g.current && "text-muted-foreground")}>
+              <span className={cn("w-9 shrink-0 font-mono text-xs leading-[1.625rem] tabular-nums", g.current && "text-foreground")}>{g.number}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                  <span className="text-xs tabular-nums">{g.date}</span>
+                  {g.current && <span className="text-xs font-medium text-foreground">current</span>}
+                  {g.booted && !g.current && <span className="text-xs">booted</span>}
+                  {newOs && <span className="font-mono text-xs" title={`NixOS ${g.version}`}>NixOS {g.version.split(".").slice(0, 3).join(".")}</span>}
+                </span>
+                {g.tasks?.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={cn("block max-w-full truncate text-left hover:text-foreground hover:underline", g.current && "text-foreground")}
+                    title={`Open “${t.title}” in the planner`}
+                    disabled={!onAction}
+                    onClick={() => void onAction?.({ type: "open", id: c.id, app: "planner", target: t.id })}
+                  >
+                    {t.title}
+                  </button>
+                ))}
+              </span>
+              <span className={cn("flex h-[1.625em] shrink-0 items-center", busy !== `rollback:${g.number}` && c.rollingBackTo !== g.number && "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100")}>
+                {c.rollingBackTo === g.number ? <span className="text-xs">rolling back</span>
+                  : !g.current && c.canRollBack && c.rollingBackTo == null && (
+                  <LineButton icon={busy === `rollback:${g.number}` ? undefined : "rotate-ccw"} title={`Switch back to generation ${g.number} (asks for your OK)`} onClick={answer && (() => answer(`rollback:${g.number}`))}>
+                    {busy === `rollback:${g.number}` && <AnimatedIcon name="svg-spinners:180-ring" size="sm" />}Roll back
+                  </LineButton>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {c.generations.length > 8 && (
+        <button type="button" className="pl-6 text-xs text-muted-foreground hover:text-foreground" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${c.generations.length}`}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** A web address's site, as a chip shows it ("anthropic.com", "support.claude.com"). */
 const siteOf = (url: string) => {
   try {
@@ -881,6 +1008,8 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "approval": return <ApprovalCardView card={card} onAction={onAction} className={className} />;
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
+    case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;
+    case "generations": return <GenerationsCardView card={card} onAction={onAction} className={className} />;
     case "sources": return <SourcesCardView card={card} onAction={onAction} className={className} />;
     case "browser": return <BrowserCardView card={card} onAction={onAction} className={className} />;
     case "event": return <EventCardView card={card} onAction={onAction} className={className} />;
@@ -909,7 +1038,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "updates" || c.kind === "generations" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {
