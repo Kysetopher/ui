@@ -78,6 +78,8 @@ const config = { transpilePackages: ["@chris/ui", "@chris/tokens"] };
   `tableRowClass`, `passwordMeetsRules` / `DEFAULT_PASSWORD_RULES` (the same rules on the server), `diffLines`,
   `formatTime`, `TOPUP_AMOUNTS`, `SPLASHES`. `confirm` / `prompt` open a dialog, so they are browser-only.
 - Icons are drawn on the first render (also on the server), so they don't pop in after the page loads.
+- Forms with a Server Action: `<SubmitButton>` is a submit `Button` that shows its spinner while the form is pending
+  (`useFormStatus`).
 
 `npm run check` keeps it that way: `scripts/check-client.mjs` fails on an interactive module without `"use client"` (or
 a client module that exports a plain helper), and `scripts/check-ssr.mjs` renders every gallery page on the server

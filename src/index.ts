@@ -4,6 +4,7 @@ export { TASK_STATUSES, TaskStatusIcon, canToggle, isBuildActive, taskStatusLabe
 export { animatedIconNames, iconNames, type AnimatedIconName, type IconName } from "./lib/icons";
 export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from "./primitives/action/button";
 export { buttonClass } from "./primitives/action/button-class";
+export { SubmitButton, type SubmitButtonProps } from "./primitives/action/submit-button";
 export { NavItem, type NavItemProps } from "./primitives/navigation/nav-item";
 export { Input, type InputProps } from "./primitives/form/input";
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from "./primitives/display/badge";

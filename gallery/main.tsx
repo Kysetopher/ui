@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, ButtonGroup, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, ResizableSidebar, AppHeader, Page, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
+import { SubmitButton, AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, ButtonGroup, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, ResizableSidebar, AppHeader, Page, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
 import { Calendar, DatePicker, DateRangePicker, CalendarView, type DateRange } from "../src/widgets/calendar";
 import { Markdown } from "../src/widgets/markdown";
 import "./gallery.css";
@@ -180,6 +180,9 @@ function Gallery() {
           <Button disabled>Disabled</Button>
           <Button size="icon" variant="ghost" aria-label="Settings"><Icon name="settings" /></Button>
           <Button size="icon" aria-label="Close"><Icon name="x" /></Button>
+          <form action={() => new Promise((r) => setTimeout(r, 1500))}>
+            <SubmitButton variant="primary">Submit (form action)</SubmitButton>
+          </form>
         </div>
       </Section>
 
