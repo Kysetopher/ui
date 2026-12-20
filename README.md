@@ -46,7 +46,9 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   to, what was restarted, apps still on the old version (`restart-apps`), a log out it needs, the tasks it was for, and
   Roll back (`rollback`); failed, what went wrong and whether it rolled back), `event` (calendar events added or
   changed: date tile, time, place, repeat, reminder; the title opens it), `agenda` (what's on over some days: each day's
-  events by time with task deadlines among them, checkable). The event line is `EventItem` / `EventDateTile` in the main
+  events by time with task deadlines among them, checkable), `sources` (the pages a web search answered from: numbered
+  chips that open them, the search's own answer folded), `browser` (a browser task as one trail: a line per step,
+  folded once done, with the page it ended on). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
   entry (plain dates, no date library), the counterpart of `TaskItem` for things that happen at a time.
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for

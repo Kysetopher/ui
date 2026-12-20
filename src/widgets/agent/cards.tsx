@@ -23,7 +23,7 @@ import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitive
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BuildCard, EventCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, EventCard, SourcesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -468,6 +468,129 @@ export function AgendaCardView({ card: c, onAction, className }: CardProps<Agend
   );
 }
 
+/** A web address's site, as a chip shows it ("anthropic.com", "support.claude.com"). */
+const siteOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+};
+
+/** A link that opens through the app when it can (`open` with app "url"), else as a link. */
+function WebLink({ url, onAction, cardId, className, title, children }: { url: string; onAction?: OnAgentAction; cardId: string; className?: string; title?: string; children: ReactNode }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={title ?? url}
+      className={className}
+      onClick={onAction ? (e) => {
+        e.preventDefault();
+        void onAction({ type: "open", id: cardId, app: "url", target: url });
+      } : undefined}
+    >
+      {children}
+    </a>
+  );
+}
+
+/** The pages a web search answered from: numbered chips (the site; its title and address on hover) that open the
+ *  page, in the order the answer cites them; the search's own answer folded under them. */
+export function SourcesCardView({ card: c, onAction, className }: CardProps<SourcesCard>) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      {c.query && (
+        <Line icon="search" aside={<span>{c.sources.length} {c.sources.length === 1 ? "source" : "sources"}</span>}>
+          <span className="text-muted-foreground">{c.query}</span>
+        </Line>
+      )}
+      <ol className={cn("flex flex-wrap gap-1 py-0.5", c.query && "pl-6")} aria-label="Sources">
+        {c.sources.map((x, i) => (
+          <li key={x.url} className="min-w-0 max-w-full">
+            <WebLink
+              url={x.url}
+              onAction={onAction}
+              cardId={c.id}
+              title={`${x.title}\n${x.url}`}
+              className="flex min-w-0 items-center gap-1.5 rounded-sm border border-border bg-card px-1.5 text-xs leading-[1.625rem] text-muted-foreground hover:bg-accent hover:text-foreground active:opacity-70 active:transition-none"
+            >
+              <span className="tabular-nums opacity-70">{i + 1}</span>
+              <span className="truncate">{siteOf(x.url)}</span>
+            </WebLink>
+          </li>
+        ))}
+      </ol>
+      {c.answer && (
+        <div className={cn(c.query && "pl-6")}>
+          <button type="button" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" aria-expanded={open} title={c.by ? `Answered by ${c.by}` : undefined} onClick={() => setOpen(!open)}>
+            <Icon name={open ? "chevron-down" : "chevron-right"} size="sm" />
+            The search's answer
+          </button>
+          {open && <div className="mt-1 max-h-80 overflow-auto whitespace-pre-wrap rounded-sm bg-secondary px-2 py-1.5 text-xs leading-relaxed [overflow-wrap:anywhere]">{c.answer}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A browser task as one trail. Running: a spinner, "Browsing <site>", and its steps one per line under it (the
+ *  current one turning). Done: "Browsed <site>" with the page it ended on, the steps folded (click to see them).
+ *  A step that failed says why. */
+export function BrowserCardView({ card: c, onAction, className }: CardProps<BrowserCard>) {
+  const running = c.state === "running";
+  const [peek, setPeek] = useState(false);
+  const open = running || peek || c.state === "failed";
+  const site = c.url ? siteOf(c.url) : null;
+  const failed = c.steps.filter((t) => !t.ok).length;
+  const oneLine = "flex h-[1.625em] shrink-0 items-center";
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)} aria-busy={running}>
+      <div className="flex min-w-0 items-start gap-2">
+        <span className={oneLine}>
+          {running ? <AnimatedIcon name="svg-spinners:180-ring" size="sm" className="text-muted-foreground" />
+            : <Icon name="globe" size="sm" className={c.state === "failed" ? "text-bad" : "text-muted-foreground"} />}
+        </span>
+        <button type="button" className="flex min-w-0 flex-1 flex-col text-left hover:text-foreground" aria-expanded={open} disabled={running} onClick={() => setPeek(!peek)}>
+          <span className="truncate">
+            {running ? "Browsing" : c.state === "failed" ? "Browsing stopped" : "Browsed"}
+            {site && <span className="font-medium"> {site}</span>}
+          </span>
+          {c.title && !running && <span className="truncate text-xs text-muted-foreground" title={c.title}>{c.title}</span>}
+        </button>
+        <span className={cn(oneLine, "gap-2 text-xs tabular-nums text-muted-foreground")}>
+          {failed > 0 && <span className="text-bad">{failed} failed</span>}
+          <span>{c.steps.length} {c.steps.length === 1 ? "step" : "steps"}</span>
+          {c.url && !running && (
+            <WebLink url={c.url} onAction={onAction} cardId={c.id} title={`Open ${c.url}`} className="flex h-[1.625em] items-center hover:text-foreground">
+              <Icon name="external-link" size="sm" />
+            </WebLink>
+          )}
+          {!running && <Icon name={open ? "chevron-down" : "chevron-right"} size="sm" />}
+        </span>
+      </div>
+      <div className={cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+        <ol className="min-h-0 overflow-hidden pl-6">
+          {c.steps.map((t) => (
+            <li key={t.id} className="flex min-w-0 items-start gap-2 text-sm leading-relaxed">
+              <span className={oneLine}>
+                {t.running ? <AnimatedIcon name="svg-spinners:180-ring" size="sm" className="text-muted-foreground" />
+                  : <Icon name={t.ok ? "check" : "x"} size="sm" className={t.ok ? "text-muted-foreground" : "text-bad"} />}
+              </span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <span className={cn(!t.ok && "text-bad")}>{t.text}</span>
+                {t.detail && <span className={cn("ml-2 text-xs", t.ok ? "text-muted-foreground" : "text-bad")}>{t.detail}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
 /** Rows from a read. */
 export function TableCardView({ card: c, className }: CardProps<TableCard>) {
   const total = c.total ?? c.rows.length;
@@ -758,6 +881,8 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "approval": return <ApprovalCardView card={card} onAction={onAction} className={className} />;
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
+    case "sources": return <SourcesCardView card={card} onAction={onAction} className={className} />;
+    case "browser": return <BrowserCardView card={card} onAction={onAction} className={className} />;
     case "event": return <EventCardView card={card} onAction={onAction} className={className} />;
     case "agenda": return <AgendaCardView card={card} onAction={onAction} className={className} />;
     case "build": return <BuildCardView card={card} onAction={onAction} className={className} />;
@@ -784,7 +909,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

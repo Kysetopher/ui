@@ -313,7 +313,48 @@ export type AgendaCard = {
   app?: string;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** A page a web search answered from. */
+export type SourceLink = { title: string; url: string };
+
+/** What a web search answered from: numbered chips (site, title on hover) that open the page; the search's own
+ *  answer folded under them (the model's reply says what matters). */
+export type SourcesCard = {
+  kind: "sources";
+  id: string;
+  query?: string;
+  /** Which model searched ("gemini:gemini-3.8-flash"). */
+  by?: string;
+  sources: SourceLink[];
+  /** The search's answer as it came (shown folded). */
+  answer?: string;
+};
+
+/** One step of a browser task, in words ("Opened Claude Help Center", "Read 12 form fields"). */
+export type BrowserStep = {
+  id: string;
+  /** The browser tool (browser_open, browser_fields…). */
+  tool: string;
+  text: string;
+  detail?: string;
+  /** The page it was on, when known. */
+  url?: string;
+  ok: boolean;
+  running?: boolean;
+};
+
+/** A browser task as one trail: a line saying where it is (Browsing / Browsed the site), its steps one per line under
+ *  it while it runs, folded once it's done. Replaces a result card of JSON per browser call. */
+export type BrowserCard = {
+  kind: "browser";
+  id: string;
+  state: "running" | "done" | "failed";
+  steps: BrowserStep[];
+  /** The page it ended on. */
+  url?: string;
+  title?: string;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -332,6 +373,8 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
+  sources: "the pages a web search answered from: numbered chips that open them, the search's answer folded",
+  browser: "a browser task as one trail: one line per step (opened, read, filled, clicked), folded once done",
   event: "calendar events (what was added or changed): date, time, place, repeat, reminder; the title opens it",
   agenda: "what's on over some days: events by time, task deadlines among them (checkable)",
   build: "a system build, upgrade, rollback or clean-up, live: its steps and a bar, then the generation it switched to, with Restart apps and Roll back (answers restart-apps / rollback)",

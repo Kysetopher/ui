@@ -89,6 +89,12 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     : !str(c.tool) ? "tool" : !strList(c.args) || !optStr(c.output) ? "args/output"
     : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
     : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
+  sources: (c) =>
+    !optStr(c.query) || !optStr(c.by) || !optStr(c.answer) ? "query/by/answer"
+    : !Array.isArray(c.sources) || !c.sources.length || c.sources.length > 50 || !c.sources.every((x) => isObj(x) && str(x.title) && str(x.url) && /^https?:\/\//.test(x.url as string)) ? "sources" : "",
+  browser: (c) =>
+    !oneOf(c.state, "running", "done", "failed") ? "state" : !optStr(c.url) || !optStr(c.title) ? "url/title"
+    : !Array.isArray(c.steps) || c.steps.length > 200 || !c.steps.every((x) => isObj(x) && str(x.id) && str(x.tool) && str(x.text) && typeof x.ok === "boolean" && optStr(x.detail) && optStr(x.url)) ? "steps" : "",
   event: (c) => (!optStr(c.title) || !optStr(c.app) ? "title/app" : !Array.isArray(c.events) || !c.events.length ? "events" : checkEvents(c.events)),
   agenda: (c) =>
     !optStr(c.title) || !optStr(c.app) ? "title/app" : !str(c.from) || !/^\d{4}-\d{2}-\d{2}$/.test(c.from as string) ? "from"

@@ -95,3 +95,14 @@ test("event and agenda: events need an id, a title and a start that parses", () 
   assert.ok("error" in parseCard({ kind: "agenda", id: "a", from: "today", days: 1, entries: [] }));
   assert.ok("error" in parseCard({ kind: "agenda", id: "a", from: "2026-12-19", days: 1, entries: [{ ...ev, kind: "meeting" }] }));
 });
+
+test("sources and browser: links must be web addresses, steps need text", () => {
+  const src = { kind: "sources", id: "s", sources: [{ title: "A", url: "https://a.example" }] };
+  assert.ok("card" in parseCard(src));
+  assert.ok("error" in parseCard({ ...src, sources: [] }));
+  assert.ok("error" in parseCard({ ...src, sources: [{ title: "A", url: "javascript:alert(1)" }] }));
+  const br = { kind: "browser", id: "b", state: "running", steps: [{ id: "1", tool: "browser_open", text: "Opened A", ok: true }] };
+  assert.ok("card" in parseCard(br));
+  assert.ok("error" in parseCard({ ...br, state: "maybe" }));
+  assert.ok("error" in parseCard({ ...br, steps: [{ id: "1", tool: "browser_open", ok: true }] }));
+});

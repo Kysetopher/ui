@@ -50,6 +50,15 @@ function App() {
     steps: steps.map((s, j) => ({ id: s, title: s[0].toUpperCase() + s.slice(1), status: j < i ? "done" : j === i ? "running" : "pending" })),
     ...(progress !== undefined ? { progress, detail: `${Math.round(progress * 17)}/17 built` } : {}),
   });
+  const doneTrail = cards.find((c) => c.id === "br-done") as Extract<AgentCard, { kind: "browser" }>;
+  const [trail, setTrail] = useState<AgentCard>(doneTrail);
+  const runTrail = async () => {
+    for (let i = 1; i <= doneTrail.steps.length; i++) {
+      setTrail({ ...doneTrail, state: "running", steps: [...doneTrail.steps.slice(0, i - 1), { ...doneTrail.steps[i - 1], running: true }] });
+      await wait(700);
+    }
+    setTrail(doneTrail);
+  };
   const [build, setBuild] = useState<AgentCard>(() => cards.find((c) => c.id === "build-done")!);
   const runBuild = async () => {
     const t0 = new Date().toISOString();
@@ -104,6 +113,17 @@ function App() {
           <ChatMessage role="assistant">
             <AgentCards cards={cards.filter((c) => c.id === "ag-week")} onAction={onAction} />
             A light week: the dentist on Friday is the only thing away from home.
+          </ChatMessage>
+          <ChatMessage role="user">Are there research credits from Anthropic?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "src-search")} onAction={onAction} />
+            Yes, two: AI for Science [2] for science work, and External Researcher Access [4] for safety research.
+          </ChatMessage>
+          <ChatMessage role="user">Open the researcher access form and see what it asks</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={[trail]} onAction={onAction} />
+            It asks for your email, name, organization and a short research plan; four of the nine fields are required.{" "}
+            <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void runTrail()}>replay</button>
           </ChatMessage>
           <ChatMessage role="user">Build it</ChatMessage>
           <ChatMessage role="assistant">
