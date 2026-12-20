@@ -125,6 +125,15 @@ function App() {
             It asks for your email, name, organization and a short research plan; four of the nine fields are required.{" "}
             <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void runTrail()}>replay</button>
           </ChatMessage>
+          <ChatMessage role="user">What drives do I have?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "drives")} onAction={onAction} />
+            Both internal drives are healthy; the backup disk is a third full.
+          </ChatMessage>
+          <ChatMessage role="user">Mount the USB stick</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-mount")} onAction={onAction} />
+          </ChatMessage>
           <ChatMessage role="user">Any updates?</ChatMessage>
           <ChatMessage role="assistant">
             <AgentCards cards={cards.filter((c) => c.id === "build-upd")} onAction={onAction} />

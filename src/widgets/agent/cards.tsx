@@ -23,7 +23,7 @@ import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitive
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, EventCard, GenerationsCard, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, GenerationsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -157,6 +157,13 @@ export function ApprovalCardView({ card: c, onAction, className }: CardProps<App
       below={open ? (
         <div className="flex flex-col gap-1">
           {c.reason && <p className="text-muted-foreground">{c.reason}</p>}
+          {c.layout && (
+            <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span>now</span><PartitionBar layout={c.layout.before} />
+              <span>after</span><PartitionBar layout={c.layout.after} />
+              {c.layout.before.label && <span className="col-start-2">{c.layout.before.label}</span>}
+            </div>
+          )}
           {c.plan && <Output text={c.plan} maxLines={16} />}
           {about && <p className="text-xs text-muted-foreground">{about}</p>}
         </div>
@@ -464,6 +471,114 @@ export function AgendaCardView({ card: c, onAction, className }: CardProps<Agend
           </section>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** A size in bytes as a short number with its unit, as disk tools print it (1.4T, 500M, 12K). */
+const sizeText = (n: number) => {
+  const u = ["B", "K", "M", "G", "T", "P"];
+  let i = 0;
+  let v = n;
+  while (v >= 1000 && i < u.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)}${u[i]}`;
+};
+
+/** A disk's partitions as one bar: each its share of the disk, with its name and filesystem when there's room
+ *  (all of it on hover); free space is the bar's background. Erased parts are struck, new ones stand out. */
+function PartitionBar({ layout: l, focus }: { layout: PartitionLayout; focus?: (i: number) => boolean }) {
+  const total = Math.max(l.size, l.parts.reduce((a, p) => a + p.size, 0), 1);
+  return (
+    <div className="flex h-6 w-full min-w-0 overflow-hidden rounded-sm border border-border bg-secondary/40" role="img"
+      aria-label={`${l.label ?? "Disk"}: ${l.parts.map((p) => `${p.name ?? "partition"} ${sizeText(p.size)}${p.fs ? ` ${p.fs}` : ""}`).join(", ") || "no partitions"}`}>
+      {l.parts.map((p, i) => (
+        <div
+          key={i}
+          title={`${p.name ?? "partition"} · ${sizeText(p.size)}${p.fs ? ` · ${p.fs}` : ""}${p.erased ? " · erased" : ""}`}
+          style={{ flexBasis: `${(p.size / total) * 100}%` }}
+          className={cn(
+            "flex min-w-[3px] shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap border-r border-border px-1 text-[0.6875rem] leading-none last:border-r-0",
+            p.isNew ? "bg-accent text-foreground" : "bg-card text-muted-foreground",
+            p.erased && "line-through opacity-60",
+            focus?.(i) && "bg-accent text-foreground",
+          )}
+        >
+          <span className="truncate">{p.name}</span>
+          {p.fs && <span className="truncate opacity-70">{p.fs}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The drives. Each: its model, size and how it's attached; health (when known); the system disk marked off limits.
+ *  A partition bar, then a line per partition: label (or name), filesystem, size, how full, and where it's mounted,
+ *  which opens in Files. */
+export function DrivesCardView({ card: c, onAction, className }: CardProps<DrivesCard>) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-2 text-sm leading-relaxed", className)}>
+      {c.drives.map((d) => (
+        <div key={d.path} className="min-w-0">
+          <Line
+            icon={d.tran === "usb" || d.removable ? "usb" : "hard-drive"}
+            iconClass={d.health === "bad" ? "text-bad" : d.health === "warn" ? "text-warn" : undefined}
+            aside={<span className="tabular-nums">{sizeText(d.size)}</span>}
+            title={`${d.path}${d.model ? ` · ${d.model}` : ""}`}
+          >
+            <span className="font-medium">{d.model ?? d.name}</span>
+          </Line>
+          <div className="flex min-w-0 flex-col gap-1 pl-6">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+              <span className="font-mono">{d.path}</span>
+              {d.system && <span className="flex items-center gap-0.5" title="The disk the system runs from: never partitioned or formatted"><Icon name="lock" size="sm" />system disk</span>}
+              {d.health && (
+                <span className={cn(d.health === "bad" ? "text-bad" : d.health === "warn" ? "text-warn" : undefined)}>
+                  {d.health === "good" ? "Healthy" : d.health === "warn" ? "Needs a look" : "Failing"}{d.healthNote && ` · ${d.healthNote}`}
+                </span>
+              )}
+            </div>
+            {d.parts.length > 0 && (
+              <PartitionBar
+                layout={{ size: d.size, parts: d.parts.map((p) => ({ name: p.label ?? p.name, size: p.size, fs: p.fstype })) }}
+                focus={(i) => d.parts[i].path === c.focus}
+              />
+            )}
+            {d.parts.map((p) => {
+              const mount = p.mounts.find((m) => m !== "/nix/store") ?? p.mounts[0];
+              const full = p.used !== undefined && p.size ? p.used / p.size : null;
+              return (
+                <div key={p.path} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2", p.path === c.focus && "font-medium")}>
+                  <span className="min-w-0 truncate" title={p.path}>
+                    {p.label ?? p.name}
+                    <span className="ml-2 text-xs text-muted-foreground">{p.fstype ?? "no filesystem"}</span>
+                  </span>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {p.used !== undefined ? `${sizeText(p.used)} of ` : ""}{sizeText(p.size)}
+                  </span>
+                  <span className="col-span-2 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                    {full !== null && <ProgressBar thin className="w-20 shrink-0" value={full} max={1} />}
+                    {mount ? (
+                      <button
+                        type="button"
+                        className="min-w-0 truncate text-left font-mono hover:text-foreground hover:underline"
+                        title={`Open ${mount} in Files${p.mounts.length > 1 ? ` (also at ${p.mounts.filter((m) => m !== mount).join(", ")})` : ""}`}
+                        disabled={!onAction}
+                        onClick={() => void onAction?.({ type: "open", id: c.id, app: "browse", target: mount })}
+                      >
+                        {mount}
+                      </button>
+                    ) : <span>not mounted</span>}
+                  </span>
+                </div>
+              );
+            })}
+            {!d.parts.length && <div className="text-xs text-muted-foreground">No partitions</div>}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -1008,6 +1123,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "approval": return <ApprovalCardView card={card} onAction={onAction} className={className} />;
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
+    case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;
     case "generations": return <GenerationsCardView card={card} onAction={onAction} className={className} />;
     case "sources": return <SourcesCardView card={card} onAction={onAction} className={className} />;
@@ -1038,7 +1154,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "updates" || c.kind === "generations" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "updates" || c.kind === "generations" || c.kind === "drives" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

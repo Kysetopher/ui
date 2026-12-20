@@ -81,7 +81,8 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     !str(c.tool) ? "tool" : !strList(c.args) ? "args" : !oneOf(c.tier, "read", "show", "do", "apply", "pay") ? "tier"
     : !oneOf(c.state, "waiting", "approved", "denied", "expired") ? "state" : !optStr(c.reason) || !optStr(c.plan) ? "reason/plan"
     : !strList(c.touches) ? "touches" : !optStr(c.by) || !optStr(c.answeredVia) ? "by/answeredVia"
-    : c.expiresAt !== undefined && (!str(c.expiresAt) || Number.isNaN(Date.parse(c.expiresAt as string))) ? "expiresAt" : "",
+    : c.expiresAt !== undefined && (!str(c.expiresAt) || Number.isNaN(Date.parse(c.expiresAt as string))) ? "expiresAt"
+    : c.layout !== undefined && !(isObj(c.layout) && isLayout(c.layout.before) && isLayout(c.layout.after)) ? "layout" : "",
   result: (c) => (!str(c.tool) ? "tool" : !strList(c.args) ? "args" : typeof c.ok !== "boolean" ? "ok" : !str(c.output) ? "output" : ""),
   done: (c) => (!str(c.summary) ? "summary" : !optStr(c.auditId) ? "auditId" : !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo" : ""),
   action: (c) =>
@@ -89,6 +90,11 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     : !str(c.tool) ? "tool" : !strList(c.args) || !optStr(c.output) ? "args/output"
     : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
     : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
+  drives: (c) =>
+    !optStr(c.focus) ? "focus"
+    : !Array.isArray(c.drives) || c.drives.length > 64 || !c.drives.every((d) => isObj(d) && str(d.name) && str(d.path) && bytes(d.size) && optStr(d.model) && optStr(d.tran) && optStr(d.healthNote)
+        && (d.health === undefined || oneOf(d.health, "good", "warn", "bad"))
+        && Array.isArray(d.parts) && d.parts.length <= 128 && d.parts.every((p) => isObj(p) && str(p.name) && str(p.path) && bytes(p.size) && optStr(p.fstype) && optStr(p.label) && Array.isArray(p.mounts) && strList(p.mounts) && (p.used === undefined || bytes(p.used)))) ? "drives" : "",
   updates: (c) =>
     !optStr(c.checkedAt) ? "checkedAt" : c.upgrade != null && !oneOf(c.upgrade, "offered", "started") ? "upgrade"
     : !Array.isArray(c.entries) || c.entries.length > 100 || !c.entries.every((x) => isObj(x) && str(x.group) && str(x.name) && str(x.installed) && str(x.available) && optStr(x.kind) && optStr(x.note)) ? "entries" : "",
@@ -145,6 +151,10 @@ function trim<T>(v: T): T {
 }
 
 /** One card, or the reason it isn't one. */
+const bytes = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const isLayout = (v: unknown) => isObj(v) && bytes(v.size) && optStr(v.label) && Array.isArray(v.parts) && v.parts.length <= 128
+  && v.parts.every((p) => isObj(p) && bytes(p.size) && optStr(p.name) && optStr(p.fs));
+
 export function parseCard(v: unknown): { card: AgentCard } | { error: string } {
   if (!isObj(v)) return { error: "not an object" };
   if (!str(v.kind) || !Object.hasOwn(CHECKS, v.kind)) return { error: `unknown kind ${JSON.stringify(v.kind)}` };

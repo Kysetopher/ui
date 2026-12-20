@@ -20,6 +20,8 @@ export type ApprovalCard = {
   reason?: string;
   /** The tool's dry-run plan (what will happen), shown as is. */
   plan?: string;
+  /** For a partition or format plan: the disk as it is and as it will be, drawn as two partition bars. */
+  layout?: { before: PartitionLayout; after: PartitionLayout };
   /** What it touches ("disks", "network", "money"). */
   touches?: string[];
   /** Who asked ("local agent", "claude"). */
@@ -313,6 +315,52 @@ export type AgendaCard = {
   app?: string;
 };
 
+/** A disk's partitions as a bar: each one's share of the disk, its name and filesystem. */
+export type PartitionLayout = {
+  /** The disk (or image) it is, e.g. "/dev/sdb · 2.0T". */
+  label?: string;
+  size: number;
+  parts: { name?: string; size: number; fs?: string; erased?: boolean; isNew?: boolean }[];
+};
+
+/** A partition of a drive. Sizes in bytes. */
+export type DrivePart = {
+  name: string;
+  path: string;
+  size: number;
+  fstype?: string;
+  label?: string;
+  mounts: string[];
+  /** Bytes in use, when it's mounted. */
+  used?: number;
+};
+
+/** A drive: its partitions, whether it's the system disk (never changed), removable, and its health. */
+export type Drive = {
+  name: string;
+  path: string;
+  size: number;
+  model?: string;
+  /** How it's attached: nvme, sata, usb… */
+  tran?: string;
+  removable?: boolean;
+  system?: boolean;
+  health?: "good" | "warn" | "bad";
+  /** Health in a few words ("41 °C · 10% worn · 1.1 years on"). */
+  healthNote?: string;
+  parts: DrivePart[];
+};
+
+/** The drives: each with a partition bar, then a line per partition (label, filesystem, size, how full, where it's
+ *  mounted: that opens in Files). The system disk is marked off limits. */
+export type DrivesCard = {
+  kind: "drives";
+  id: string;
+  drives: Drive[];
+  /** A partition to mark (the one just mounted or unmounted). */
+  focus?: string;
+};
+
 /** One thing newer than what runs (system-updates): the OS channel, an app's library pin, Hyprland… */
 export type UpdateEntry = {
   group: string;
@@ -399,7 +447,7 @@ export type BrowserCard = {
   title?: string;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -418,6 +466,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
+  drives: "the drives: partition bars, each partition's label, filesystem, size, usage and mount point; health",
   updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",
   generations: "the kept system versions: date, version, the tasks each was built for, Roll back",
   sources: "the pages a web search answered from: numbered chips that open them, the search's answer folded",

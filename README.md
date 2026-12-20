@@ -50,7 +50,9 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   chips that open them, the search's own answer folded), `browser` (a browser task as one trail: a line per step,
   folded once done, with the page it ended on), `updates` (what's newer than what runs: the OS release with Upgrade, answer
   `upgrade`; app and library lines grouped), `generations` (the kept system versions with their tasks and Roll back,
-  answer `rollback:N`). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
+  answer `rollback:N`), `drives` (each disk as a partition bar, then each partition's label, filesystem, size, how full
+  and mount point, which opens in Files; health; the system disk marked). An approval may carry a partition `layout`
+  (before / after bars) beside its text plan. Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
   entry (plain dates, no date library), the counterpart of `TaskItem` for things that happen at a time.
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for

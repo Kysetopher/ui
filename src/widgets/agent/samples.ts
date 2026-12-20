@@ -24,11 +24,37 @@ const dayAt = (n: number, hm?: string) => {
   return hm ? `${day}T${hm}` : day;
 };
 
+const MB = 1024 * 1024;
+const GB = 1024 * MB;
+const DRIVES: Extract<AgentCard, { kind: "drives" }>["drives"] = [
+  { name: "nvme0n1", path: "/dev/nvme0n1", size: 512 * GB, model: "XPG GAMMIX S11 Pro", tran: "nvme", system: true, health: "good", healthNote: "41 °C · 10% worn · 1.1 years on", parts: [
+    { name: "nvme0n1p1", path: "/dev/nvme0n1p1", size: 0.5 * GB, fstype: "vfat", label: "EFI", mounts: ["/boot"], used: 0.09 * GB },
+    { name: "nvme0n1p2", path: "/dev/nvme0n1p2", size: 300 * GB, fstype: "ext4", label: "nixos", mounts: ["/", "/nix/store"], used: 184 * GB },
+    { name: "nvme0n1p3", path: "/dev/nvme0n1p3", size: 16 * GB, fstype: "swap", mounts: [] },
+    { name: "nvme0n1p4", path: "/dev/nvme0n1p4", size: 160 * GB, fstype: "ntfs", label: "SSD", mounts: ["/mnt/ssd", "/home/chris/GitHub"], used: 121 * GB },
+  ] },
+  { name: "sda", path: "/dev/sda", size: 1863 * GB, model: "ST2000DM008-2FR102", tran: "sata", health: "good", healthNote: "32 °C · 1.1 years on", parts: [
+    { name: "sda1", path: "/dev/sda1", size: 1300 * GB, fstype: "ext4", label: "BACKUP", mounts: ["/mnt/backup"], used: 412 * GB },
+    { name: "sda2", path: "/dev/sda2", size: 563 * GB, fstype: "ext4", label: "DOWNLOADS", mounts: ["/home/chris/Downloads"], used: 38 * GB },
+  ] },
+  { name: "sdb", path: "/dev/sdb", size: 58 * GB, model: "SanDisk Ultra", tran: "usb", removable: true, parts: [
+    { name: "sdb1", path: "/dev/sdb1", size: 58 * GB, fstype: "vfat", label: "STICK", mounts: ["/run/media/chris/STICK"], used: 3.2 * GB },
+  ] },
+];
+
 export const SAMPLE_CARDS: AgentCard[] = [
+  { kind: "drives", id: "drives", drives: DRIVES },
+  { kind: "action", id: "ac-mount", label: "Mounting /dev/sdb1", doneLabel: "Mounted STICK at /run/media/chris/STICK", state: "done", tool: "sys-mount",
+    args: ["mount", "/dev/sdb1"], ms: 640, auditId: "a-911", undo: "sys-mount unmount /dev/sdb1",
+    card: { kind: "drives", id: "ac-mount-d", focus: "/dev/sdb1", drives: [DRIVES[2]] } },
   {
     kind: "approval", id: "ap-waiting", tool: "sys-partition", args: ["/dev/loop0", "--table", "gpt", "--part", "16M:linux:first", "--part", "rest:linux:second"],
     tier: "apply", reason: "You asked to split the test image into two partitions.", plan: PLAN, touches: ["disks"], by: "local agent",
     expiresAt: inMinutes(9.5), state: "waiting",
+    layout: {
+      before: { label: "/dev/loop0 · 64M", size: 64 * MB, parts: [{ name: "old", size: 64 * MB, fs: "ext4", erased: true }] },
+      after: { size: 64 * MB, parts: [{ name: "first", size: 16 * MB, fs: "linux", isNew: true }, { name: "second", size: 47 * MB, fs: "linux", isNew: true }] },
+    },
   },
   { kind: "approval", id: "ap-approved", tool: "sys-service", args: ["restart", "ollama"], tier: "apply", touches: ["services"], state: "approved", answeredVia: "notification",
     plan: "sys-service: restart the system service ollama (now active)\n  runs: systemctl --system restart ollama\n  (dry run: nothing changed)" },

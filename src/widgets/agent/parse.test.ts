@@ -117,3 +117,14 @@ test("updates and generations", () => {
   assert.ok("error" in parseCard({ ...gen, generations: [] }));
   assert.ok("error" in parseCard({ ...gen, generations: [{ number: "3", date: "d", version: "v" }] }));
 });
+
+test("drives and a partition layout on an approval", () => {
+  const d = { kind: "drives", id: "d", drives: [{ name: "sda", path: "/dev/sda", size: 100, parts: [{ name: "sda1", path: "/dev/sda1", size: 90, mounts: ["/mnt"], used: 10 }] }] };
+  assert.ok("card" in parseCard(d));
+  assert.ok("error" in parseCard({ ...d, drives: [{ ...d.drives[0], parts: [{ name: "sda1", path: "/dev/sda1", size: 90 }] }] }));
+  assert.ok("error" in parseCard({ ...d, drives: [{ ...d.drives[0], size: -1 }] }));
+  const ap = { kind: "approval", id: "a", tool: "sys-format", args: [], tier: "apply", state: "waiting",
+    layout: { before: { size: 10, parts: [{ size: 10, fs: "ext4" }] }, after: { size: 10, parts: [{ size: 10, fs: "vfat", isNew: true }] } } };
+  assert.ok("card" in parseCard(ap));
+  assert.ok("error" in parseCard({ ...ap, layout: { before: { size: 10, parts: [] } } }));
+});
