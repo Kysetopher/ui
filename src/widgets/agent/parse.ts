@@ -37,6 +37,22 @@ function checkTasks(v: unknown, n = { count: 0 }, depth = 0): string {
   return "";
 }
 
+/** "" when every event fits. */
+function checkEvents(v: unknown, max = MAX_TASKS): string {
+  if (!Array.isArray(v)) return "events";
+  if (v.length > max) return `events (more than ${max})`;
+  for (const e of v) {
+    if (!isObj(e) || !str(e.id) || !e.id || !str(e.title) || !str(e.start)) return "event id/title/start";
+    if (Number.isNaN(Date.parse(e.start as string))) return `event ${e.id} start`;
+    if (e.end !== undefined && e.end !== null && (!str(e.end) || Number.isNaN(Date.parse(e.end as string)))) return `event ${e.id} end`;
+    for (const k of ["location", "repeat", "detail"]) if (!(e[k] === undefined || e[k] === null || str(e[k]))) return `event ${e.id} ${k}`;
+    if (e.reminders !== undefined && !(Array.isArray(e.reminders) && e.reminders.every((m) => typeof m === "number"))) return `event ${e.id} reminders`;
+    if (e.kind !== undefined && !oneOf(e.kind, "event", "due", "task")) return `event ${e.id} kind`;
+    for (const k of ["allDay", "removed", "done"]) if (e[k] !== undefined && typeof e[k] !== "boolean") return `event ${e.id} ${k}`;
+  }
+  return "";
+}
+
 /** "" when every list entry (any depth) fits; a card inside one is checked like any card. */
 function checkEntries(v: unknown, n = { count: 0 }, depth = 0): string {
   if (!Array.isArray(v) || !v.length) return "items";
@@ -73,6 +89,10 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     : !str(c.tool) ? "tool" : !strList(c.args) || !optStr(c.output) ? "args/output"
     : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
     : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
+  event: (c) => (!optStr(c.title) || !optStr(c.app) ? "title/app" : !Array.isArray(c.events) || !c.events.length ? "events" : checkEvents(c.events)),
+  agenda: (c) =>
+    !optStr(c.title) || !optStr(c.app) ? "title/app" : !str(c.from) || !/^\d{4}-\d{2}-\d{2}$/.test(c.from as string) ? "from"
+    : typeof c.days !== "number" || c.days < 1 || c.days > 62 ? "days" : checkEvents(c.entries),
   build: (c) =>
     !str(c.job) || !c.job ? "job" : !str(c.label) || !optStr(c.doneLabel) || !optStr(c.result) ? "label" : !oneOf(c.state, "queued", "running", "done", "failed") ? "state"
     : !Array.isArray(c.steps) || !c.steps.every((s) => isObj(s) && str(s.id) && str(s.title) && oneOf(s.status, "pending", "running", "done", "failed")) ? "steps"

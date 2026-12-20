@@ -95,6 +95,16 @@ function App() {
             Added it for Monday.{" "}
             <button type="button" className="text-xs text-muted-foreground underline" onClick={() => void run()}>replay</button>
           </ChatMessage>
+          <ChatMessage role="user">Book the dentist for Friday at 10, 45 minutes</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-event")} onAction={onAction} />
+            Booked; I'll remind you an hour before.
+          </ChatMessage>
+          <ChatMessage role="user">What's on this week?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ag-week")} onAction={onAction} />
+            A light week: the dentist on Friday is the only thing away from home.
+          </ChatMessage>
           <ChatMessage role="user">Build it</ChatMessage>
           <ChatMessage role="assistant">
             <AgentCards cards={[build]} onAction={async (a) => { setLast(a); await wait(400); if (a.type === "answer" && a.value === "restart-apps") setBuild((c) => ({ ...c, appsRestarted: true }) as AgentCard); }} />

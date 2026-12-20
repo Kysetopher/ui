@@ -4,6 +4,6 @@ export * from "./types";
 export { parseCard, parseCards } from "./parse";
 export { SAMPLE_CARDS } from "./samples";
 export {
-  ActionCardView, BuildCardView, AgentCards, AgentCardView, ApprovalCardView, ChartCardView, DiffCardView, DoneCardView, ProgressCardView, QuestionCardView, ResultCardView,
+  ActionCardView, AgendaCardView, BuildCardView, EventCardView, AgentCards, AgentCardView, ApprovalCardView, ChartCardView, DiffCardView, DoneCardView, ProgressCardView, QuestionCardView, ResultCardView,
   ShowMeCardView, StatusCardView, TableCardView, TasksCardView, ListCardView, CommandLine, isLine, type AgentCardsProps, type OnAgentAction,
 } from "./cards";

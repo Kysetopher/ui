@@ -17,11 +17,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { AreaChart } from "../../charts/area-chart";
 import { BarChart } from "../../charts/bar-chart";
 import { DiffView } from "../chat/diff";
-import { TaskItem, TaskTree } from "../../primitives/display/task-item";
+import { TaskItem, TaskStatusButton, TaskTree } from "../../primitives/display/task-item";
+import { EventItem } from "../../primitives/display/event-item";
+import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  ActionCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BuildCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BuildCard, EventCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -386,6 +388,86 @@ export function BuildCardView({ card: c, onAction, className }: CardProps<BuildC
   );
 }
 
+/** Calendar events in the reply (what was added or changed): each with its date tile, time, place, repeat and
+ *  reminder; the title opens it in the calendar. */
+export function EventCardView({ card: c, onAction, className }: CardProps<EventCard>) {
+  const onOpen = onAction ? (e: { id: string }) => onAction({ type: "open", id: c.id, app: c.app ?? "planner", target: e.id }) : undefined;
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      {c.title && <Line icon="calendar-days"><span className="font-medium">{c.title}</span></Line>}
+      {c.events.map((e) => <EventItem key={e.id} event={e} onOpen={onOpen} className={cn(c.title && "pl-6")} />)}
+    </div>
+  );
+}
+
+/** What's on: each day that has something, under its name (Today, Tomorrow, Mon Dec 21), its events by time with
+ *  the place, and task deadlines among them, checkable like anywhere else. Nothing on: says so. */
+export function AgendaCardView({ card: c, onAction, className }: CardProps<AgendaCard>) {
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const app = c.app ?? "planner";
+  const open = (id: string) => onAction?.({ type: "open", id: c.id, app, target: id });
+  const byDay = new Map<string, AgendaCard["entries"]>();
+  for (const e of [...c.entries].sort((a, b) => Number(!(a.allDay ?? false)) - Number(!(b.allDay ?? false)) || eventDate(a.start).getTime() - eventDate(b.start).getTime())) {
+    const k = eventDayKey(eventDate(e.start));
+    byDay.set(k, [...(byDay.get(k) ?? []), e]);
+  }
+  const days = [...byDay.keys()].sort();
+  const first = eventDate(c.from);
+  const last = new Date(first.getFullYear(), first.getMonth(), first.getDate() + c.days - 1);
+  const span = c.days === 1 ? eventDayText(first) : `${eventDayText(first)} – ${eventDayText(last)}`;
+  const check = async (id: string, done: boolean) => {
+    if (!onAction) return;
+    setChecked((m) => ({ ...m, [id]: done }));
+    setBusy(id);
+    try {
+      await onAction({ type: "check", id: c.id, taskId: id, done });
+    } catch {
+      setChecked(({ [id]: _gone, ...m }) => m);
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="calendar-days" aside={<span>{c.entries.length ? `${c.entries.length} ${c.entries.length === 1 ? "thing" : "things"}` : null}</span>}>
+        <span className="font-medium">{c.title ?? span}</span>
+        {c.title && <span className="ml-2 text-xs text-muted-foreground">{span}</span>}
+      </Line>
+      {!days.length && <p className="pl-6 text-sm text-muted-foreground">Nothing on.</p>}
+      <div className="flex flex-col gap-1.5 pl-6">
+        {days.map((k) => (
+          <section key={k} className="min-w-0">
+            {(c.days > 1 || days.length > 1) && <h4 className="text-xs font-medium text-muted-foreground">{eventDayText(eventDate(k))}</h4>}
+            <ul className="flex flex-col">
+              {byDay.get(k)!.map((e) => {
+                const task = e.kind === "due" || e.kind === "task";
+                const done = checked[e.id] ?? !!e.done;
+                const w = eventWhen(e);
+                return (
+                  <li key={`${e.id}-${e.start}`} className="flex min-w-0 items-start gap-2 text-sm leading-relaxed">
+                    <span className={cn("flex h-[1.625em] w-[5.5rem] shrink-0 items-center text-xs tabular-nums text-muted-foreground", w.over && !task && "opacity-60")}>
+                      {e.kind === "due" ? "due" + (e.allDay || /^\d{4}-\d{2}-\d{2}$/.test(e.start) ? "" : " " + w.range.replace("due ", "")) : w.range}
+                    </span>
+                    <span className="flex h-[1.625em] w-4 shrink-0 items-center">
+                      {task && <TaskStatusButton status={done ? "done" : "not started"} done={done} name={e.title} busy={busy === e.id} onClick={onAction ? () => void check(e.id, !done) : undefined} />}
+                    </span>
+                    <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", (done || e.removed) && "text-muted-foreground line-through", w.over && !task && "text-muted-foreground")}>
+                      {onAction ? <button type="button" className="text-left hover:underline" title="Open in the planner" onClick={() => open(e.id)}>{e.title}</button> : e.title}
+                      {e.location && <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground"><Icon name="map-pin" size="sm" />{e.location}</span>}
+                      {e.repeat && <span className="ml-2 inline-flex items-center text-muted-foreground" title={e.repeat}><Icon name="repeat" size="sm" /></span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Rows from a read. */
 export function TableCardView({ card: c, className }: CardProps<TableCard>) {
   const total = c.total ?? c.rows.length;
@@ -676,6 +758,8 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "approval": return <ApprovalCardView card={card} onAction={onAction} className={className} />;
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
+    case "event": return <EventCardView card={card} onAction={onAction} className={className} />;
+    case "agenda": return <AgendaCardView card={card} onAction={onAction} className={className} />;
     case "build": return <BuildCardView card={card} onAction={onAction} className={className} />;
     case "action": return <ActionCardView card={card} onAction={onAction} className={className} />;
     case "table": return <TableCardView card={card} className={className} />;
@@ -700,7 +784,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

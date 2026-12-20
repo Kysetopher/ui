@@ -81,6 +81,8 @@ export { HoverCard, HoverCardContent, HoverCardLink, HoverCardTrigger } from "./
 export { ProgressBar, type ProgressBarProps } from "./primitives/display/progress-bar";
 export { ProgressRing, type ProgressRingProps, type ProgressRingSegment } from "./primitives/display/progress-ring";
 export { PRIORITY_TIERS, PriorityBadge, PriorityMark, priorityText, priorityTier, type PriorityBadgeProps, type PriorityMarkProps, type PriorityTier } from "./primitives/display/priority";
+export { EventDateTile, EventItem, type EventDateTileProps, type EventItemProps } from "./primitives/display/event-item";
+export { eventDate, eventDayKey, eventDayText, eventWhen, reminderText, type EventItemData } from "./primitives/display/event-data";
 export { TaskItem, TaskStatusButton, TaskTree, TaskWho, type TaskItemProps, type TaskStatusButtonProps, type TaskTreeProps, type TaskWhoProps } from "./primitives/display/task-item";
 export { taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./primitives/display/task-data";
 export { Outline, OutlineIcon, OutlineItem, OutlineList, type OutlineEntry, type OutlineItemProps, type OutlineListProps, type OutlineProps } from "./primitives/display/outline";

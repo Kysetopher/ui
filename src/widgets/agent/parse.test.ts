@@ -84,3 +84,14 @@ test("build: a job, a state, steps in order; tasks checked like a tasks card's",
   assert.ok("error" in parseCard({ kind: "build", id: "b", job: "j", label: "Building", state: "done", steps, needs: "reboot" }));
   assert.ok("error" in parseCard({ kind: "build", id: "b", job: "j", label: "Building", state: "done", steps, tasks: [{ id: "t" }] }));
 });
+
+test("event and agenda: events need an id, a title and a start that parses", () => {
+  const ev = { id: "e", title: "Dentist", start: "2026-12-25T10:00", end: "2026-12-25T10:45", reminders: [60] };
+  assert.ok("card" in parseCard({ kind: "event", id: "c", events: [ev] }));
+  assert.ok("error" in parseCard({ kind: "event", id: "c", events: [] }));
+  assert.ok("error" in parseCard({ kind: "event", id: "c", events: [{ ...ev, start: "friday" }] }));
+  assert.ok("card" in parseCard({ kind: "agenda", id: "a", from: "2026-12-19", days: 7, entries: [ev, { id: "t", title: "T", start: "2026-12-20", kind: "due" }] }));
+  assert.ok("card" in parseCard({ kind: "agenda", id: "a", from: "2026-12-19", days: 1, entries: [] }));
+  assert.ok("error" in parseCard({ kind: "agenda", id: "a", from: "today", days: 1, entries: [] }));
+  assert.ok("error" in parseCard({ kind: "agenda", id: "a", from: "2026-12-19", days: 1, entries: [{ ...ev, kind: "meeting" }] }));
+});

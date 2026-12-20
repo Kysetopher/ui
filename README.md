@@ -44,7 +44,10 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   done and what it made slides in under it (its `card`, e.g. the new task), with Undo; the command is one click away),
   `build` (a system build, live: queued, its steps in a row with a bar while Nix builds, then the generation it switched
   to, what was restarted, apps still on the old version (`restart-apps`), a log out it needs, the tasks it was for, and
-  Roll back (`rollback`); failed, what went wrong and whether it rolled back).
+  Roll back (`rollback`); failed, what went wrong and whether it rolled back), `event` (calendar events added or
+  changed: date tile, time, place, repeat, reminder; the title opens it), `agenda` (what's on over some days: each day's
+  events by time with task deadlines among them, checkable). The event line is `EventItem` / `EventDateTile` in the main
+  entry (plain dates, no date library), the counterpart of `TaskItem` for things that happen at a time.
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for
   the app to answer. `AGENT_CARD_KINDS` lists them for an agent's prompt. Gallery: `agent.html`; tests:

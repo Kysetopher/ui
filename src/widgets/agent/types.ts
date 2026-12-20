@@ -269,7 +269,51 @@ export type BuildCard = {
   canRollBack?: boolean;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** A calendar event as a card shows it (EventItem): a time and a place, no checkbox. */
+export type AgentEvent = {
+  id: string;
+  title: string;
+  /** "YYYY-MM-DD" (all day), "YYYY-MM-DDTHH:mm" (local) or ISO 8601. */
+  start: string;
+  /** All day: the last day (inclusive); timed: the end. */
+  end?: string | null;
+  allDay?: boolean;
+  location?: string | null;
+  /** How it repeats, in words ("every week on mon, wed"). */
+  repeat?: string | null;
+  /** Minutes before the start. */
+  reminders?: number[];
+  detail?: string | null;
+  removed?: boolean;
+  /** In an agenda: an event (default), a task's deadline, or a scheduled task (checkable). */
+  kind?: "event" | "due" | "task";
+  done?: boolean;
+};
+
+/** One or a few calendar events (what was added or changed): a date tile, title, time, place, repeat, reminder. */
+export type EventCard = {
+  kind: "event";
+  id: string;
+  title?: string;
+  events: AgentEvent[];
+  /** Where the title opens them (default "planner"; the target is the event id). */
+  app?: string;
+};
+
+/** What's on over some days: each day's events by time, with task deadlines (checkable) among them. */
+export type AgendaCard = {
+  kind: "agenda";
+  id: string;
+  title?: string;
+  /** The first day, "YYYY-MM-DD". */
+  from: string;
+  /** How many days it covers (1 = one day). */
+  days: number;
+  entries: AgentEvent[];
+  app?: string;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -288,6 +332,8 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
+  event: "calendar events (what was added or changed): date, time, place, repeat, reminder; the title opens it",
+  agenda: "what's on over some days: events by time, task deadlines among them (checkable)",
   build: "a system build, upgrade, rollback or clean-up, live: its steps and a bar, then the generation it switched to, with Restart apps and Roll back (answers restart-apps / rollback)",
   action: "a common action (create or update a task) shown as what it does: a running command that turns into what it made, with Undo",
   table: "rows from a read (drives, services, files, results)",

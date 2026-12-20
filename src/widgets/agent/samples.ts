@@ -15,6 +15,15 @@ const PLAN = `sys-partition: plan for /dev/loop0 · loop device (a disk image) �
     type=L, name="second"
   (dry run: nothing changed)`;
 
+
+/** A local day (n days from today) as "YYYY-MM-DD", or with a time "YYYY-MM-DDTHH:mm". */
+const dayAt = (n: number, hm?: string) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return hm ? `${day}T${hm}` : day;
+};
+
 export const SAMPLE_CARDS: AgentCard[] = [
   {
     kind: "approval", id: "ap-waiting", tool: "sys-partition", args: ["/dev/loop0", "--table", "gpt", "--part", "16M:linux:first", "--part", "rest:linux:second"],
@@ -71,6 +80,27 @@ export const SAMPLE_CARDS: AgentCard[] = [
 
   { kind: "show", id: "show-bt", label: "Bluetooth settings", description: "Pair the headphones there", app: "settings", target: "bluetooth" },
   { kind: "show", id: "show-task", label: "Planner task 603cc36d", description: "Agent cards", app: "planner", target: "603cc36d" },
+
+  { kind: "event", id: "ev-dentist", events: [
+    { id: "d3cf444d", title: "Dentist", start: dayAt(6, "10:00"), end: dayAt(6, "10:45"), location: "Main St Dental", reminders: [60] },
+  ] },
+  { kind: "event", id: "ev-repeat", events: [
+    { id: "7bacca1b", title: "Team call", start: dayAt(1, "09:30"), end: dayAt(1, "10:00"), repeat: "every week on mon, wed", reminders: [10] },
+    { id: "24211485", title: "Mum visiting", start: dayAt(9), end: dayAt(11), allDay: true, detail: "Spare room ready by Friday" },
+  ] },
+  { kind: "agenda", id: "ag-week", title: "This week", from: dayAt(0), days: 7, entries: [
+    { id: "7bacca1c", title: "meds", start: dayAt(0), allDay: true, repeat: "every day" },
+    { id: "cabca10a", title: "Lunch with Sam", start: dayAt(0, "12:00"), end: dayAt(0, "13:00"), location: "Café Nero" },
+    { id: "e5201198", title: "Try the new priority badges", start: dayAt(0, "17:00"), kind: "due" },
+    { id: "7bacca1b", title: "Team call", start: dayAt(1, "09:30"), end: dayAt(1, "10:00"), repeat: "every week on mon, wed" },
+    { id: "20fdcab2", title: "Tele health", start: dayAt(3, "14:00"), end: dayAt(3, "15:00") },
+    { id: "b4", title: "Write the restic service", start: dayAt(3), kind: "due", allDay: true },
+    { id: "d3cf444d", title: "Dentist", start: dayAt(6, "10:00"), end: dayAt(6, "10:45"), location: "Main St Dental" },
+  ] },
+  { kind: "agenda", id: "ag-empty", from: dayAt(1), days: 1, entries: [] },
+  { kind: "action", id: "ac-event", label: "Adding an event", doneLabel: "Added an event", state: "done", tool: "planner",
+    args: ["event", "add", "Dentist", "--at", "fri 10:00", "--for", "45m", "--where", "Main St Dental", "--remind", "1h"], ms: 380, auditId: "a-903", undo: "planner undo a6898ee6",
+    card: { kind: "event", id: "ac-event-ev", events: [{ id: "d3cf444d", title: "Dentist", start: dayAt(6, "10:00"), end: dayAt(6, "10:45"), location: "Main St Dental", reminders: [60] }] } },
 
   { kind: "build", id: "build-running", job: "ea722c2c", label: "Building the system", state: "running", startedAt: new Date(Date.now() - 74_000).toISOString(),
     steps: [
