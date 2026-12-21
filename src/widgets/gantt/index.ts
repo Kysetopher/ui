@@ -8,6 +8,7 @@ export { GanttNonWorkingTime, type GanttNonWorkingTimeProps } from "./gantt-nonw
 export { GanttTodayLine, type GanttTodayLineProps } from "./gantt-today-line";
 export { GanttDependencies, type GanttDependenciesProps } from "./gantt-dependencies";
 export { GanttTaskBar, GanttBaselineBar, GanttSummaryBar, GanttMilestone, GanttSlackTail, GanttRowBar } from "./gantt-bars";
+export { GanttLinkHandle } from "./gantt-link";
 export { GanttLegend, DEFAULT_GANTT_LEGEND, type GanttLegendItem } from "./gantt-legend";
 export { GanttZoomControls, type GanttZoomControlsProps } from "./gantt-zoom-controls";
 export { useGanttZoom, type GanttZoomOptions } from "./use-gantt-zoom";

@@ -84,3 +84,19 @@ export type GanttColumn = {
   align?: "left" | "right" | "center";
   render: (row: GanttRow) => ReactNode;
 };
+
+/** What dragging on the chart changes. The Gantt only reports the gesture (raw times, in the chart's own time axis); the
+ * app snaps it to working time, saves it and reschedules. A bar is draggable only for the callbacks given. */
+export type GanttEditing = {
+  /** The bar (or its start) dragged: where its start was dropped. The length stays. */
+  onBarMove?: (row: GanttRow, start: Date) => void | Promise<void>;
+  /** The bar's right edge dragged: where its end was dropped. */
+  onBarResize?: (row: GanttRow, end: Date) => void | Promise<void>;
+  /** A bar's link handle (at its end) dropped on another row. FS: dropped on the left half of its bar; FF: on the right
+   * half. The app refuses what can't be linked (a summary, a loop) with its own message. */
+  onLink?: (from: GanttRow, to: GanttRow, type: GanttLinkType) => void | Promise<void>;
+  /** Whether a row's bar may be dragged at all (default: not a summary, not done). */
+  canEdit?: (row: GanttRow) => boolean;
+  /** Set by the Gantt (not by the app): a row by its task id, for a link dropped on it. */
+  rowById?: (id: string) => GanttRow | undefined;
+};

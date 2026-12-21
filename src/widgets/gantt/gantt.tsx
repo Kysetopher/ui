@@ -12,7 +12,7 @@ import { GanttZoomControls } from "./gantt-zoom-controls";
 import { createScale, isWeekend, rangeOf, toDate } from "./time-scale";
 import { useGanttZoom } from "./use-gantt-zoom";
 import { useTaskTree, type TaskTreeOptions } from "./use-task-tree";
-import type { GanttColumn, GanttDate, GanttDependency, GanttRow as Row, GanttTask } from "./types";
+import type { GanttColumn, GanttDate, GanttDependency, GanttEditing, GanttRow as Row, GanttTask } from "./types";
 
 export type GanttProps = TaskTreeOptions & {
   tasks: GanttTask[];
@@ -32,6 +32,9 @@ export type GanttProps = TaskTreeOptions & {
   renderParentMark?: (row: Row) => ReactNode;
   /** Right-click on a row (name or bar): open your own menu at `e.clientX/Y`. */
   onTaskContextMenu?: (row: Row, e: MouseEvent) => void;
+  /** Dragging on the chart: a bar (or its start) to move it, its right edge to set its length, the handle at its end
+   * onto another row to link them. The Gantt reports the gesture; the app snaps, saves and reschedules. */
+  editing?: GanttEditing;
   /** Left side of the toolbar (title, legend). The right side holds the zoom controls. `toolbar={false}` hides it. */
   toolbar?: ReactNode | false;
   /** Shown instead of the chart when there are no tasks. */
@@ -72,7 +75,7 @@ export type GanttProps = TaskTreeOptions & {
 };
 
 /** A Gantt chart: task tree on the left, bars on a zoomable time axis, dependency arrows, today line.
- * Fills its parent; the body scrolls both ways with the task list and the dates pinned. Data only, no editing:
+ * Fills its parent; the body scrolls both ways with the task list and the dates pinned. Data only: dragging bars only reports gestures (`editing`);
  * the app maps its own model to tasks and handles `onTaskClick` (and `onStatusClick`, `onTaskContextMenu`). */
 export function Gantt({
   tasks,
@@ -82,6 +85,7 @@ export function Gantt({
   onStatusClick,
   renderParentMark,
   onTaskContextMenu,
+  editing,
   toolbar,
   empty,
   startDate,
@@ -122,6 +126,8 @@ export function Gantt({
     }
     return { tops, bands, bodyHeight: y };
   }, [rows, rowHeight]);
+  const rowById = useMemo(() => new Map(rows.map((r) => [r.task.id, r])), [rows]);
+  const editingWired = useMemo(() => (editing ? { ...editing, rowById: (id: string) => rowById.get(id) } : undefined), [editing, rowById]);
   const [listWidth, setListWidth] = useState(listWidthProp);
   useEffect(() => setListWidth(listWidthProp), [listWidthProp]);
   // the details pane: room for every column unless the app (the user, earlier) chose a width
@@ -242,6 +248,7 @@ export function Gantt({
                 onStatusClick={onStatusClick}
                 renderParentMark={renderParentMark}
                 onTaskContextMenu={onTaskContextMenu}
+                editing={editingWired}
                 dataDate={dataDate ?? (today || now)}
               />
             ))}
