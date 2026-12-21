@@ -26,9 +26,12 @@ export function ScreenShell({ background, logo, children, footerStart, footerEnd
   return (
     <div data-slot="screen-shell" className={cn("relative isolate flex h-full w-full flex-col overflow-hidden bg-background text-foreground", className)}>
       {background && <div aria-hidden className="absolute inset-0 -z-10">{background}<div className="absolute inset-0 bg-background/70" /></div>}
-      <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-6 py-8">
-        {logo && <div className="flex shrink-0 items-center justify-center">{logo}</div>}
-        <div className="w-full max-w-sm">{children}</div>
+      <main className="flex min-h-0 flex-1 overflow-y-auto px-6 py-6">
+        {/* m-auto centres when there is room and scrolls from the top when there is not (a small VM window) */}
+        <div className="m-auto flex w-full max-w-sm flex-col items-center gap-8">
+          {logo && <div className="flex shrink-0 items-center justify-center">{logo}</div>}
+          <div className="w-full">{children}</div>
+        </div>
       </main>
       {(footerStart || footerEnd) && (
         <footer className="flex shrink-0 items-end justify-between gap-4 px-6 pb-6">
