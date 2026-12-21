@@ -34,6 +34,10 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   and goes back, with "Couldn't save that", if it rejects. `TaskStatusButton` is the checkbox alone (the Gantt uses it).
   `TaskItemData` is plain JSON; `taskRollup` / `taskStatusOf` work on it. `PriorityBadge` / `PriorityMark`: a priority
   (0…1) as its tier's chevron stack.
+  A task's `run` (TaskRun: model, account, working / waiting / idle, since, its latest steps) makes it live: TaskItem opens
+  `TaskRunPanel` under the title (`TaskAgentChip` "Opus 5.5 · Kyser", how long, the last three steps with the newest
+  sliding in; a build's steps and `TaskBuildBar`, five parts filled by Nix's counts); the Gantt gives the row a two-line
+  band (`TASK_RUN_BAND`) and moves the rows below down. `modelName("claude-opus-5-5")` → "Opus 5.5".
 - `@chris/ui/calendar`, `@chris/ui/markdown`: calendar views and pickers; the Markdown renderer. Their libraries are optional peers, so an app that uses one installs it: `date-fns` for calendar, `react-markdown` + `remark-gfm` for markdown.
 - `@chris/ui/chat`: chat log, messages, composer, suggestions, choices, diff review, plan card. No backend: the app supplies messages and `onSend`.
 - `@chris/ui/agent`: agent cards, what an agent attaches to a reply: `approval` (plan, tier, Approve/Deny, time left),
