@@ -26,15 +26,16 @@ export const REF_MIME = "application/x-ui-ref+json";
 
 /** The kinds the text form is parsed for (so `https://…` or `note: …` in a paste aren't read as refs). Add yours
  * with `registerRefKind`. */
-const KINDS = new Set(["task", "event", "project"]);
+const KINDS = new Set(["task", "event", "project", "model", "session", "build", "commit", "generation", "file", "media", "service"]);
 
 export function registerRefKind(kind: string) {
   if (!/^[a-z][a-z0-9-]*$/.test(kind)) throw new Error(`A ref kind is a lower-case word: ${kind}`);
   KINDS.add(kind);
 }
 
-// an id that needs no escaping in the text form; anything else is percent-encoded
-const ID = /^[A-Za-z0-9][\w.@-]*$/;
+// an id that needs no escaping in the text form (a model's "qwen3:8b", a commit's "system@15b3555", a file's path);
+// anything else is percent-encoded. It ends in a letter or digit, so a sentence's full stop isn't taken in.
+const ID = /^[A-Za-z0-9/~](?:[\w.@:/~-]*[A-Za-z0-9_])?$/;
 
 /** A ref as text: `task:5b54b2db "Title"` (the title's own double quotes become single ones). */
 export function refText(ref: DragRef): string {
@@ -47,7 +48,7 @@ export function refText(ref: DragRef): string {
 export function parseRefs(text: string, kinds?: readonly string[]): DragRef[] {
   const known = kinds ? new Set(kinds) : KINDS;
   const out: DragRef[] = [];
-  for (const m of text.matchAll(/(?<![\w/])([a-z][a-z0-9-]*):([A-Za-z0-9%][\w.@%-]*)(?: "([^"\n]*)")?/g)) {
+  for (const m of text.matchAll(/(?<![\w/])([a-z][a-z0-9-]*):([A-Za-z0-9%/~](?:[\w.@%:/~-]*[A-Za-z0-9_%])?)(?: "([^"\n]*)")?/g)) {
     if (!known.has(m[1])) continue;
     let id = m[2];
     try {
@@ -60,10 +61,38 @@ export function parseRefs(text: string, kinds?: readonly string[]): DragRef[] {
   return out;
 }
 
+/** A text cut at its refs: strings between, refs where they were. */
+export function splitRefs(text: string, kinds?: readonly string[]): (string | DragRef)[] {
+  const refs = parseRefs(text, kinds);
+  if (!refs.length) return [text];
+  const out: (string | DragRef)[] = [];
+  let at = 0;
+  for (const r of refs) {
+    // find this ref's text: with its title, or bare
+    const full = refText(r);
+    let i = text.indexOf(full, at);
+    let len = full.length;
+    if (i < 0) {
+      const bare = refText({ kind: r.kind, id: r.id });
+      i = text.indexOf(bare, at);
+      len = bare.length;
+    }
+    if (i < 0) continue;
+    if (i > at) out.push(text.slice(at, i));
+    out.push(r);
+    at = i + len;
+  }
+  if (at < text.length) out.push(text.slice(at));
+  return out;
+}
+
 /** Put refs on a drag (both forms). */
 export function setDragRefs(dt: DataTransfer, refs: readonly DragRef[]) {
   dt.setData(REF_MIME, JSON.stringify(refs));
   dt.setData("text/plain", refs.map(refText).join("\n"));
+  // a file or a picture also goes as the file itself (a file manager, a browser upload, Discord take that)
+  const files = refs.filter((r) => (r.kind === "file" || r.kind === "media") && r.id.startsWith("/")).map((r) => `file://${encodeURI(r.id)}`);
+  if (files.length) dt.setData("text/uri-list", files.join("\r\n"));
   dt.effectAllowed = "copyLink";
 }
 

@@ -9,6 +9,8 @@ import { cn } from "../../lib/cn";
 import { AnimatedIcon, Icon } from "./icon";
 import { isBuildActive, taskStatusLabel, type TaskStatus } from "./task-status";
 import { BUILD_STEPS, TASK_RUN_BAND, buildFraction, buildStepOf, elapsedText, isRunLive, modelName, taskRunText, type TaskActivity, type TaskRun } from "./task-data";
+import { dragRefProps } from "../../lib/drag-ref";
+import { sessionFromRun, sessionRef } from "./session-data";
 
 /** Seconds ticking while `on` (null when off): for elapsed times. */
 function useNow(on: boolean): number | null {
@@ -33,7 +35,7 @@ export type TaskAgentChipProps = {
 export function TaskAgentChip({ run, compact, className }: TaskAgentChipProps) {
   const model = modelName(run.model) || "Agent";
   return (
-    <span className={cn("flex min-w-0 items-center gap-1 text-xs text-muted-foreground", className)} title={taskRunText(run)}>
+    <span {...(run.session ? dragRefProps(sessionRef(sessionFromRun(run)!)) : {})} className={cn("flex min-w-0 items-center gap-1 text-xs text-muted-foreground", className)} title={taskRunText(run)}>
       <Icon name="bot" size="sm" className="shrink-0" />
       <span className="truncate text-foreground/80">{model}</span>
       {!compact && run.account && (

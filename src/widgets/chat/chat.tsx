@@ -4,7 +4,8 @@ import { getIcon } from "@iconify/react";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../primitives/action/button";
 import { cn } from "../../lib/cn";
-import { refText, type DragRef } from "../../lib/drag-ref";
+import { parseRefs, refText, type DragRef } from "../../lib/drag-ref";
+import { RefChip } from "../../refs/ref-chip";
 import { useRefDrop } from "../../lib/use-ref-drop";
 import { Badge } from "../../primitives/display/badge";
 import { Icon } from "../../primitives/display/icon";
@@ -241,6 +242,8 @@ export type ChatComposerProps = {
   /** Something dragged in (a task, an event: lib/drag-ref) carries refs. Without it, their text goes in the message
    * (`task:5b54b2db "Title"`) where it's dropped; with it, the app takes them (as attachments, say). */
   onDropRefs?: (refs: DragRef[]) => void;
+  /** The refs in the text shown as chips over the field (hover: what it is; ✕ takes it out). Default true. */
+  refChips?: boolean;
   className?: string;
 } & Pick<ComponentProps<"textarea">, "onSelect" | "role" | "aria-expanded" | "aria-controls" | "aria-activedescendant" | "aria-autocomplete">;
 
@@ -248,7 +251,7 @@ export type ChatComposerProps = {
  * The message box. It grows with its text to a cap and then scrolls; Enter sends, Shift+Enter is a new line,
  * and Enter never sends mid-IME-composition. It sits outside the log, so it is always visible.
  */
-export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLength, value, onValueChange, onKeyDown, above, textareaRef, onDropRefs, className, ...aria }: ChatComposerProps) {
+export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLength, value, onValueChange, onKeyDown, above, textareaRef, onDropRefs, refChips = true, className, ...aria }: ChatComposerProps) {
   const [own, setOwn] = useState("");
   const text = value ?? own;
   const setText = (v: string) => (onValueChange ? onValueChange(v) : setOwn(v), value === undefined && setOwn(v));
@@ -259,16 +262,28 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
     setText("");
   };
 
+  // what dropped refs carried (a task's status, a model's windows), so their chips show it: the text only has ids
+  const [dropped, setDropped] = useState<Record<string, DragRef>>({});
   // a drop on the field itself inserts the text where it lands (the browser does that); one beside it goes at the end
   const drop = useRefDrop({
     passThrough: true,
     onDrop: (refs, event) => {
+      setDropped((d) => ({ ...d, ...Object.fromEntries(refs.filter((r) => r.data).map((r) => [`${r.kind}:${r.id}`, r])) }));
       if (onDropRefs) return event.preventDefault(), onDropRefs(refs);
       if (event.target instanceof HTMLTextAreaElement) return;
       event.preventDefault();
       setText(`${text}${text && !/\s$/.test(text) ? " " : ""}${refs.map(refText).join(" ")} `);
     },
   });
+
+  // the refs in it stay as text (what the agent reads); over the field they show as what they are
+  const refs = refChips ? parseRefs(text) : [];
+  const removeRef = (ref: DragRef) => {
+    for (const t of [refText(ref), refText({ kind: ref.kind, id: ref.id })]) {
+      const i = text.indexOf(t);
+      if (i >= 0) return setText((text.slice(0, i) + text.slice(i + t.length)).replace(/ {2,}/g, " ").replace(/^ /, ""));
+    }
+  };
 
   const left = maxLength ? maxLength - text.length : Infinity;
   const nearLimit = left <= 50;
@@ -283,6 +298,11 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
       }}
     >
       {above}
+      {refs.length > 0 && (
+        <div className="mb-2 flex flex-wrap gap-1.5" aria-label="In this message">
+          {refs.map((ref, i) => <RefChip key={`${ref.kind}:${ref.id}:${i}`} value={dropped[`${ref.kind}:${ref.id}`] ?? ref} onRemove={() => removeRef(ref)} />)}
+        </div>
+      )}
       {nearLimit && (
         <div role="status" aria-live="polite" className={cn("pointer-events-none absolute bottom-full right-6 rounded-t-md bg-secondary px-3 py-1 text-xs", left === 0 ? "text-destructive" : "text-muted-foreground")}>
           {left} characters remaining

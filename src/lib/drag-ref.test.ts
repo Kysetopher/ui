@@ -21,3 +21,18 @@ test("drag data: JSON first, text as fallback", () => {
   store.delete(REF_MIME);
   assert.deepEqual(readDragRefs(dt), [{ kind: "task", id: "1", title: "T" }]);
 });
+
+test("ids with colons and slashes; a full stop after one isn't part of it", () => {
+  assert.equal(refText({ kind: "model", id: "qwen3:8b" }), "model:qwen3:8b");
+  assert.deepEqual(parseRefs("use model:qwen3:8b. Then commit:system@15b3555, and model:hf.co/u/Name-GGUF:Q4"), [
+    { kind: "model", id: "qwen3:8b" },
+    { kind: "commit", id: "system@15b3555" },
+    { kind: "model", id: "hf.co/u/Name-GGUF:Q4" },
+  ]);
+});
+
+test("a file's path is its id", () => {
+  assert.equal(refText({ kind: "file", id: "/home/chris/Pictures/a b.png" }), "file:%2Fhome%2Fchris%2FPictures%2Fa%20b.png");
+  assert.equal(refText({ kind: "file", id: "~/Pictures/shot.png", title: "shot.png" }), 'file:~/Pictures/shot.png "shot.png"');
+  assert.deepEqual(parseRefs("see file:/home/chris/x.png."), [{ kind: "file", id: "/home/chris/x.png" }]);
+});

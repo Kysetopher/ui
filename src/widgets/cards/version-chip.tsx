@@ -46,7 +46,7 @@ export function versionReference(v: BuildVersion): ReferenceRecord {
 /** A build number as a chip; hovering it shows that version's card (when, why, what changed, the commits). */
 export function VersionChip({ version, className, children }: { version: BuildVersion; className?: string; children?: ReactNode }) {
   // a custom trigger (a dot, a shape) opens the same card
-  return <ReferenceChip reference={versionReference(version)} showFavicon={false} className={className}>{children}</ReferenceChip>;
+  return <ReferenceChip reference={versionReference(version)} showFavicon={false} className={className} dragRef={{ kind: "generation", id: String(version.number), title: `Version ${version.number}`, data: version }}>{children}</ReferenceChip>;
 }
 
 // ---- from the build service's record of system versions (`sysbuild generations --json`)

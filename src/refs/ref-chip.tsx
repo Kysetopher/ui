@@ -1,0 +1,106 @@
+"use client";
+
+// Any ref drawn from just its kind and id: a chip with a small card on hover (RefChip), a row (RefRow), running text
+// with its refs as chips (RefText). An app's RefProvider says how to open one and how to fetch what a bare
+// `task:5b54b2db` doesn't carry.
+
+import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from "react";
+import { cn } from "../lib/cn";
+import { dragRefProps, splitRefs, type DragRef } from "../lib/drag-ref";
+import { Badge } from "../primitives/display/badge";
+import { Icon } from "../primitives/display/icon";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "../primitives/overlay/hover-card";
+import { ReferenceCard } from "../widgets/cards/reference-chip";
+import { kindOf, refData } from "./kinds";
+
+type RefContext = {
+  /** Open it (in its app). Without it a chip only shows its card. */
+  onOpen?: (ref: DragRef) => void;
+  /** Fetch the data of a ref that came without it (dropped as text, named in a reply). */
+  resolve?: (ref: DragRef) => Promise<unknown | null>;
+};
+
+const Ctx = createContext<RefContext>({});
+
+/** How refs open and where their data comes from, for every RefChip / RefRow / RefText inside. */
+export function RefProvider({ onOpen, resolve, children }: RefContext & { children: ReactNode }) {
+  return <Ctx.Provider value={{ onOpen, resolve }}>{children}</Ctx.Provider>;
+}
+
+const cache = new Map<string, Promise<unknown | null>>();
+
+/** A ref's data: what it carries, else what the provider's `resolve` fetches (once per kind:id). */
+export function useRefData(value: DragRef): unknown {
+  const { resolve } = useContext(Ctx);
+  const own = refData(value);
+  const [fetched, setFetched] = useState<unknown>(null);
+  const key = `${value.kind}:${value.id}`;
+  const needs = !value.data && !!resolve;
+  useEffect(() => {
+    if (!needs) return;
+    let live = true;
+    if (!cache.has(key)) cache.set(key, resolve!(value).catch(() => null));
+    void cache.get(key)!.then((d) => live && setFetched(d));
+    return () => void (live = false);
+  }, [key, needs]); // eslint-disable-line react-hooks/exhaustive-deps
+  return fetched ? refData({ ...value, data: fetched }) : own;
+}
+
+export type RefChipProps = {
+  value: DragRef;
+  /** Shows an ✕ that calls this (a ref in the message box). */
+  onRemove?: () => void;
+  className?: string;
+};
+
+/** Any ref as an inline chip: its kind's look (a task's status, a model's name), its small card on hover, a click
+ *  opens it (RefProvider), and it drags as itself. */
+export function RefChip({ value, onRemove, className }: RefChipProps) {
+  const { onOpen } = useContext(Ctx);
+  const def = kindOf(value.kind);
+  const data = useRefData(value);
+  const Chip = def.chip;
+  const tip = def.tip(data, value);
+  return (
+    <HoverCard openDelay={250} closeDelay={80}>
+      <HoverCardTrigger asChild>
+        <Badge
+          size="md"
+          interactive
+          onClick={onOpen ? () => onOpen(value) : undefined}
+          onRemove={onRemove}
+          removeLabel={`Remove ${value.title ?? value.id}`}
+          aria-label={`${def.noun}: ${value.title ?? value.id}`}
+          className={cn("max-w-[18rem] gap-1 align-middle text-foreground", className)}
+          {...dragRefProps({ ...value, title: value.title ?? tip.title, data: value.data ?? data ?? undefined })}
+        >
+          {Chip ? <Chip data={data} value={value} /> : (
+            <>
+              <Icon name={def.icon} size="sm" />
+              <span className="truncate">{value.title ?? value.id}</span>
+            </>
+          )}
+        </Badge>
+      </HoverCardTrigger>
+      <HoverCardContent side="bottom" className="w-72 max-w-[90vw] border-0 bg-transparent p-0 shadow-none">
+        <ReferenceCard reference={tip} showFavicon={false} className="shadow-popup" />
+      </HoverCardContent>
+    </HoverCard>
+  );
+}
+
+/** Any ref as a list row: its kind's row (a TaskItem, a ModelRow), or its chip when it has none or no data yet. */
+export function RefRow({ value, className }: { value: DragRef; className?: string }) {
+  const def = kindOf(value.kind);
+  const data = useRefData(value);
+  const Row = def.row;
+  if (!Row || !data) return <div className={className}><RefChip value={value} /></div>;
+  return <div {...dragRefProps(value)} className={className}><Row data={data} value={value} /></div>;
+}
+
+/** Text with its refs (`task:5b54b2db "Title"`) drawn as chips; the rest as it is. */
+export function RefText({ children, kinds }: { children: string; kinds?: readonly string[] }) {
+  const parts = splitRefs(children, kinds);
+  if (parts.length === 1 && typeof parts[0] === "string") return <>{children}</>;
+  return <>{parts.map((p, i) => (typeof p === "string" ? <Fragment key={i}>{p}</Fragment> : <RefChip key={i} value={p} />))}</>;
+}

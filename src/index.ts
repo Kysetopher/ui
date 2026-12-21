@@ -33,6 +33,12 @@ export { tableCellClass, tableHeadClass, tableRowClass } from "./primitives/disp
 export { useRowSelection } from "./lib/selection";
 export { REF_MIME, dragRefProps, hasDragRefs, parseRefs, readDragRefs, refText, registerRefKind, setDragRefs, type DragRef, type DragRefSource } from "./lib/drag-ref";
 export { useRefDrop, type RefDropOptions } from "./lib/use-ref-drop";
+export { splitRefs } from "./lib/drag-ref";
+export { buildFromJob, defineKind, kindOf, refData, type BuildJob, type FileRef, type KindDef, type KindViewProps, type MediaRef, type ServiceRef, type SysbuildJobRecord } from "./refs/kinds";
+export { RefChip, RefProvider, RefRow, RefText, useRefData, type RefChipProps } from "./refs/ref-chip";
+export { ModelChip, ModelRow, UsageRing, shortTime, windowText, type ModelChipProps } from "./primitives/display/model-chip";
+export { modelFromCloud, modelFromSurface, modelFullest, modelLabel, modelRef, modelWhere, type CloudModelRecord, type ModelData, type ModelWindow, type UsageSurfaceRecord } from "./primitives/display/model-data";
+export { sessionFromLive, sessionFromRun, sessionLabel, sessionRef, sessionWhere, type LiveSessionRecord, type SessionData } from "./primitives/display/session-data";
 export { selectByClick, type ClickModifiers, type ClickSelection } from "./lib/select-by-click";
 export { ScrollArea, type ScrollAreaHandle } from "./primitives/scroll/scroll-area";
 export { Slider, RangeSlider, type SliderProps, type RangeSliderProps } from "./primitives/form/slider";
@@ -91,7 +97,7 @@ export { BUILD_STEPS, TASK_RUN_BAND, buildFraction, buildStepOf, elapsedText, is
 export { TaskAgentChip, TaskBuildBar, TaskBuildSteps, TaskRunPanel, type TaskAgentChipProps, type TaskRunPanelProps } from "./primitives/display/task-run";
 export { Outline, OutlineIcon, OutlineItem, OutlineList, type OutlineEntry, type OutlineItemProps, type OutlineListProps, type OutlineProps } from "./primitives/display/outline";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
-export { CommitChip, type CommitInfo } from "./widgets/cards/commit-chip";
+export { CommitChip, commitRef, commitReference, type CommitInfo } from "./widgets/cards/commit-chip";
 export { VersionChip, versionReference, generationChanges, generationVersion, type BuildVersion, type GenerationRecord } from "./widgets/cards/version-chip";
 export { ScrollableCard, type ScrollableCardProps } from "./widgets/cards/scrollable-card";
 export { SearchCard, type SearchCardProps } from "./widgets/cards/search-card";

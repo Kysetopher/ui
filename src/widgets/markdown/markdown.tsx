@@ -7,6 +7,8 @@ import { cn } from "../../lib/cn";
 import { Icon } from "../../primitives/display/icon";
 import { ScrollArea } from "../../primitives/scroll/scroll-area";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
+import { parseRefs, splitRefs } from "../../lib/drag-ref";
+import { RefChip } from "../../refs/ref-chip";
 
 /** Absolute paths: /a/b/c.ext or C:\a\b\c.ext (at least two segments). */
 const FILE_PATH = /(?:\/(?:[a-zA-Z0-9._-]+\/)+[a-zA-Z0-9._-]+)|(?:[A-Za-z]:[/\\](?:[^\s:*?"<>|]+[/\\])*[^\s:*?"<>|]+)/g;
@@ -22,7 +24,18 @@ export type MarkdownProps = {
   onSaveCodeAsFile?: (code: string, language: string) => void;
   /** Render file paths found in running text as something richer (a card, a link). Return null to leave plain. */
   renderFilePath?: (path: string) => ReactNode | null;
+  /** Refs in running text (`task:5b54b2db "Title"`, `model:qwen3:8b`) drawn as chips with their hover card. Default true. */
+  refs?: boolean;
 };
+
+/** The refs in running text as chips (a string child at a time; code spans and links are left alone). */
+function withRefs(children: ReactNode, on: boolean): ReactNode {
+  if (!on) return children;
+  return Children.map(children, (child, i) => {
+    if (typeof child !== "string" || !child.includes(":") || !parseRefs(child).length) return child;
+    return <>{splitRefs(child).map((p, j) => (typeof p === "string" ? <Fragment key={`${i}-${j}`}>{p}</Fragment> : <RefChip key={`${i}-${j}`} value={p} />))}</>;
+  });
+}
 
 function withFilePaths(children: ReactNode, render?: (path: string) => ReactNode | null): ReactNode {
   if (!render) return children;
@@ -93,10 +106,11 @@ const textOf = (node: ReactNode): string => (typeof node === "string" ? node : A
  * Markdown in the system's own type styles (GitHub-flavoured: tables, task lists, strikethrough).
  * Streams fine (re-render with the growing string). Links, code-block actions and file-path rendering are hooks for the host app.
  */
-export function Markdown({ children, className, onLinkClick, onApplyCode, onSaveCodeAsFile, renderFilePath }: MarkdownProps) {
+export function Markdown({ children, className, onLinkClick, onApplyCode, onSaveCodeAsFile, renderFilePath, refs = true }: MarkdownProps) {
+  const inline = (c: ReactNode) => withFilePaths(withRefs(c, refs), renderFilePath);
   const text = (Tag: "p" | "td", cls?: string) =>
     function T({ node: _n, children: c, ...p }: ComponentProps<typeof Tag> & { node?: unknown }) {
-      return <Tag {...(p as object)} className={cls}>{withFilePaths(c, renderFilePath)}</Tag>;
+      return <Tag {...(p as object)} className={cls}>{inline(c)}</Tag>;
     };
   return (
     <div className={cn("min-w-0 whitespace-normal text-sm leading-relaxed [overflow-wrap:anywhere]", "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0", className)}>
@@ -120,7 +134,7 @@ export function Markdown({ children, className, onLinkClick, onApplyCode, onSave
                 sub={sub.length ? <>{sub}</> : undefined}
                 marker={box ? <Icon name={checked ? "circle-check" : "circle"} size="sm" aria-label={checked ? "Done" : "Not done"} /> : undefined}
               >
-                {checked ? <span className="text-muted-foreground line-through">{withFilePaths(rest, renderFilePath)}</span> : withFilePaths(rest, renderFilePath)}
+                {checked ? <span className="text-muted-foreground line-through">{inline(rest)}</span> : inline(rest)}
               </OutlineItem>
             );
           },

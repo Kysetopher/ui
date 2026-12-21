@@ -97,6 +97,29 @@ deadline → `task:<id>`, or `null`: not draggable). Anything else: spread `drag
 A drop target uses `useRefDrop({ onDrop })` (`over` for its highlight). `ChatComposer` is one: a ref dropped on the
 field goes in where it lands, beside it at the end; `onDropRefs` takes them instead (as attachments).
 
+### Kinds: one look per thing, everywhere
+Every ref has a **kind** (`src/refs/kinds.tsx`) that says how it looks: a chip inline, a small card on hovering it,
+a row in a list. `<RefChip value={ref} />` draws any of them from just `kind:id` (plus its data when it has it);
+`<RefRow>` a list row; `<RefText>` running text with its refs as chips. `Markdown` (so agent replies) and
+`ChatComposer` (the refs in a message, over the field, ✕ to take one out) draw them on their own. `RefProvider
+onOpen resolve` says how a click opens one and how to fetch what a bare id doesn't carry. `defineKind` adds a kind
+or restyles one.
+
+| kind | id | data (what Settings and the agent already use) |
+|---|---|---|
+| `task` / `project` | planner id | `TaskItemData` (a project: with `children` or `rollup`) |
+| `event` | event id | `EventItemData` |
+| `model` | usage surface (`claude:cli:kyser`, `local:qwen3:8b`, `groq:openai/gpt-oss-120b`) or a model id | `ModelData`; `modelFromSurface` (usage now / Settings → Usage), `modelFromCloud` (the agent's cloud counts) |
+| `session` | transcript uuid, `thread:nocap`, a conversation id | `SessionData` (= TaskRun + id, title, task); `sessionFromLive` (`usage live --json`), `sessionFromRun` |
+| `build` | sysbuild job id | `BuildJob`; `buildFromJob` (`sysbuild log --json`); a live bar while it builds |
+| `commit` | `repo@sha` (`system@15b3555`) | `CommitInfo` (`commitRef`) |
+| `generation` | its number | `BuildVersion` |
+| `file` / `media` | the absolute path | `FileRef` / `MediaRef` (a thumbnail); their drags also carry the file (`text/uri-list`) |
+| `service` | unit name (`agentd`) | `ServiceRef` (a state dot) |
+
+Draggable as such already: TaskItem, EventItem, calendar chips, CommitChip, VersionChip, the task's agent chip (its
+session), and the agent's usage, files, media, service and build cards.
+
 ## Next.js (server components)
 The library works in Next.js (App Router) as well as in the Vite apps. Next.js compiles it like its own code:
 ```ts

@@ -19,6 +19,9 @@ import { BarChart } from "../../charts/bar-chart";
 import { DiffView } from "../chat/diff";
 import { TaskItem, TaskStatusButton, TaskTree } from "../../primitives/display/task-item";
 import { EventItem } from "../../primitives/display/event-item";
+import { UsageRing } from "../../primitives/display/model-chip";
+import { modelFromSurface, modelRef } from "../../primitives/display/model-data";
+import { dragRefProps } from "../../lib/drag-ref";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
@@ -326,7 +329,7 @@ export function BuildCardView({ card: c, onAction, className }: CardProps<BuildC
   const answer = (value: string) => onAction?.({ type: "answer", id: c.id, value });
   const fold = (open: boolean) => cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0");
   return (
-    <div className={cn("min-w-0 text-sm leading-relaxed", className)} aria-busy={live} aria-live="polite">
+    <div {...dragRefProps({ kind: "build", id: c.job, title: label, data: { job: c.job, label: c.label, state: c.state, detail: c.detail, progress: c.progress, doneLabel: c.doneLabel, generation: c.generation, startedAt: c.startedAt, finishedAt: c.finishedAt } })} className={cn("min-w-0 text-sm leading-relaxed", className)} aria-busy={live} aria-live="polite">
       <div className="flex min-w-0 items-start gap-2">
         <span className={cn(oneLine, "grid")}>
           <span className={cn(fade, "flex", shown(live), !live && "scale-50")}>
@@ -617,7 +620,7 @@ export function FilesCardView({ card: c, onAction, className }: CardProps<FilesC
         const was = f.from && baseName(f.from) !== name ? baseName(f.from) : null;
         const moved = f.from && folderOf(f.from) !== folderOf(f.path) ? tilde(folderOf(f.from)) : null;
         return (
-          <div key={f.path} className="group flex min-w-0 items-center gap-2 rounded-sm border border-border bg-card px-2 py-1">
+          <div key={f.path} {...dragRefProps({ kind: "file", id: f.path, title: name, data: f })} className="group flex min-w-0 items-center gap-2 rounded-sm border border-border bg-card px-2 py-1">
             <Icon name={fileIcon(f)} size="sm" className="shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               <span className={cn("block truncate", f.trashed && "text-muted-foreground line-through")} title={f.path}>{name}</span>
@@ -675,7 +678,7 @@ export function ServiceCardView({ card: c, onAction, className }: CardProps<Serv
   ].filter(Boolean).join(" · ");
   const logs = c.logs?.slice(-8) ?? [];
   return (
-    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+    <div {...dragRefProps({ kind: "service", id: c.name, title: c.name, data: { name: c.name, scope: c.scope, description: c.description, state: c.state, since: c.since, pid: c.pid, memory: c.memory } })} className={cn("min-w-0 text-sm leading-relaxed", className)}>
       <Line
         icon="server"
         iconClass={c.state === "failed" ? "text-bad" : undefined}
@@ -871,7 +874,7 @@ export function MediaCardView({ card: c, onAction, className }: CardProps<MediaC
     c.of ?? null,
   ].filter(Boolean).join(" · ");
   return (
-    <div className={cn("flex min-w-0 max-w-sm flex-col gap-2 rounded-sm border border-border bg-card p-2 text-sm", className)}>
+    <div {...(c.path ? dragRefProps({ kind: "media", id: c.path, title: name, data: { path: c.path, media: c.media, thumb: c.thumb, width: c.width, height: c.height, size: c.size, seconds: c.seconds, of: c.of } }) : {})} className={cn("flex min-w-0 max-w-sm flex-col gap-2 rounded-sm border border-border bg-card p-2 text-sm", className)}>
       {c.thumb && (
         <button type="button" className="relative self-start" title={`Open ${name}`} disabled={!c.path || !onAction} onClick={() => c.path && open("file", c.path)}>
           <img src={c.thumb} alt={name} className="max-h-40 max-w-full rounded-sm border border-border object-contain" />
@@ -930,23 +933,6 @@ export function QuoteCardView({ card: c, className }: CardProps<QuoteCard>) {
   );
 }
 
-/** How full a window is, as a ring: the track, the used part, the window's name under it. */
-function Ring({ w }: { w: UsageWindow }) {
-  const pct = Math.min(100, Math.max(0, w.pct ?? 0));
-  const r = 7;
-  const len = 2 * Math.PI * r;
-  const resets = w.resets ? `resets ${w.estimated ? "~" : ""}${timeOf(new Date(w.resets))}` : "";
-  return (
-    <span className="flex flex-col items-center" title={`${w.window}: ${Math.round(pct)}% used${w.used !== undefined && w.total ? ` (${w.used} of ${w.total} ${w.unit ?? ""})` : ""}${resets ? ` · ${resets}` : ""}`}>
-      <svg viewBox="0 0 18 18" className={cn("size-5 -rotate-90", pct >= 95 ? "text-bad" : pct >= 80 ? "text-warn" : "text-foreground")} aria-hidden>
-        <circle cx="9" cy="9" r={r} fill="none" strokeWidth="2.5" className="stroke-border" />
-        <circle cx="9" cy="9" r={r} fill="none" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" strokeDasharray={`${(pct / 100) * len} ${len}`} />
-      </svg>
-      <span className="text-[0.625rem] leading-tight text-muted-foreground">{w.window}</span>
-    </span>
-  );
-}
-
 const USAGE_KIND_ORDER = ["claude", "free cloud", "local"];
 const surfaceName = (u: { surface: string; kind?: string; account?: string | null }) => {
   const [, a, b] = u.surface.split(":");
@@ -978,11 +964,11 @@ export function UsageCardView({ card: c, className }: CardProps<UsageCard>) {
             const rings = u.windows.filter((w) => typeof w.pct === "number");
             const counts = u.windows.filter((w) => typeof w.pct !== "number" && w.used !== undefined);
             return (
-              <div key={u.surface} className={cn("flex min-w-0 items-center gap-2 pl-6", (u.stale || !u.available) && "text-muted-foreground", u.surface === picked && "font-medium")} title={[u.surface, u.note].filter(Boolean).join(" · ")}>
+              <div key={u.surface} {...dragRefProps(modelRef(modelFromSurface(u)))} className={cn("flex min-w-0 items-center gap-2 pl-6", (u.stale || !u.available) && "text-muted-foreground", u.surface === picked && "font-medium")} title={[u.surface, u.note].filter(Boolean).join(" · ")}>
                 <span className="min-w-0 flex-1 truncate">{surfaceName(u)}</span>
                 {!u.available && <span className="shrink-0 text-xs text-warn">{u.until ? `free at ${timeOf(new Date(u.until))}` : "no room"}</span>}
                 {counts.map((w) => <span key={w.window} className="shrink-0 text-xs tabular-nums text-muted-foreground">{w.used} {w.unit ?? ""} {w.window === "day" ? "today" : `this ${w.window}`}</span>)}
-                {rings.length > 0 && <span className="flex shrink-0 items-end gap-1.5">{rings.map((w) => <Ring key={w.window} w={w} />)}</span>}
+                {rings.length > 0 && <span className="flex shrink-0 items-end gap-1.5">{rings.map((w) => <UsageRing key={w.window} w={w} />)}</span>}
                 {!rings.length && !counts.length && u.available && <span className="shrink-0 text-xs text-muted-foreground">always there</span>}
               </div>
             );

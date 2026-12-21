@@ -5,6 +5,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../primitives/
 import { Icon } from "../../primitives/display/icon";
 import { Badge } from "../../primitives/display/badge";
 import type { IconName } from "../../lib/icons";
+import { dragRefProps, type DragRef } from "../../lib/drag-ref";
 
 /** A label on a reference (evidence level, kind): a Badge. With an icon it shows only the icon (label on hover). */
 export type ReferenceTag = { label: string; color?: string; icon?: IconName; description?: ReactNode };
@@ -143,10 +144,12 @@ export type ReferenceChipProps = (
   /** Your own trigger instead of the pill (a dot on a graph, a shape): it opens the same card. Must be an element
    * that takes a ref and handlers, like a <button>. */
   children?: ReactNode;
+  /** The pill drags as this (lib/drag-ref): a commit, a version. */
+  dragRef?: DragRef;
 };
 
 /** An inline citation pill (favicon, author, year). Hovering it opens the full reference card. Give a record, or a map and an id. */
-export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "center", side = "bottom", showFavicon = true, className, children, ...rest }: ReferenceChipProps) {
+export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "center", side = "bottom", showFavicon = true, className, children, dragRef, ...rest }: ReferenceChipProps) {
   const r = rest.reference ?? rest.refs?.[rest.id as string];
   if (!r) return null;
   const favicon = showFavicon ? faviconOf(r.href) : null;
@@ -161,6 +164,7 @@ export function ReferenceChip({ openDelay = 120, closeDelay = 80, align = "cente
           icon={favicon ? undefined : r.icon}
           media={favicon ? <img src={favicon} alt="" className="size-3.5" /> : undefined}
           className={cn("text-foreground", className)}
+          {...(dragRef ? dragRefProps(dragRef) : {})}
         >
           {r.label ?? (
             <>

@@ -1,0 +1,360 @@
+// The kinds of thing the desktop names by id (a task, an event, a model, a commit…) and how each is drawn: a chip
+// inline (in a sentence, the message box, a cell), a small card on hovering the chip, and optionally a row (a list) and
+// a card (an agent's reply). Every kind is also a drag ref (`kind:id "title"`, lib/drag-ref): RefChip draws any of
+// them from just that. Plain module (no React state): an app adds its own kinds with `defineKind`.
+
+import type { ComponentType, ReactNode } from "react";
+import { registerRefKind, type DragRef } from "../lib/drag-ref";
+import type { IconName } from "../lib/icons";
+import { Icon } from "../primitives/display/icon";
+import { TaskStatusIcon, taskStatusLabel } from "../primitives/display/task-status";
+import { taskDueText, taskRunText, taskStatusOf, type TaskItemData } from "../primitives/display/task-data";
+import { eventWhen, type EventItemData } from "../primitives/display/event-data";
+import { priorityText } from "../primitives/display/priority";
+import { ModelChip, ModelRow, windowText } from "../primitives/display/model-chip";
+import { modelFromSurface, modelLabel, modelWhere, type ModelData } from "../primitives/display/model-data";
+import { sessionLabel, sessionWhere, type SessionData } from "../primitives/display/session-data";
+import { modelName } from "../primitives/display/task-data";
+import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
+import { versionReference, type BuildVersion } from "../widgets/cards/version-chip";
+import type { ReferenceRecord } from "../widgets/cards/reference-chip";
+import { TaskItem } from "../primitives/display/task-item";
+import { EventItem } from "../primitives/display/event-item";
+import { StatusDot, type StatusDotTone } from "../primitives/display/status-dot";
+
+/** What a kind's views get: its data (null when only the id and title are known) and the ref itself. */
+export type KindViewProps<T> = { data: T | null; value: DragRef; className?: string };
+
+export type KindDef<T = unknown> = {
+  kind: string;
+  /** The word for one ("task", "model"). */
+  noun: string;
+  icon: IconName;
+  /** Its data from a ref (default: `ref.data`, trusted). Return null when it doesn't check out. */
+  data?: (ref: DragRef) => T | null;
+  /** The small card its chip shows on hover. */
+  tip: (data: T | null, ref: DragRef) => ReferenceRecord;
+  /** What its chip says (default: the icon and the title). */
+  chip?: ComponentType<KindViewProps<T>>;
+  /** In a list. */
+  row?: ComponentType<{ data: T; value: DragRef; className?: string }>;
+};
+
+const short = (id: string) => (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id) ? id.slice(0, 8) : id);
+const plain = (ref: DragRef, noun: string): Pick<ReferenceRecord, "title" | "authors"> => ({ title: ref.title || ref.id, authors: `${noun} ${short(ref.id)}` });
+const meta = (o: Record<string, string | null | undefined | false>) => {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(o)) if (v) out[k] = v;
+  return Object.keys(out).length ? out : undefined;
+};
+
+const Title = ({ children, struck }: { children: ReactNode; struck?: boolean }) => <span className={`truncate${struck ? " line-through opacity-70" : ""}`}>{children}</span>;
+
+const task: KindDef<TaskItemData> = {
+  kind: "task",
+  noun: "task",
+  icon: "circle",
+  tip: (t, ref) => {
+    if (!t) return { ...plain(ref, "task"), icon: "circle" };
+    const status = taskStatusOf(t);
+    const due = t.due ? taskDueText(t.due) : null;
+    return {
+      title: t.title,
+      authors: [taskStatusLabel(status, t.statusDetail), due?.text, t.assignee && `for ${t.assignee}`].filter(Boolean).join(" · "),
+      icon: "circle",
+      note: t.detail ?? undefined,
+      metadata: meta({ Task: short(t.id), Priority: (t.priority ?? 0) > 0 && priorityText(t.priority!), "On it": t.run && taskRunText(t.run) }),
+    };
+  },
+  chip: ({ data: t, value }) => (
+    <>
+      {t ? <TaskStatusIcon status={taskStatusOf(t)} detail={t.statusDetail} working={t.working} /> : <Icon name="circle" size="sm" />}
+      <Title struck={!!t && (t.done || t.status === "done")}>{t?.title ?? value.title ?? short(value.id)}</Title>
+    </>
+  ),
+  row: ({ data, className }) => <TaskItem task={data} draggable={false} className={className} />,
+};
+
+const event: KindDef<EventItemData> = {
+  kind: "event",
+  noun: "event",
+  icon: "calendar",
+  data: (ref) => {
+    const d = ref.data as Partial<EventItemData> | undefined;
+    return d && typeof d.start === "string" ? ({ id: ref.id, title: ref.title ?? ref.id, ...d } as EventItemData) : null;
+  },
+  tip: (e, ref) => {
+    if (!e) return { ...plain(ref, "event"), icon: "calendar" };
+    const w = eventWhen(e);
+    return { title: e.title, authors: `${w.day} · ${w.range}`, icon: "calendar", note: e.detail ?? undefined, metadata: meta({ Where: e.location, Repeats: e.repeat }) };
+  },
+  chip: ({ data: e, value }) => (
+    <>
+      <Icon name="calendar" size="sm" />
+      <Title struck={e?.removed}>{e?.title ?? value.title ?? short(value.id)}</Title>
+      {e && <span className="shrink-0 text-muted-foreground">{eventWhen(e).day}</span>}
+    </>
+  ),
+  row: ({ data, className }) => <EventItem event={data} draggable={false} className={className} />,
+};
+
+const model: KindDef<ModelData> = {
+  kind: "model",
+  noun: "model",
+  icon: "bot",
+  // its own data; else a usage surface read from the id ("claude:cli:kyser", "local:qwen3:8b"); else a model id
+  data: (ref) => {
+    if (ref.data) return ref.data as ModelData;
+    const surface = /^(claude|local|groq|gemini|google|openrouter|cerebras|mistral):/.test(ref.id);
+    return surface ? modelFromSurface({ surface: ref.id }) : { id: ref.id, name: ref.title && ref.title !== ref.id ? ref.title : undefined };
+  },
+  tip: (m, ref) => {
+    if (!m) return { ...plain(ref, "model"), icon: "bot" };
+    const id = m.model || m.id;
+    return {
+      title: modelLabel(m),
+      authors: [modelWhere(m) || m.provider, m.available === false ? (m.until ? `free at ${new Date(m.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "no room") : null].filter(Boolean).join(" · ") || "model",
+      icon: "bot",
+      note: m.note ?? undefined,
+      metadata: meta({ Model: id !== modelLabel(m) && id, Provider: m.provider, Left: m.left, Runs: m.local ? "on this machine" : null }),
+      sections: m.windows?.length ? [{ title: "Allowance", items: m.windows.map(windowText) }] : undefined,
+    };
+  },
+  chip: ({ data, value }) => <ModelChip compact model={data ?? { id: value.id }} />,
+  row: ({ data, className }) => <ModelRow model={data} className={className} />,
+};
+
+const commit: KindDef<CommitInfo> = {
+  kind: "commit",
+  noun: "commit",
+  icon: "git-commit-horizontal",
+  // the id is "repo@sha" (or a bare sha)
+  data: (ref) => {
+    const [repo, sha] = ref.id.includes("@") ? ref.id.split("@") : [undefined, ref.id];
+    return { sha, repo, subject: ref.title, ...(ref.data as Partial<CommitInfo> | undefined) };
+  },
+  tip: (c, ref) => commitReference(c ?? { sha: ref.id }),
+  chip: ({ data: c, value }) => (
+    <>
+      <Icon name="git-commit-horizontal" size="sm" />
+      <span className="font-mono">{(c?.sha ?? value.id).slice(0, 7)}</span>
+      {c?.repo && <span className="text-muted-foreground">{c.repo}</span>}
+    </>
+  ),
+};
+
+const generation: KindDef<BuildVersion> = {
+  kind: "generation",
+  noun: "version",
+  icon: "layers",
+  data: (ref) => (ref.data as BuildVersion | undefined) ?? (/^\d+$/.test(ref.id) ? { number: Number(ref.id), date: "" } : null),
+  tip: (v, ref) => (v ? versionReference(v) : { ...plain(ref, "version"), icon: "layers" }),
+  chip: ({ value }) => (
+    <>
+      <Icon name="layers" size="sm" />
+      <span className="tabular-nums">Version {value.id}</span>
+    </>
+  ),
+};
+
+/** A system build (the build service's job): what it does, how far it got, what came of it. */
+export type BuildJob = { job: string; label?: string; state?: "queued" | "running" | "done" | "failed"; detail?: string | null; progress?: number | null; doneLabel?: string; generation?: number; startedAt?: string; finishedAt?: string };
+
+/** A job as the build service records it (`sysbuild log --json`, Settings → System): {id, kind, state, requests, result, generation_after, step, detail, progress}. */
+export type SysbuildJobRecord = { id: string; kind?: string; state?: string; requests?: { why?: string }[]; result?: string | null; generation_after?: number; step?: string | null; detail?: string | null; progress?: number | null };
+
+/** A build service job as a build ref's data. */
+export function buildFromJob(j: SysbuildJobRecord): BuildJob {
+  const state = j.state === "done" || j.state === "failed" || j.state === "queued" ? j.state : j.state ? "running" : undefined;
+  const gen = j.generation_after ?? (Number(j.result?.match(/generation (\d+)/)?.[1]) || undefined);
+  return {
+    job: j.id,
+    label: j.requests?.find((q) => q.why)?.why ?? (j.kind ? `${j.kind[0].toUpperCase()}${j.kind.slice(1)}` : undefined),
+    state,
+    detail: [j.step, j.detail].filter(Boolean).join(": ") || null,
+    progress: j.progress,
+    doneLabel: j.result ?? undefined,
+    generation: gen,
+  };
+}
+
+const build: KindDef<BuildJob> = {
+  kind: "build",
+  noun: "build",
+  icon: "hammer",
+  data: (ref) => {
+    const d = ref.data as (Partial<BuildJob> & Partial<SysbuildJobRecord>) | undefined;
+    return d && "requests" in d ? buildFromJob({ ...d, id: ref.id } as SysbuildJobRecord) : { job: ref.id, label: ref.title, ...d };
+  },
+  tip: (b, ref) => ({
+    title: b?.label || ref.title || `Build ${ref.id}`,
+    authors: [b?.state, b?.state === "running" ? b.detail : b?.doneLabel].filter(Boolean).join(" · ") || `build ${ref.id}`,
+    icon: "hammer",
+    metadata: meta({ Job: ref.id, Version: b?.generation ? String(b.generation) : null, Started: b?.startedAt && new Date(b.startedAt).toLocaleString() }),
+  }),
+  chip: ({ data: b, value }) => (
+    <>
+      <Icon name="hammer" size="sm" />
+      <Title>{b?.label || value.title || value.id}</Title>
+      {b?.state === "running" && typeof b.progress === "number" ? (
+        <span className="h-1 w-8 shrink-0 overflow-hidden rounded-full bg-border" title={b.detail ?? undefined}>
+          <span className="block h-full bg-foreground transition-[width]" style={{ width: `${Math.round(b.progress * 100)}%` }} />
+        </span>
+      ) : b?.state && b.state !== "done" && <span className={b.state === "failed" ? "shrink-0 text-bad" : "shrink-0 text-muted-foreground"}>{b.state}</span>}
+    </>
+  ),
+};
+
+const sizeText = (n: number) => {
+  const u = ["B", "K", "M", "G", "T"];
+  let i = 0;
+  let v = n;
+  while (v >= 1000 && i < u.length - 1) (v /= 1024), i++;
+  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)}${u[i]}`;
+};
+const baseName = (p: string) => p.replace(/\/+$/, "").split("/").pop() || p;
+const folderOf = (p: string) => p.replace(/\/+$/, "").split("/").slice(0, -1).join("/").replace(/^\/home\/[^/]+/, "~") || "/";
+
+/** A file or folder, by its path (the ref's id). Its drag also carries the file itself (text/uri-list). */
+export type FileRef = { path: string; kind?: "file" | "folder"; size?: number; trashed?: boolean };
+
+const file: KindDef<FileRef> = {
+  kind: "file",
+  noun: "file",
+  icon: "file",
+  data: (ref) => ({ path: ref.id, ...(ref.data as Partial<FileRef> | undefined) }),
+  tip: (f, ref) => {
+    const path = f?.path ?? ref.id;
+    return { title: baseName(path), authors: folderOf(path), icon: f?.kind === "folder" ? "folder" : "file", metadata: meta({ Size: f?.size !== undefined && sizeText(f.size), State: f?.trashed && "in the trash" }) };
+  },
+  chip: ({ data: f, value }) => (
+    <>
+      <Icon name={f?.kind === "folder" ? "folder" : "file"} size="sm" />
+      <Title struck={f?.trashed}>{value.title || baseName(f?.path ?? value.id)}</Title>
+    </>
+  ),
+};
+
+/** A screenshot or a recording, by its path: a thumbnail in its chip and a bigger one on hover. */
+export type MediaRef = { path?: string; media?: "image" | "video"; thumb?: string; width?: number; height?: number; size?: number; seconds?: number; of?: string; state?: "recording" | "done" };
+
+const media: KindDef<MediaRef> = {
+  kind: "media",
+  noun: "picture",
+  icon: "image",
+  data: (ref) => ({ path: ref.id, ...(ref.data as Partial<MediaRef> | undefined) }),
+  tip: (m, ref) => {
+    const path = m?.path ?? ref.id;
+    const dims = m?.width && m.height ? `${m.width}×${m.height}` : null;
+    return {
+      title: baseName(path),
+      authors: [m?.media === "video" ? "recording" : "screenshot", m?.of].filter(Boolean).join(" of ") + (m?.state === "recording" ? " · recording now" : ""),
+      icon: m?.media === "video" ? "video" : "image",
+      photo: m?.thumb ? { src: m.thumb, alt: baseName(path) } : undefined,
+      metadata: meta({ Size: [dims, m?.size !== undefined && sizeText(m.size)].filter(Boolean).join(" · "), Length: m?.seconds !== undefined && `${Math.round(m.seconds)} s`, Folder: folderOf(path) }),
+    };
+  },
+  chip: ({ data: m, value }) => (
+    <>
+      {m?.thumb ? <img src={m.thumb} alt="" className="h-4 w-6 shrink-0 rounded-[2px] object-cover" /> : <Icon name={m?.media === "video" ? "video" : "image"} size="sm" />}
+      <Title>{value.title || baseName(m?.path ?? value.id)}</Title>
+    </>
+  ),
+};
+
+/** A service (a systemd unit) by its name without .service: `service:agentd`. */
+export type ServiceRef = { name: string; scope?: "user" | "system"; description?: string; state?: "running" | "stopped" | "failed" | "starting" | "stopping"; since?: string; pid?: number; memory?: number };
+
+const SERVICE_TONE: Record<string, StatusDotTone> = { running: "good", failed: "bad", starting: "warn", stopping: "warn", stopped: "neutral" };
+
+const service: KindDef<ServiceRef> = {
+  kind: "service",
+  noun: "service",
+  icon: "server",
+  data: (ref) => ({ name: ref.id, ...(ref.data as Partial<ServiceRef> | undefined) }),
+  tip: (v, ref) => ({
+    title: v?.name ?? ref.id,
+    authors: [v?.state, v?.since && `since ${new Date(v.since).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`].filter(Boolean).join(" · ") || "service",
+    icon: "server",
+    note: v?.description,
+    metadata: meta({ Scope: v?.scope === "user" ? "yours (user)" : v?.scope && "system", PID: v?.pid ? String(v.pid) : null, Memory: v?.memory !== undefined && sizeText(v.memory) }),
+  }),
+  chip: ({ data: v, value }) => (
+    <>
+      {v?.state ? <StatusDot tone={SERVICE_TONE[v.state] ?? "neutral"} label={v.state} pulse={v.state === "starting"} /> : <Icon name="server" size="sm" />}
+      <span className="truncate font-mono text-[0.95em]">{v?.name ?? value.id}</span>
+    </>
+  ),
+};
+
+/** A planner project: a task with tasks under it (TaskItemData with children, or a done/total rollup). */
+const project: KindDef<TaskItemData & { rollup?: { done: number; total: number } }> = {
+  kind: "project",
+  noun: "project",
+  icon: "folder",
+  tip: (p, ref) => {
+    if (!p) return { ...plain(ref, "project"), icon: "folder" };
+    const roll = p.rollup ?? (p.children?.length ? { done: p.children.filter((c) => c.done || c.status === "done").length, total: p.children.length } : null);
+    return { title: p.title, authors: roll ? `${roll.done} of ${roll.total} done` : "project", icon: "folder", note: p.detail ?? undefined, metadata: meta({ Project: short(p.id), Due: p.due && taskDueText(p.due).text }) };
+  },
+  chip: ({ data: p, value }) => (
+    <>
+      <Icon name="folder" size="sm" />
+      <Title>{p?.title ?? value.title ?? short(value.id)}</Title>
+    </>
+  ),
+  row: ({ data, className }) => <TaskItem task={data} rollup={data.rollup} draggable={false} className={className} />,
+};
+
+const SESSION_TONE: Record<string, StatusDotTone> = { working: "good", waiting: "warn", idle: "neutral" };
+
+/** A session (a Claude Code session, the thread, an agent conversation): `session:<id>`. In a terminal,
+ *  `claude --resume <id>` picks a Claude one up; an agent reads its transcript. */
+const session: KindDef<SessionData> = {
+  kind: "session",
+  noun: "session",
+  icon: "message-square",
+  data: (ref) => (ref.data ? { id: ref.id, ...(ref.data as Partial<SessionData>) } : null),
+  tip: (x, ref) => {
+    if (!x) return { ...plain(ref, "session"), icon: "message-square" };
+    return {
+      title: sessionLabel(x),
+      authors: [modelName(x.model), x.account, sessionWhere(x), x.state].filter(Boolean).join(" · ") || "session",
+      icon: "message-square",
+      metadata: meta({ Session: short(x.id), Task: x.task && short(x.task), Since: x.since && new Date(x.since).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), Tokens: x.tokens ? `${Math.round(x.tokens / 1000)}k` : null }),
+      sections: x.activity?.length ? [{ title: "Latest", text: x.activity.slice(-3).map((a) => a.text).join(" · ") }] : undefined,
+    };
+  },
+  chip: ({ data: x, value }) => (
+    <>
+      {x?.state ? <StatusDot tone={SESSION_TONE[x.state] ?? "neutral"} label={x.state} pulse={x.state === "working"} /> : <Icon name="message-square" size="sm" />}
+      <Title>{x ? sessionLabel(x) : (value.title ?? short(value.id))}</Title>
+      {x?.model && x.title && <span className="shrink-0 text-muted-foreground">{modelName(x.model)}</span>}
+    </>
+  ),
+};
+
+// kinds with no views of their own yet: an icon, the title, and the id on hover
+const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
+
+const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+);
+
+/** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */
+export function defineKind<T>(def: KindDef<T>) {
+  registerRefKind(def.kind);
+  registry.set(def.kind, def as KindDef<unknown>);
+}
+
+/** A kind's definition; an unknown one gets a plain chip (a link icon, the title). */
+export function kindOf(kind: string): KindDef<unknown> {
+  return registry.get(kind) ?? (simple(kind, kind, "link") as KindDef<unknown>);
+}
+
+/** A ref's data as its kind reads it (null: only the id and title are known). */
+export function refData(ref: DragRef): unknown {
+  const def = kindOf(ref.kind);
+  return def.data ? def.data(ref) : (ref.data ?? null);
+}
+
