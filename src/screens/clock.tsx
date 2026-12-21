@@ -28,8 +28,8 @@ export function Clock({ date = true, hour12, now, className }: ClockProps) {
   const day = t?.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) ?? "";
   return (
     <div className={cn("select-none leading-none", className)} aria-live="off">
-      <div className="text-4xl font-light tabular-nums tracking-tight text-foreground">{time || " "}</div>
-      {date && <div className="mt-2 text-sm text-muted-foreground">{day || " "}</div>}
+      <div className="whitespace-nowrap text-4xl font-light tabular-nums tracking-tight text-foreground">{time || " "}</div>
+      {date && <div className="mt-2 whitespace-nowrap text-sm text-muted-foreground">{day || " "}</div>}
     </div>
   );
 }
