@@ -29,14 +29,6 @@ function checkTasks(v: unknown, n = { count: 0 }, depth = 0): string {
     if (t.priority !== undefined && !(typeof t.priority === "number" && t.priority >= 0 && t.priority <= 1)) return `task ${t.id} priority`;
     for (const k of ["due", "assignee", "detail", "statusDetail"]) if (!(t[k] === undefined || t[k] === null || str(t[k]))) return `task ${t.id} ${k}`;
     if (t.due && Number.isNaN(Date.parse(t.due as string))) return `task ${t.id} due`;
-    if (t.run !== undefined && t.run !== null) {
-      const r = t.run;
-      if (!isObj(r)) return `task ${t.id} run`;
-      for (const k of ["model", "account", "surface", "since", "lastAt", "session"]) if (!(r[k] === undefined || r[k] === null || str(r[k]))) return `task ${t.id} run.${k}`;
-      if (r.state !== undefined && !oneOf(r.state, "working", "waiting", "idle")) return `task ${t.id} run.state`;
-      if (r.activity !== undefined && !(Array.isArray(r.activity) && r.activity.length <= 50 && r.activity.every((a) => isObj(a) && str(a.text) && (a.kind === undefined || oneOf(a.kind, "tool", "say", "command")) && (a.at === undefined || str(a.at)))))
-        return `task ${t.id} run.activity`;
-    }
     if (t.children !== undefined) {
       const bad = checkTasks(t.children, n, depth + 1);
       if (bad) return bad;

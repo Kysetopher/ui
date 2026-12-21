@@ -2,7 +2,6 @@
 // <AgentCards> draws them and reports what the user pressed through one `onAction`. Most cards come straight from the
 // agent's tools (agentd's answers), not from the model's words: a figure on a card should be data, never a guess.
 // Plain module (types + data): safe on a server and in Node (parse.ts is tested there).
-import type { TaskRun } from "../../primitives/display/task-data";
 import type { TaskStatus } from "../../primitives/display/task-status";
 
 /** agentd's risk tiers (docs/system-map.md): read/show run, do runs and is logged, apply/pay wait for the owner. */
@@ -159,8 +158,6 @@ export type AgentTask = {
   due?: string | null;
   assignee?: string | null;
   detail?: string | null;
-  /** The agent on it now (model, account, its latest steps): a live panel under the title. */
-  run?: TaskRun | null;
   children?: AgentTask[];
 };
 
