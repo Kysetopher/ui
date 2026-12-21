@@ -240,3 +240,5 @@ scan-text
 video
 gauge
 circle-stop
+log-out
+power

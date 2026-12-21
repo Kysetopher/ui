@@ -18,7 +18,8 @@
     "./table": "./src/widgets/table/index.ts",
     "./gantt": "./src/widgets/gantt/index.ts",
     "./audio": "./src/widgets/audio/index.ts",
-    "./help": "./src/help/define.ts"
+    "./help": "./src/help/define.ts",
+    "./screens": "./src/screens/index.ts"
   },
   "files": [
     "src",
