@@ -85,7 +85,8 @@ export { PRIORITY_TIERS, PriorityBadge, PriorityMark, priorityText, priorityTier
 export { EventDateTile, EventItem, type EventDateTileProps, type EventItemProps } from "./primitives/display/event-item";
 export { eventDate, eventDayKey, eventDayText, eventWhen, reminderText, type EventItemData } from "./primitives/display/event-data";
 export { TaskItem, TaskStatusButton, TaskTree, TaskWho, type TaskItemProps, type TaskStatusButtonProps, type TaskTreeProps, type TaskWhoProps } from "./primitives/display/task-item";
-export { taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./primitives/display/task-data";
+export { BUILD_STEPS, TASK_RUN_BAND, buildFraction, buildStepOf, elapsedText, isRunLive, isTaskLive, modelName, taskDueText, taskRunText, taskRollup, taskStatusOf, type TaskActivity, type TaskItemData, type TaskRun } from "./primitives/display/task-data";
+export { TaskAgentChip, TaskBuildBar, TaskBuildSteps, TaskRunPanel, type TaskAgentChipProps, type TaskRunPanelProps } from "./primitives/display/task-run";
 export { Outline, OutlineIcon, OutlineItem, OutlineList, type OutlineEntry, type OutlineItemProps, type OutlineListProps, type OutlineProps } from "./primitives/display/outline";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";
 export { CommitChip, type CommitInfo } from "./widgets/cards/commit-chip";

@@ -10,7 +10,8 @@ import { Icon } from "./icon";
 import { PriorityMark, priorityText } from "./priority";
 import { ProgressRing } from "./progress-ring";
 import { TaskStatusIcon, canToggle, taskStatusLabel, type TaskStatus } from "./task-status";
-import { taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./task-data";
+import { isTaskLive, taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./task-data";
+import { TaskAgentChip, TaskRunPanel } from "./task-run";
 
 export type { TaskItemData };
 
@@ -100,7 +101,9 @@ export type TaskItemProps = {
   className?: string;
 };
 
-/** One task: status checkbox, title (struck through when done), a line under it, then who, due date and priority. A
+/** One task: status checkbox, title (struck through when done), a line under it, then who, due date and priority.
+ * While it is live (`run` mid-turn or waiting, or a build step) a panel opens under the title: the model and account on
+ * it with its latest steps streaming in, or the build's steps and bar (TaskRunPanel). A
  * task with children shows its leaves' progress as a ring and "done/total" instead of a checkbox (it is done when they
  * all are). Same size and line height as chat text, so it sits in a reply like a line of it; `dense` fits it in a
  * fixed-height row. Optimistic: a click shows the new state at once. */
@@ -134,7 +137,11 @@ export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, i
   const due = task.due ? taskDueText(task.due, today ?? new Date()) : null;
   const titleClass = cn(parent && "font-medium", done && "text-muted-foreground line-through", dense ? "truncate" : "[overflow-wrap:anywhere]");
   const line = dense ? "flex h-full shrink-0 items-center" : ICON_LINE;
-  const meta = !bare && (due || task.assignee || (task.priority ?? 0) > 0);
+  // live (an agent on it, a build running): a panel under the title says who and what; otherwise the agent that last
+  // ran it stands in for the assignee
+  const live = !dense && isTaskLive({ run: task.run, status, done });
+  const agent = !bare && !live && task.run ? task.run : null;
+  const meta = !bare && (due || task.assignee || agent || (task.priority ?? 0) > 0);
   return (
     <div className={cn("group/task flex min-w-0 gap-2 text-sm", dense ? "h-full items-center" : "items-start leading-relaxed", className)}>
       {inTree &&
@@ -192,11 +199,18 @@ export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, i
                   {failed ? "Couldn't save that. Try again." : task.detail}
                 </span>
               )}
+          {!dense && (
+            <span className={cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out", live ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+              <span className="block min-h-0 overflow-hidden">
+                {live && <TaskRunPanel run={task.run} status={status} statusDetail={task.statusDetail} className="mt-1 mb-0.5" />}
+              </span>
+            </span>
+          )}
         </span>
         {(aside || meta) && (
           <span className={cn(line, "ml-auto gap-2.5 text-xs tabular-nums text-muted-foreground", done && "opacity-60")}>
             {aside}
-            {!bare && task.assignee && <TaskWho assignee={task.assignee} />}
+            {agent ? <TaskAgentChip run={agent} /> : !bare && !live && task.assignee && <TaskWho assignee={task.assignee} />}
             {!bare && due && (
               <span className={cn(due.overdue && !done && "text-bad")} title={`Due ${task.due!.replace("T", " ")}`}>
                 {due.text}

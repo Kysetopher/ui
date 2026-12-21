@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { startOfDay } from "date-fns";
 import { cn } from "../../lib/cn";
+import { TASK_RUN_BAND, isTaskLive } from "../../primitives/display/task-data";
 import { GanttBackground } from "./gantt-background";
 import { GanttRow } from "./gantt-row";
 import { GanttTaskListHeader } from "./gantt-task-list";
@@ -107,6 +108,20 @@ export function Gantt({
   ...tree
 }: GanttProps) {
   const { rows, toggle } = useTaskTree(tasks, tree);
+  // a live task (an agent on it, a build running) grows a band under its row: every row below moves down
+  const { tops, bands, bodyHeight } = useMemo(() => {
+    let y = 0;
+    const tops: number[] = [];
+    const bands: number[] = [];
+    for (const r of rows) {
+      const { run, status, done, statusOnParent } = r.task;
+      const band = isTaskLive({ run, status: !r.hasChildren || statusOnParent ? status : undefined, done }) ? TASK_RUN_BAND : 0;
+      tops.push(y);
+      bands.push(band);
+      y += rowHeight + band;
+    }
+    return { tops, bands, bodyHeight: y };
+  }, [rows, rowHeight]);
   const [listWidth, setListWidth] = useState(listWidthProp);
   useEffect(() => setListWidth(listWidthProp), [listWidthProp]);
   // the details pane: room for every column unless the app (the user, earlier) chose a width
@@ -200,7 +215,7 @@ export function Gantt({
       ) : (
         <div className="relative min-h-0 flex-1" style={{ "--gantt-details-x": `${detailsX}px` } as CSSProperties}>
         <div ref={setScroller} className="h-full overflow-auto">
-          <div className="relative" style={{ width: left + scale.width, height: headerHeight + rows.length * rowHeight }}>
+          <div className="relative" style={{ width: left + scale.width, height: headerHeight + bodyHeight }}>
             <div className="sticky top-0 z-20 flex border-b border-border bg-background" style={{ width: left + scale.width, height: headerHeight }}>
               <GanttTaskListHeader
                 width={listWidth}
@@ -210,14 +225,15 @@ export function Gantt({
               />
               <GanttTimeHeader scale={scale} isNonWorking={isNonWorking} stickyLeft={left} {...zoom.headerHandlers} />
             </div>
-            <GanttBackground scale={scale} rows={rows} dependencies={dependencies} rowHeight={rowHeight} top={headerHeight} left={left} isNonWorking={isNonWorking} today={today} />
+            <GanttBackground scale={scale} rows={rows} dependencies={dependencies} rowHeight={rowHeight} top={headerHeight} left={left} isNonWorking={isNonWorking} today={today} tops={tops} height={bodyHeight} />
             {rows.map((row) => (
               <GanttRow
                 key={row.task.id}
                 row={row}
                 scale={scale}
-                top={headerHeight + row.index * rowHeight}
+                top={headerHeight + tops[row.index]}
                 rowHeight={rowHeight}
+                band={bands[row.index]}
                 listWidth={listWidth}
                 detailsWidth={cols.length ? paneWidth : undefined}
                 columns={cols}

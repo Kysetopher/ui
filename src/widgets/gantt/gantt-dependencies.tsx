@@ -7,11 +7,14 @@ export type GanttDependenciesProps = {
   rows: GanttRow[];
   dependencies: GanttDependency[];
   rowHeight: number;
+  /** Each row's top (by `row.index`) when rows differ in height (a live row's band); default index × rowHeight. */
+  tops?: number[];
 };
 
 /** Predecessor → successor arrows, from the end/start the link type uses. Links between two critical tasks are drawn
  * in the danger colour. Links to a hidden (collapsed) task are left out. SVG. */
-export function GanttDependencies({ scale, rows, dependencies, rowHeight }: GanttDependenciesProps) {
+export function GanttDependencies({ scale, rows, dependencies, rowHeight, tops }: GanttDependenciesProps) {
+  const topOf = (i: number) => tops?.[i] ?? i * rowHeight;
   const rowOf = new Map(rows.map((r) => [r.task.id, r]));
   return (
     <g>
@@ -24,8 +27,8 @@ export function GanttDependencies({ scale, rows, dependencies, rowHeight }: Gant
         const toEnd = type === "FF" || type === "SF";
         const x1 = scale.x(fromEnd ? (a.end ?? a.start) : a.start);
         const x2 = scale.x(toEnd ? (b.end ?? b.start) : b.start);
-        const y1 = a.index * rowHeight + rowHeight / 2;
-        const y2 = b.index * rowHeight + rowHeight / 2;
+        const y1 = topOf(a.index) + rowHeight / 2;
+        const y2 = topOf(b.index) + rowHeight / 2;
         const mid = Math.max(x1 + 6, Math.min(x2 - 6, x1 + 10));
         const critical = a.task.critical && b.task.critical;
         return (

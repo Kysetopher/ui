@@ -1,4 +1,5 @@
 import type { TaskStatus } from "../../primitives/display/task-status";
+import type { TaskRun } from "../../primitives/display/task-data";
 import type { ReactNode } from "react";
 
 /** Dates may be Date objects or ISO strings ("2026-12-11" or "2026-12-11T09:00"). */
@@ -31,6 +32,9 @@ export type GanttTask = {
   status?: TaskStatus;
   /** Detail for the status's label, e.g. "34/120 built". */
   statusDetail?: string | null;
+  /** An agent on it now (model, account, its latest steps): the row grows a band under it while it is live (an agent
+   * mid-turn or waiting, or a build step), and names the model by the title. */
+  run?: TaskRun | null;
   /** Show `status` on this row even though it has children (a roll-up worth seeing: a build, a check, a failure). */
   statusOnParent?: boolean;
   /** What really happened (before the data date): the part of the bar from `actualStart` to `actualEnd` (or to

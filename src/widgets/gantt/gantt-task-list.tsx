@@ -2,6 +2,9 @@
 
 import { useMemo, type ReactNode } from "react";
 import { TaskItem } from "../../primitives/display/task-item";
+import { TaskAgentChip, TaskRunPanel } from "../../primitives/display/task-run";
+import { isRunLive } from "../../primitives/display/task-data";
+import { isBuildActive } from "../../primitives/display/task-status";
 import type { TaskItemData } from "../../primitives/display/task-data";
 import { Icon } from "../../primitives/display/icon";
 import { cn } from "../../lib/cn";
@@ -71,12 +74,14 @@ export type GanttTaskCellProps = {
   renderParentMark?: (row: GanttRow) => ReactNode;
   /** The details pane's width: when given, the columns sit in their own pane right of the name (0: collapsed). */
   detailsWidth?: number;
+  /** The cell's height (default: the row's). */
+  height?: number;
 };
 
 /** One task in the list: indent and guide lines, then the shared task row (fold arrow, status checkbox or a summary's
  * progress ring and done/total, name), then the extra columns (inline, or in the details pane when
  * `detailsWidth` is given). Pinned left while the timeline scrolls. */
-export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick, onStatusClick, renderParentMark, detailsWidth }: GanttTaskCellProps) {
+export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle, onTaskClick, onStatusClick, renderParentMark, detailsWidth, height }: GanttTaskCellProps) {
   const { task } = row;
   const split = detailsWidth !== undefined;
   // the shared task row draws it; same object while the task is, so its optimistic check holds until new data
@@ -91,7 +96,7 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
       </span>
     ));
   return (
-    <div className="sticky left-0 z-10 flex h-full shrink-0 bg-background text-sm" style={{ width: width + (detailsWidth ?? 0) }}>
+    <div className="sticky left-0 z-10 flex shrink-0 bg-background text-sm" style={{ width: width + (detailsWidth ?? 0), height: height ?? "100%" }}>
     <div
       className="relative flex h-full shrink-0 items-center gap-1.5 border-r border-border pr-2 group-hover:bg-muted"
       style={{ width, paddingLeft: 8 + row.depth * indent }}
@@ -113,6 +118,8 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
         onExpandedChange={() => onToggle(task.id)}
         onToggle={onStatusClick ? () => onStatusClick(row) : undefined}
         onOpen={onTaskClick ? () => onTaskClick(row) : undefined}
+        // the model by the title, unless the band under the row names it already
+        aside={task.run && !task.done && !(isRunLive(task.run) && !isBuildActive(task.status)) ? <TaskAgentChip run={task.run} compact /> : undefined}
       />
       {!split && cells(true)}
     </div>
@@ -123,6 +130,35 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
         </div>
       </div>
     )}
+    </div>
+  );
+}
+
+const INDENT = 16;
+
+export type GanttRunBandProps = {
+  row: GanttRow;
+  height: number;
+  width: number;
+  detailsWidth?: number;
+};
+
+/** The band under a live task's row, pinned left with the task list: the agent on it (model · account · how long)
+ * and its latest step, or the build's steps and bar (TaskRunPanel, two lines), lined up under the title with the
+ * branch's guide lines running through it. */
+export function GanttRunBand({ row, height, width, detailsWidth }: GanttRunBandProps) {
+  const { task } = row;
+  // fold arrow (16) + gap (6) + status icon (16) + gap (6): the title's left edge
+  const pad = 8 + row.depth * INDENT + 44;
+  return (
+    <div className="sticky left-0 z-10 flex shrink-0 bg-background group-hover:bg-muted" style={{ height, width: width + (detailsWidth ?? 0) }}>
+      <div className="relative flex h-full shrink-0 items-start border-r border-border pr-2" style={{ width, paddingLeft: pad }}>
+        {Array.from({ length: row.depth + (row.hasChildren && !row.collapsed ? 1 : 0) }, (_, d) => (
+          <span key={d} aria-hidden="true" className="absolute inset-y-0 w-px bg-border" style={{ left: 8 + d * INDENT + 7.5 }} />
+        ))}
+        <TaskRunPanel variant="band" run={task.run} status={task.status} statusDetail={task.statusDetail} className="min-w-0 flex-1 animate-[ui-fade-in_0.3s_ease-out]" />
+      </div>
+      {detailsWidth !== undefined && detailsWidth > 0 && <div className="h-full shrink-0 border-r border-border" style={{ width: detailsWidth }} />}
     </div>
   );
 }

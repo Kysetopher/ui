@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addDays, startOfDay } from "date-fns";
 import "./gallery.css";
 import { Gantt, GanttLegend, type GanttDependency, type GanttTask } from "../src/widgets/gantt";
@@ -30,12 +30,45 @@ const dependencies: GanttDependency[] = [
   { from: "f", to: "m" },
 ];
 
+// what an agent might do, one step every few seconds (the planner streams the real ones from its transcript)
+const STEPS: { kind: "tool" | "say" | "command"; text: string }[] = [
+  { kind: "command", text: "planner show b" },
+  { kind: "tool", text: "Reading src/pages/home.tsx" },
+  { kind: "say", text: "The hero needs the new grid; changing the layout first" },
+  { kind: "tool", text: "Editing src/pages/home.tsx" },
+  { kind: "command", text: "npm run check" },
+  { kind: "tool", text: "Searching for 'HeroBanner'" },
+];
+const BUILD = ["checking", "building", "building", "building", "building", "switching", "restarting", "verifying"] as const;
+
+/** Ticks: the agent on "Design" takes a step, the build on "Frontend" moves on. */
+function useLive(list: GanttTask[]): GanttTask[] {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setTick((n) => n + 1), 2500);
+    return () => clearInterval(t);
+  }, []);
+  const since = useState(() => new Date(Date.now() - 4 * 6e4 - 12e3).toISOString())[0];
+  const step = BUILD[tick % BUILD.length];
+  const built = Math.min(120, (tick % BUILD.length) * 30);
+  return list.map((t) =>
+    t.done ? t
+    : t.id === "b" ? { ...t, status: "in progress", working: true, run: { model: "claude-opus-5-5", account: "Kyser", surface: "thread", state: "working", since,
+        activity: Array.from({ length: Math.min(tick + 1, 3) }, (_, i) => STEPS[(tick - Math.min(tick, 2) + i) % STEPS.length]) } }
+    : t.id === "c" ? { ...t, status: "in progress", working: false, run: { model: "claude-sonnet-5-5", account: "NoCap", surface: "app", state: "waiting", since,
+        activity: [{ kind: "say", text: "Draft is in docs/copy.md: which headline do you prefer?" }] } }
+    : t.id === "d" ? { ...t, status: step, statusDetail: step === "building" ? `${built}/120 built` : null, run: { model: "claude-haiku-5-5", account: "Kyser", state: "idle" } }
+    : t,
+  );
+}
+
 function Demo() {
   const [clicked, setClicked] = useState<string | null>(null);
   const [list, setList] = useState(tasks);
+  const live = useLive(list);
   return (
     <Gantt
-      tasks={list}
+      tasks={live}
       // pretend save: a moment's wait, then the task flips (its status icon is a checkbox)
       onStatusClick={async ({ task }) => {
         await new Promise((r) => setTimeout(r, 400));
