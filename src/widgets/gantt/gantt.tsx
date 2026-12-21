@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { startOfDay } from "date-fns";
+import { format, startOfDay } from "date-fns";
 import { cn } from "../../lib/cn";
 import { TASK_RUN_BAND, isTaskLive } from "../../primitives/display/task-data";
 import { GanttBackground } from "./gantt-background";
@@ -37,6 +37,8 @@ export type GanttProps = TaskTreeOptions & {
   editing?: GanttEditing;
   /** Left side of the toolbar (title, legend). The right side holds the zoom controls. `toolbar={false}` hides it. */
   toolbar?: ReactNode | false;
+  /** Called with the month ("December 2026") at the middle of the visible timeline, as it is scrolled or zoomed. */
+  onVisibleMonthChange?: (month: string) => void;
   /** Shown instead of the chart when there are no tasks. */
   empty?: ReactNode;
   /** Axis range; default: every task date and today (+ two weeks), padded. */
@@ -87,6 +89,7 @@ export function Gantt({
   onTaskContextMenu,
   editing,
   toolbar,
+  onVisibleMonthChange,
   empty,
   startDate,
   endDate,
@@ -188,6 +191,25 @@ export function Gantt({
 
   const zoom = useGanttZoom({ scroller, days: range.days, listWidth: left, defaultDayWidth, maxDayWidth, focus: focusDays });
   const scale = useMemo(() => createScale(range.first, range.days, zoom.dayWidth), [range, zoom.dayWidth]);
+
+  // tell the app which month is in the middle of the timeline (scrolling, zooming, resizing the window)
+  const monthCb = useRef(onVisibleMonthChange);
+  monthCb.current = onVisibleMonthChange;
+  useEffect(() => {
+    if (!scroller) return;
+    let last = "";
+    const report = () => {
+      const mid = scroller.scrollLeft + Math.max(0, scroller.clientWidth - left) / 2;
+      const day = Math.min(scale.days - 1, Math.max(0, Math.floor(mid / scale.dayWidth)));
+      const m = format(scale.day(day), "MMMM yyyy");
+      if (m !== last) { last = m; monthCb.current?.(m); }
+    };
+    report();
+    scroller.addEventListener("scroll", report, { passive: true });
+    const ro = new ResizeObserver(report);
+    ro.observe(scroller);
+    return () => { scroller.removeEventListener("scroll", report); ro.disconnect(); };
+  }, [scroller, scale, left]);
 
   // a sideways (or Shift +) wheel over the details pane scrolls its columns, not the timeline
   const paneEdges = useRef({ from: 0, to: 0, max: 0 });

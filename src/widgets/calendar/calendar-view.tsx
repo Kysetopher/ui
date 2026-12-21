@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Icon } from "../../primitives/display/icon";
 import { addDays, addMonths, endOfWeek, format, isSameMonth, isSameYear, startOfWeek } from "date-fns";
 
@@ -94,6 +94,8 @@ export type CalendarViewProps<TMeta = unknown> = {
   defaultUpcomingOpen?: boolean;
   /** Extra content rendered at the end of the toolbar. */
   toolbarExtra?: ReactNode;
+  /** Report the heading ("December 2026", a day…) instead of drawing it, so the app can show it in its own header. */
+  onTitleChange?: (title: string) => void;
 
   slotHeight?: number;
   scrollToHour?: number;
@@ -125,6 +127,7 @@ export function CalendarView<TMeta = unknown>({
   showUpcoming = true,
   defaultUpcomingOpen,
   toolbarExtra,
+  onTitleChange,
   slotHeight,
   scrollToHour,
   maxEventsPerDay,
@@ -146,6 +149,9 @@ export function CalendarView<TMeta = unknown>({
     if (viewProp === undefined) setInternalView(next);
     onViewChange?.(next);
   };
+
+  const title = date ? formatTitle(date, view, weekStartsOn) : "";
+  useEffect(() => onTitleChange?.(title), [onTitleChange, title]);
 
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent<TMeta> | null>(null);
   const handleSelectEvent = (event: CalendarEvent<TMeta>) => {
@@ -172,9 +178,11 @@ export function CalendarView<TMeta = unknown>({
     <div className={cn("relative flex h-[40rem] min-h-0 gap-6 overflow-hidden", className)}>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-          <h2 className="min-w-0 truncate text-lg font-semibold text-foreground sm:text-xl">
-            {date ? formatTitle(date, view, weekStartsOn) : " "}
-          </h2>
+          {onTitleChange ? <span /> : (
+            <h2 className="min-w-0 truncate text-lg font-semibold text-foreground sm:text-xl">
+              {title || " "}
+            </h2>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {views.length > 1 && (
               <ButtonGroup>
