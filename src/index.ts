@@ -31,6 +31,8 @@ export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./primiti
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, SortIndicator, type SortDirection, type SortHeaderProps } from "./primitives/display/table";
 export { tableCellClass, tableHeadClass, tableRowClass } from "./primitives/display/table-class";
 export { useRowSelection } from "./lib/selection";
+export { REF_MIME, dragRefProps, hasDragRefs, parseRefs, readDragRefs, refText, registerRefKind, setDragRefs, type DragRef, type DragRefSource } from "./lib/drag-ref";
+export { useRefDrop, type RefDropOptions } from "./lib/use-ref-drop";
 export { selectByClick, type ClickModifiers, type ClickSelection } from "./lib/select-by-click";
 export { ScrollArea, type ScrollAreaHandle } from "./primitives/scroll/scroll-area";
 export { Slider, RangeSlider, type SliderProps, type RangeSliderProps } from "./primitives/form/slider";
@@ -83,9 +85,9 @@ export { ProgressBar, type ProgressBarProps } from "./primitives/display/progres
 export { ProgressRing, type ProgressRingProps, type ProgressRingSegment } from "./primitives/display/progress-ring";
 export { PRIORITY_TIERS, PriorityBadge, PriorityMark, priorityText, priorityTier, type PriorityBadgeProps, type PriorityMarkProps, type PriorityTier } from "./primitives/display/priority";
 export { EventDateTile, EventItem, type EventDateTileProps, type EventItemProps } from "./primitives/display/event-item";
-export { eventDate, eventDayKey, eventDayText, eventWhen, reminderText, type EventItemData } from "./primitives/display/event-data";
+export { eventDate, eventDayKey, eventDayText, eventRef, eventWhen, reminderText, type EventItemData } from "./primitives/display/event-data";
 export { TaskItem, TaskStatusButton, TaskTree, TaskWho, type TaskItemProps, type TaskStatusButtonProps, type TaskTreeProps, type TaskWhoProps } from "./primitives/display/task-item";
-export { BUILD_STEPS, TASK_RUN_BAND, buildFraction, buildStepOf, elapsedText, isRunLive, isTaskLive, modelName, taskDueText, taskRunText, taskRollup, taskStatusOf, type TaskActivity, type TaskItemData, type TaskRun } from "./primitives/display/task-data";
+export { BUILD_STEPS, TASK_RUN_BAND, buildFraction, buildStepOf, elapsedText, isRunLive, isTaskLive, modelName, taskDueText, taskRef, taskRunText, taskRollup, taskStatusOf, type TaskActivity, type TaskItemData, type TaskRun } from "./primitives/display/task-data";
 export { TaskAgentChip, TaskBuildBar, TaskBuildSteps, TaskRunPanel, type TaskAgentChipProps, type TaskRunPanelProps } from "./primitives/display/task-run";
 export { Outline, OutlineIcon, OutlineItem, OutlineList, type OutlineEntry, type OutlineItemProps, type OutlineListProps, type OutlineProps } from "./primitives/display/outline";
 export { ReferenceCard, ReferenceChip, type ReferenceChipProps, type ReferenceTag, type ReferenceMap, type ReferenceRecord, type ReferenceSection } from "./widgets/cards/reference-chip";

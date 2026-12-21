@@ -26,6 +26,7 @@ import {
   monthKey,
 } from "./utils";
 import { cn } from "../../lib/cn";
+import { useEventDragProps } from "./drag-context";
 
 export type MonthCalendarProps<TMeta = unknown> = {
   events: readonly CalendarEvent<TMeta>[];
@@ -75,6 +76,7 @@ export function MonthCalendar<TMeta = unknown>({
   maxEventsPerDay = 3,
   className,
 }: MonthCalendarProps<TMeta>) {
+  const dragProps = useEventDragProps();
   const text = { ...DEFAULT_CALENDAR_LABELS, ...labels };
   const scrollRef = useRef<ScrollAreaHandle>(null);
   const monthRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -247,6 +249,7 @@ export function MonthCalendar<TMeta = unknown>({
                         <button
                           key={event.id}
                           type="button"
+                          {...dragProps(event)}
                           aria-label={`${event.title}, ${formatEventWhen(event)}`}
                           onClick={(e) => {
                             e.stopPropagation();

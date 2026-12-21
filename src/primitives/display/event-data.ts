@@ -1,5 +1,6 @@
 // Calendar events as plain data, for EventItem / the agent's event and agenda cards. No date library: a time is
 // "YYYY-MM-DD" (a whole day) or "YYYY-MM-DDTHH:mm" (local wall time) or a full ISO time. Pure: safe on a server.
+import type { DragRef } from "../../lib/drag-ref";
 
 /** One calendar event (or a task's deadline, `kind: "due"`, in an agenda). */
 export type EventItemData = {
@@ -83,4 +84,9 @@ export function reminderText(min: number): string {
   if (min % 1440 === 0 && min) return `${min / 1440} ${min === 1440 ? "day" : "days"}`;
   if (min % 60 === 0 && min) return `${min / 60} h`;
   return `${min} min`;
+}
+
+/** An event as a drag ref (`event:<id> "<title>"`): what dragging an EventItem carries (a task's deadline: `task:<id>`). */
+export function eventRef(event: EventItemData): DragRef {
+  return { kind: event.kind === "due" || event.kind === "task" ? "task" : "event", id: event.id, title: event.title, data: event };
 }

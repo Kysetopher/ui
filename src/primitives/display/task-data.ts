@@ -1,5 +1,6 @@
 // A task as plain data and what follows from it: no React state, safe on a server (TaskItem / TaskTree draw it).
 import { isBuildActive, type TaskStatus } from "./task-status";
+import type { DragRef } from "../../lib/drag-ref";
 
 /** A task as plain data (JSON-safe, so an agent can send it). */
 export type TaskItemData = {
@@ -134,4 +135,9 @@ export function taskRunText(run: TaskRun): string {
     run.surface && `in ${SURFACE[run.surface] ?? run.surface}`,
     run.session && `(session ${run.session.slice(0, 8)})`,
   ].filter(Boolean).join(" ");
+}
+
+/** A task as a drag ref (`task:<id> "<title>"`): what dragging a TaskItem carries. */
+export function taskRef(task: TaskItemData): DragRef {
+  return { kind: "task", id: task.id, title: task.title, data: task };
 }

@@ -1,4 +1,5 @@
 import { addDays, addMinutes, endOfDay, format, startOfDay, startOfWeek } from "date-fns";
+import type { DragRef } from "../../lib/drag-ref";
 
 import type {
   CalendarCategories,
@@ -262,4 +263,10 @@ export function layoutTimedEvents<T extends CalendarEvent<unknown>>(events: read
 /** All-day (and multi-day) events that touch `day`, for the all-day row. */
 export function allDayEventsFor<T extends CalendarEvent<unknown>>(byDay: Map<string, T[]>, day: Date) {
   return (byDay.get(dayKey(day)) ?? []).filter((event) => event.allDay);
+}
+
+/** An event as a drag ref by default: `event:<id> "<title>"`, with its times and place as data (not its meta). */
+export function calendarEventRef(event: CalendarEvent<unknown>): DragRef {
+  const { start, end, allDay, location } = event;
+  return { kind: "event", id: String(event.id), title: event.title, data: { start, end, allDay, location } };
 }

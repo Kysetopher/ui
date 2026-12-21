@@ -23,6 +23,7 @@ import {
   layoutTimedEvents,
 } from "./utils";
 import { cn } from "../../lib/cn";
+import { useEventDragProps } from "./drag-context";
 
 const SLOTS = 48;
 const MAX_ALL_DAY = 3;
@@ -70,6 +71,7 @@ export function TimeGrid<TMeta = unknown>({
   context,
   className,
 }: TimeGridProps<TMeta>) {
+  const dragProps = useEventDragProps();
   const text = { ...DEFAULT_CALENDAR_LABELS, ...labels };
   const zoneLabel = useZoneLabel();
   const scrollRef = useRef<ScrollAreaHandle>(null);
@@ -133,6 +135,7 @@ export function TimeGrid<TMeta = unknown>({
                     <button
                       key={event.id}
                       type="button"
+                      {...dragProps(event)}
                       onClick={() => onSelectEvent?.(event)}
                       data-past={isEventPast(event, now) || undefined}
                       className={cn(
@@ -196,6 +199,7 @@ export function TimeGrid<TMeta = unknown>({
                   <button
                     key={event.id}
                     type="button"
+                    {...dragProps(event)}
                     aria-label={`${event.title}, ${formatEventWhen(event)}`}
                     onClick={(e) => {
                       e.stopPropagation();

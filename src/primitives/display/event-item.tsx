@@ -6,7 +6,8 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Icon } from "./icon";
-import { eventDate, eventWhen, reminderText, type EventItemData } from "./event-data";
+import { eventDate, eventRef, eventWhen, reminderText, type EventItemData } from "./event-data";
+import { dragRefProps } from "../../lib/drag-ref";
 
 export type EventDateTileProps = {
   /** The day: "YYYY-MM-DD", a local or ISO time, or a Date. */
@@ -39,17 +40,19 @@ export type EventItemProps = {
   /** Quiet things on the right. */
   aside?: ReactNode;
   today?: Date;
+  /** It can be dragged (default true): it carries `event:<id> "<title>"` as text and the event as JSON. */
+  draggable?: boolean;
   className?: string;
 };
 
 /** One event: its date tile, the title (opens it), and under it the day and time, the place, how it repeats and its
  *  reminder. Wraps when narrow; a removed one is struck through, a past one dimmed. */
-export function EventItem({ event: e, onOpen, noTile, aside, today, className }: EventItemProps) {
+export function EventItem({ event: e, onOpen, noTile, aside, today, draggable = true, className }: EventItemProps) {
   const w = eventWhen(e, today);
   const quiet = e.removed || w.over;
   const title = <span className={cn("font-medium", e.removed && "line-through")}>{e.title}</span>;
   return (
-    <div className={cn("flex min-w-0 items-start gap-2.5 text-sm leading-relaxed", quiet && "text-muted-foreground", className)}>
+    <div {...(draggable ? dragRefProps(() => eventRef(e)) : {})} className={cn("flex min-w-0 items-start gap-2.5 text-sm leading-relaxed", quiet && "text-muted-foreground", className)}>
       {!noTile && <EventDateTile date={w.start} muted={quiet} className="mt-0.5" />}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-start gap-2">

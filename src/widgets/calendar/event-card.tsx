@@ -11,6 +11,7 @@ import {
   isExternalUrl,
 } from "./utils";
 import { useCalendarLinkHandler } from "./link-context";
+import { useEventDragProps } from "./drag-context";
 import { cn } from "../../lib/cn";
 
 export type EventCardProps<TMeta = unknown> = {
@@ -29,6 +30,7 @@ export function EventCard<TMeta = unknown>({ event, categories, labels, showMedi
   const colors = getEventColorClasses(event, categories);
   const external = event.url ? isExternalUrl(event.url) : false;
   const openLink = useCalendarLinkHandler();
+  const dragProps = useEventDragProps();
   const media = showMedia ?? !!event.imageUrl;
   const linkClass = "inline-flex w-fit items-center gap-1 text-sm font-medium text-primary hover:underline active:opacity-70 active:transition-none";
   const linkContent = (
@@ -39,7 +41,7 @@ export function EventCard<TMeta = unknown>({ event, categories, labels, showMedi
   );
 
   return (
-    <article className={cn("flex flex-col gap-3", className)}>
+    <article {...dragProps(event)} className={cn("flex flex-col gap-3", className)}>
       {media && (
         <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
           {event.imageUrl ? (

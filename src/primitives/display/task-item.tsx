@@ -10,8 +10,9 @@ import { Icon } from "./icon";
 import { PriorityMark, priorityText } from "./priority";
 import { ProgressRing } from "./progress-ring";
 import { TaskStatusIcon, canToggle, taskStatusLabel, type TaskStatus } from "./task-status";
-import { isTaskLive, taskDueText, taskRollup, taskStatusOf, type TaskItemData } from "./task-data";
+import { isTaskLive, taskDueText, taskRef, taskRollup, taskStatusOf, type TaskItemData } from "./task-data";
 import { TaskAgentChip, TaskRunPanel } from "./task-run";
+import { dragRefProps, type DragRef } from "../../lib/drag-ref";
 
 export type { TaskItemData };
 
@@ -98,6 +99,11 @@ export type TaskItemProps = {
   today?: Date;
   /** Before the bits on the right (e.g. a button). */
   aside?: ReactNode;
+  /** It can be dragged (default true) into an input bar, a terminal, another list: it carries `task:<id> "<title>"`
+   * as text and the task as JSON (lib/drag-ref). */
+  draggable?: boolean;
+  /** What a drag carries instead of this one task (the whole selection, say). */
+  dragRefs?: () => DragRef[];
   className?: string;
 };
 
@@ -107,7 +113,7 @@ export type TaskItemProps = {
  * task with children shows its leaves' progress as a ring and "done/total" instead of a checkbox (it is done when they
  * all are). Same size and line height as chat text, so it sits in a reply like a line of it; `dense` fits it in a
  * fixed-height row. Optimistic: a click shows the new state at once. */
-export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, inTree, dense, bare, rollup, parentMark, parentStatus, today, aside, className }: TaskItemProps) {
+export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, inTree, dense, bare, rollup, parentMark, parentStatus, today, aside, draggable = true, dragRefs, className }: TaskItemProps) {
   const [override, setOverride] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -143,7 +149,10 @@ export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, i
   const agent = !bare && !live && task.run ? task.run : null;
   const meta = !bare && (due || task.assignee || agent || (task.priority ?? 0) > 0);
   return (
-    <div className={cn("group/task flex min-w-0 gap-2 text-sm", dense ? "h-full items-center" : "items-start leading-relaxed", className)}>
+    <div
+      {...(draggable ? dragRefProps(dragRefs ?? (() => taskRef(task))) : {})}
+      className={cn("group/task flex min-w-0 gap-2 text-sm", dense ? "h-full items-center" : "items-start leading-relaxed", className)}
+    >
       {inTree &&
         (expanded === undefined ? (
           <span className="w-4 shrink-0" />

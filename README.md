@@ -81,6 +81,22 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
 
 The library ships as source, so an app only bundles what it imports; the subpaths keep the main entry small and give a widget its own optional dependencies.
 
+## Drag and drop: refs
+Anything with an id can be dragged anywhere that takes text: an input bar in any app, a terminal, Claude, the
+assistant. A drag carries **refs** (`lib/drag-ref`) in two forms at once:
+- `text/plain`: one line per ref, `task:5b54b2db "Job search: triage step stalls"` (`kind:id "title"`). Every text
+  field, the terminal and other toolkits take this as typed text; an agent reading it looks the id up
+  (`planner show 5b54b2db`). `parseRefs(text)` reads it back (only known kinds: `task`, `event`, `project`, plus any
+  `registerRefKind`).
+- `application/x-ui-ref+json`: `[{ kind, id, title, data }]`, lossless, for drops into our own apps.
+
+`TaskItem` (so `TaskTree`, the Gantt's names, agent task cards) and `EventItem` are draggable by default
+(`draggable={false}` turns it off; `dragRefs` drags a whole selection). The calendar's event chips (week, day, month,
+upcoming) and `EventCard` are too; `CalendarDragProvider eventRef={…}` says what an app's event really is (a task's
+deadline → `task:<id>`, or `null`: not draggable). Anything else: spread `dragRefProps({ kind, id, title })` on it.
+A drop target uses `useRefDrop({ onDrop })` (`over` for its highlight). `ChatComposer` is one: a ref dropped on the
+field goes in where it lands, beside it at the end; `onDropRefs` takes them instead (as attachments).
+
 ## Next.js (server components)
 The library works in Next.js (App Router) as well as in the Vite apps. Next.js compiles it like its own code:
 ```ts

@@ -32,7 +32,8 @@
     "check": "tsc --noEmit && node scripts/check-client.mjs && node scripts/check-ssr.mjs",
     "icons": "node scripts/gen-icons.mjs",
     "test:map": "node --test scripts/ui-map-app.test.mjs",
-    "test:agent": "node --test src/widgets/agent/parse.test.ts"
+    "test:agent": "node --test src/widgets/agent/parse.test.ts",
+    "test:drag": "node --test src/lib/drag-ref.test.ts"
   },
   "peerDependencies": {
     "@tanstack/react-table": "^8",

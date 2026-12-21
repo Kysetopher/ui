@@ -4,6 +4,8 @@ import { getIcon } from "@iconify/react";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../primitives/action/button";
 import { cn } from "../../lib/cn";
+import { refText, type DragRef } from "../../lib/drag-ref";
+import { useRefDrop } from "../../lib/use-ref-drop";
 import { Badge } from "../../primitives/display/badge";
 import { Icon } from "../../primitives/display/icon";
 import { ScrollArea } from "../../primitives/scroll/scroll-area";
@@ -236,6 +238,9 @@ export type ChatComposerProps = {
   above?: ReactNode;
   /** The textarea's ref, to focus it or read the caret. */
   textareaRef?: React.Ref<HTMLTextAreaElement>;
+  /** Something dragged in (a task, an event: lib/drag-ref) carries refs. Without it, their text goes in the message
+   * (`task:5b54b2db "Title"`) where it's dropped; with it, the app takes them (as attachments, say). */
+  onDropRefs?: (refs: DragRef[]) => void;
   className?: string;
 } & Pick<ComponentProps<"textarea">, "onSelect" | "role" | "aria-expanded" | "aria-controls" | "aria-activedescendant" | "aria-autocomplete">;
 
@@ -243,7 +248,7 @@ export type ChatComposerProps = {
  * The message box. It grows with its text to a cap and then scrolls; Enter sends, Shift+Enter is a new line,
  * and Enter never sends mid-IME-composition. It sits outside the log, so it is always visible.
  */
-export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLength, value, onValueChange, onKeyDown, above, textareaRef, className, ...aria }: ChatComposerProps) {
+export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLength, value, onValueChange, onKeyDown, above, textareaRef, onDropRefs, className, ...aria }: ChatComposerProps) {
   const [own, setOwn] = useState("");
   const text = value ?? own;
   const setText = (v: string) => (onValueChange ? onValueChange(v) : setOwn(v), value === undefined && setOwn(v));
@@ -254,12 +259,24 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
     setText("");
   };
 
+  // a drop on the field itself inserts the text where it lands (the browser does that); one beside it goes at the end
+  const drop = useRefDrop({
+    passThrough: true,
+    onDrop: (refs, event) => {
+      if (onDropRefs) return event.preventDefault(), onDropRefs(refs);
+      if (event.target instanceof HTMLTextAreaElement) return;
+      event.preventDefault();
+      setText(`${text}${text && !/\s$/.test(text) ? " " : ""}${refs.map(refText).join(" ")} `);
+    },
+  });
+
   const left = maxLength ? maxLength - text.length : Infinity;
   const nearLimit = left <= 50;
 
   return (
     <form
       className={cn("relative shrink-0 border-t border-border p-3", className)}
+      {...drop.props}
       onSubmit={(event) => {
         event.preventDefault();
         send();
@@ -272,7 +289,7 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
         </div>
       )}
       {/* One bar: the field and the send button are a single filled control that shares one focus ring. */}
-      <InputGroup className="h-auto min-h-8 items-end">
+      <InputGroup className={cn("h-auto min-h-8 items-end", drop.over && "ring-1 ring-ring")}>
         <InputGroupTextarea
           ref={textareaRef}
           value={text}

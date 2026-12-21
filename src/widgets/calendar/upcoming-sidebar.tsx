@@ -17,6 +17,7 @@ import {
   getEventStart,
 } from "./utils";
 import { cn } from "../../lib/cn";
+import { useEventDragProps } from "./drag-context";
 
 export type UpcomingSidebarProps<TMeta = unknown> = {
   events: readonly CalendarEvent<TMeta>[];
@@ -46,6 +47,7 @@ export function UpcomingSidebar<TMeta = unknown>({
   limit = 50,
   className,
 }: UpcomingSidebarProps<TMeta>) {
+  const dragProps = useEventDragProps();
   const text = { ...DEFAULT_CALENDAR_LABELS, ...labels };
   const [activeCategories, setActiveCategories] = useState<ReadonlySet<string>>(() => new Set());
   const categoryEntries = categories ? Object.entries(categories) : [];
@@ -115,6 +117,7 @@ export function UpcomingSidebar<TMeta = unknown>({
               <li key={event.id}>
                 <button
                   type="button"
+                  {...dragProps(event)}
                   onClick={() => onSelectEvent?.(event)}
                   className="flex w-full items-stretch gap-2 rounded-sm py-2 pr-2 text-left transition-colors hover:bg-muted active:bg-pressed active:transition-none"
                 >
