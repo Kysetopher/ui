@@ -1,6 +1,6 @@
 // Example cards, one or more per kind and state: the gallery draws them and parse.test.ts checks they all pass.
 // Taken from this machine's real tools (agentd, sys-*, fileop, settings). Plain data, only type imports.
-import type { AgentCard } from "./types";
+import type { AgentCard, ThemeSwatch } from "./types";
 
 const inDays = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 const inMinutes = (m: number) => new Date(Date.now() + m * 60_000).toISOString();
@@ -25,6 +25,10 @@ const dayAt = (n: number, hm?: string) => {
 };
 
 const MB = 1024 * 1024;
+/** Real themes' colours (design-system/themes), as the agent reads them. */
+const THEMES: ThemeSwatch[] = [{"name": "mono", "colors": ["#0b0b0c", "#1e1e21", "#f4f4f5", "#f4f4f5", "#4ade80", "#e3b341", "#e06c75", "#7aa2f7"], "dark": true}, {"name": "tokyo-night", "colors": ["#16161e", "#1f2335", "#c0caf5", "#c0caf5", "#4ade80", "#e3b341", "#e06c75", "#7aa2f7"], "dark": true}, {"name": "oasis", "colors": ["#f3fbfc", "#f7fcfd", "#1b3036", "#2397a9", "#167739", "#826113", "#c42935", "#1058f1"], "dark": false}, {"name": "nord", "colors": ["#242933", "#2e3440", "#eceff4", "#eceff4", "#4ade80", "#e3b341", "#e06c75", "#7aa2f7"], "dark": true}, {"name": "dracula", "colors": ["#191a21", "#282a36", "#f8f8f2", "#f8f8f2", "#4ade80", "#e3b341", "#e06c75", "#7aa2f7"], "dark": true}, {"name": "light", "colors": ["#f4f4f5", "#ffffff", "#18181b", "#18181b", "#16793a", "#846313", "#c82a37", "#155bf1"], "dark": false}, {"name": "catppuccin", "colors": ["#11111b", "#1e1e2e", "#cdd6f4", "#cdd6f4", "#4ade80", "#e3b341", "#e06c75", "#7aa2f7"], "dark": true}, {"name": "midnight", "colors": ["#131620", "#1c202b", "#f1f5f9", "#3db8f5", "#4ade80", "#e3b341", "#e06c75", "#7aa2f7"], "dark": true}];
+/** A drawn placeholder (not a real screenshot): a dark window with a sidebar and a few lines. */
+const THUMB = "data:image/jpeg;base64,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";
 const GB = 1024 * MB;
 const DRIVES: Extract<AgentCard, { kind: "drives" }>["drives"] = [
   { name: "nvme0n1", path: "/dev/nvme0n1", size: 512 * GB, model: "XPG GAMMIX S11 Pro", tran: "nvme", system: true, health: "good", healthNote: "41 °C · 10% worn · 1.1 years on", parts: [
@@ -98,6 +102,43 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { label: "Root disk space", detail: "42 GB free (38%)", state: "pass" },
     { label: "System services", detail: "nothing failed", state: "pass" },
   ] },
+  { kind: "action", id: "ac-theme", label: "Switching the theme to oasis", doneLabel: "Switched the theme to oasis", state: "done", tool: "ui-theme",
+    args: ["oasis"], ms: 820, auditId: "a-940", undo: "ui-theme mono",
+    card: { kind: "theme", id: "ac-theme-t", themes: [THEMES[0], THEMES[2]], before: "mono", current: "oasis" } },
+  { kind: "theme", id: "act-themes", themes: THEMES, current: "mono", canPick: true },
+  { kind: "action", id: "ac-window", label: "Opening Settings", doneLabel: "Opened Settings at Usage", state: "done", tool: "ui-window",
+    args: ["open", "settings", "--at", "usage"], ms: 310,
+    card: { kind: "show", id: "ac-window-s", label: "Settings › Usage", description: "every model and account, and what each has left", app: "settings", target: "usage" } },
+  { kind: "media", id: "md-shot", media: "image", path: "/home/chris/Pictures/Screenshots/2026-12-21_08-14-02.png", thumb: THUMB, width: 2560, height: 1440, size: 1.9 * MB, of: "the whole screen" },
+  { kind: "media", id: "act-rec", media: "video", state: "recording", startedAt: inMinutes(-0.4), of: "the focused window", canStop: true },
+  { kind: "media", id: "md-video", media: "video", path: "/home/chris/Videos/Recordings/2026-12-21_08-20-11.mp4", thumb: THUMB, width: 1920, height: 1080, seconds: 47, size: 12.4 * MB, of: "the focused window" },
+  { kind: "quote", id: "qt-ocr", source: "window", text: "Error: listen tcp 127.0.0.1:11434: bind: address already in use\nIs another copy of ollama running?" },
+  { kind: "quote", id: "qt-mic", source: "mic", text: "Remind me to send the backup drive back on Friday." },
+  { kind: "usage", id: "us-now", at: inMinutes(0), surfaces: [
+    { surface: "claude:desktop:Kyser", kind: "claude", account: "Kyser", available: true, windows: [{ window: "5-hour", pct: 6, resets: inMinutes(260), estimated: true }, { window: "week", pct: 1, resets: inDays(7), estimated: true }] },
+    { surface: "claude:desktop:NoCap", kind: "claude", account: "NoCap", available: true, windows: [{ window: "5-hour", pct: 35, resets: inMinutes(140), estimated: true }, { window: "week", pct: 87, resets: inDays(3), estimated: true }] },
+    { surface: "claude:cli:work", kind: "claude", account: "work", available: false, until: inMinutes(95), windows: [{ window: "5-hour", pct: 100, resets: inMinutes(95) }, { window: "week", pct: 64, resets: inDays(5) }] },
+    { surface: "groq:openai/gpt-oss-120b", kind: "free cloud", available: true, windows: [{ window: "day", pct: 12, used: 12, total: 100, unit: "requests" }, { window: "minute", pct: 0, used: 0, total: 8000, unit: "tokens" }] },
+    { surface: "gemini:gemini-3.8-flash", kind: "free cloud", available: true, windows: [{ window: "day", pct: null, used: 2, unit: "requests" }] },
+    { surface: "local", kind: "local", available: true, windows: [], note: "no allowance: always there (slow, weak)" },
+  ] },
+  { kind: "usage", id: "us-pick", task: { id: "83103508", title: "Theme, window, media, usage and handoff cards" },
+    pick: { surface: "claude:desktop:Kyser", why: "has room", tokens: 239146, considered: [
+      { surface: "local", fit: false, why: "can't: code, pinned to claude" },
+      { surface: "gemini:gemini-3.8-flash", fit: false, why: "can't: code, pinned to claude" },
+      { surface: "claude:desktop:NoCap", fit: false, why: "week 87%: it would take 28% of what's left" },
+      { surface: "claude:desktop:Kyser", fit: true, why: "has room" },
+    ] },
+    surfaces: [
+      { surface: "claude:desktop:Kyser", kind: "claude", account: "Kyser", available: true, windows: [{ window: "5-hour", pct: 6 }, { window: "week", pct: 1 }] },
+      { surface: "claude:desktop:NoCap", kind: "claude", account: "NoCap", available: true, windows: [{ window: "5-hour", pct: 35 }, { window: "week", pct: 87 }] },
+    ] },
+  { kind: "action", id: "ac-handoff", label: "Handing off a task", doneLabel: "Handed off to Claude Kyser", state: "done", tool: "handoff",
+    args: ["83103508"], ms: 1400,
+    card: { kind: "handoff", id: "ac-handoff-h", task: { id: "83103508", title: "Theme, window, media, usage and handoff cards" }, surface: "claude:cli:kyser", how: "thread", why: "has room", tokens: 239146 } },
+  { kind: "action", id: "ac-handoff-agent", label: "Handing off a task", doneLabel: "Handed off to gpt-oss-120b", state: "done", tool: "handoff",
+    args: ["5b1e04c2", "--to", "any"], ms: 2200,
+    card: { kind: "handoff", id: "ac-handoff-a", task: { id: "5b1e04c2", title: "Summarise this week's planner notes" }, surface: "groq:openai/gpt-oss-120b", how: "agent", why: "free and has room", conversation: "c7d2a19e" } },
   {
     kind: "approval", id: "ap-waiting", tool: "sys-partition", args: ["/dev/loop0", "--table", "gpt", "--part", "16M:linux:first", "--part", "rest:linux:second"],
     tier: "apply", reason: "You asked to split the test image into two partitions.", plan: PLAN, touches: ["disks"], by: "local agent",

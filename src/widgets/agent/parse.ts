@@ -106,6 +106,25 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     !optStr(c.title) || !optStr(c.checkedAt) ? "title/checkedAt"
     : !Array.isArray(c.checks) || !c.checks.length || c.checks.length > 200 || !c.checks.every((k) => isObj(k) && str(k.label)
       && oneOf(k.state, "pass", "warn", "fail") && optStr(k.detail) && optStr(k.hint) && optStr(k.group)) ? "checks" : "",
+  theme: (c) =>
+    !Array.isArray(c.themes) || !c.themes.length || c.themes.length > 100 || !c.themes.every((t) => isObj(t) && str(t.name)
+      && Array.isArray(t.colors) && t.colors.length <= 12 && t.colors.every((x) => typeof x === "string" && HEX.test(x))) ? "themes"
+    : !optStr(c.current) || !optStr(c.before) ? "current/before" : "",
+  media: (c) =>
+    !oneOf(c.media, "image", "video") ? "media" : !(c.state === undefined || oneOf(c.state, "recording", "done")) ? "state"
+    : !optStr(c.path) || (str(c.path) && !(c.path as string).startsWith("/")) ? "path"
+    : !(c.thumb === undefined || (str(c.thumb) && /^data:image\/(png|jpeg|webp);base64,/.test(c.thumb as string) && (c.thumb as string).length < 400_000)) ? "thumb"
+    : !["width", "height", "size", "seconds"].every((k) => c[k] === undefined || bytes(c[k])) ? "numbers" : !optStr(c.startedAt) || !optStr(c.of) ? "startedAt/of" : "",
+  quote: (c) => (!str(c.text) ? "text" : !(c.source === undefined || oneOf(c.source, "screen", "window", "region", "image", "mic")) ? "source" : !optStr(c.from) ? "from" : ""),
+  usage: (c) =>
+    !Array.isArray(c.surfaces) || c.surfaces.length > 100 || !c.surfaces.every((u) => isObj(u) && str(u.surface) && str(u.kind) && typeof u.available === "boolean"
+      && Array.isArray(u.windows) && u.windows.every((w) => isObj(w) && str(w.window) && (w.pct === undefined || w.pct === null || (typeof w.pct === "number" && w.pct >= 0))
+        && optStr(w.resets) && optStr(w.unit))) ? "surfaces"
+    : !(c.pick === undefined || (isObj(c.pick) && (c.pick.surface === null || str(c.pick.surface)) && str(c.pick.why))) ? "pick"
+    : !(c.task === undefined || (isObj(c.task) && str(c.task.id))) ? "task" : "",
+  handoff: (c) =>
+    !isObj(c.task) || !str(c.task.id) ? "task" : !(c.surface === null || str(c.surface)) ? "surface"
+    : !optStr(c.how) || !optStr(c.why) || !optStr(c.conversation) ? "how/why/conversation" : "",
   drives: (c) =>
     !optStr(c.focus) ? "focus"
     : !Array.isArray(c.drives) || c.drives.length > 64 || !c.drives.every((d) => isObj(d) && str(d.name) && str(d.path) && bytes(d.size) && optStr(d.model) && optStr(d.tran) && optStr(d.healthNote)
@@ -167,6 +186,7 @@ function trim<T>(v: T): T {
 }
 
 /** One card, or the reason it isn't one. */
+const HEX = /^#[0-9a-fA-F]{6}$/;
 const bytes = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const isLayout = (v: unknown) => isObj(v) && bytes(v.size) && optStr(v.label) && Array.isArray(v.parts) && v.parts.length <= 128
   && v.parts.every((p) => isObj(p) && bytes(p.size) && optStr(p.name) && optStr(p.fs));

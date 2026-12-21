@@ -22,8 +22,9 @@ import { EventItem } from "../../primitives/display/event-item";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
+import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, UsageWindow, HandoffCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -775,6 +776,269 @@ export function ChecksCardView({ card: c, className }: CardProps<ChecksCard>) {
   );
 }
 
+/** A theme in its own colours: its background, a surface strip, "Aa" in its text colour, its accent, its status dots. */
+function Swatch({ theme: t, className }: { theme: ThemeSwatch; className?: string }) {
+  const [bg, surface = bg, text = "currentColor", accent = text, ...status] = t.colors;
+  return (
+    <span className={cn("inline-flex h-9 w-16 shrink-0 flex-col overflow-hidden rounded-sm border border-border", className)} style={{ background: bg }} aria-hidden>
+      <span className="flex flex-1 items-center gap-1 px-1.5" style={{ color: text }}>
+        <span className="text-xs font-medium leading-none">Aa</span>
+        <span className="h-1.5 w-3 rounded-full" style={{ background: accent }} />
+      </span>
+      <span className="flex h-2.5 items-center gap-0.5 px-1.5" style={{ background: surface }}>
+        {status.slice(0, 4).map((c, i) => <span key={i} className="size-1 rounded-full" style={{ background: c }} />)}
+      </span>
+    </span>
+  );
+}
+
+/** Themes: a change as old → new swatches, or every theme as a swatch to pick (the current one marked). */
+export function ThemeCardView({ card: c, onAction, className }: CardProps<ThemeCard>) {
+  const [busy, answer] = useAnswer(c.id, onAction);
+  const by = (n?: string) => c.themes.find((t) => t.name === n);
+  const before = by(c.before);
+  const now = by(c.current);
+  if (before || (now && c.themes.length <= 2 && !c.canPick)) {
+    return (
+      <div className={cn("flex min-w-0 flex-wrap items-center gap-2 text-sm leading-relaxed", className)}>
+        {before && <span className="flex items-center gap-2 text-muted-foreground"><Swatch theme={before} className="opacity-70" />{before.name}</span>}
+        {before && now && <Icon name="arrow-right" size="sm" className="text-muted-foreground" />}
+        {now && <span className="flex items-center gap-2 font-medium"><Swatch theme={now} />{now.name}</span>}
+      </div>
+    );
+  }
+  const pickable = !!c.canPick && !!answer && !c.picking;
+  return (
+    <div className={cn("flex min-w-0 flex-wrap gap-1 text-sm", className)}>
+      {c.themes.map((t) => {
+        const current = t.name === c.current;
+        const going = c.picking === t.name || busy === `theme:${t.name}`;
+        return (
+          <button
+            key={t.name}
+            type="button"
+            disabled={!pickable || current}
+            aria-pressed={current}
+            title={current ? `${t.name} (the theme now)` : `Switch to ${t.name}`}
+            className={cn("flex w-[4.75rem] min-w-0 flex-col items-start gap-1 rounded-sm p-1 text-left", pickable && !current && "hover:bg-secondary",
+              current && "ring-1 ring-foreground")}
+            onClick={() => answer && void answer(`theme:${t.name}`)}
+          >
+            <Swatch theme={t} className="w-full" />
+            <span className="flex w-full min-w-0 items-center gap-1 text-xs">
+              <span className={cn("truncate", !current && "text-muted-foreground")}>{t.name}</span>
+              {going && <AnimatedIcon name="svg-spinners:180-ring" size="sm" />}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A screenshot or recording: its thumbnail, what it is, Copy / Open / Show in folder. While recording, a timer and Stop. */
+export function MediaCardView({ card: c, onAction, className }: CardProps<MediaCard>) {
+  const [busy, answer] = useAnswer(c.id, onAction);
+  const recording = c.state === "recording";
+  const now = useNow(recording && !!c.startedAt);
+  const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
+  if (recording) {
+    const ms = c.startedAt && now !== null ? now - Date.parse(c.startedAt) : null;
+    return (
+      <Line
+        className={className}
+        icon="video"
+        aside={
+          <>
+            {ms !== null && <span className="tabular-nums text-foreground">{mmss(ms)}</span>}
+            {c.stopping ? <span>stopping</span> : c.canStop && (
+              <LineButton icon={busy ? undefined : "square"} title="Stop recording and keep the video" onClick={answer && (() => answer("stop"))}>
+                {busy && <AnimatedIcon name="svg-spinners:180-ring" size="sm" />}Stop
+              </LineButton>
+            )}
+          </>
+        }
+      >
+        <span className="inline-flex items-center gap-2"><StatusDot tone="bad" pulse label="recording" />Recording{c.of && <span className="text-muted-foreground">{c.of}</span>}</span>
+      </Line>
+    );
+  }
+  const name = c.path ? baseName(c.path) : c.media === "image" ? "Screenshot" : "Recording";
+  const facts = [
+    c.width && c.height ? `${c.width}×${c.height}` : null,
+    c.seconds !== undefined ? mmss(c.seconds * 1000) : null,
+    c.size !== undefined ? sizeText(c.size) : null,
+    c.of ?? null,
+  ].filter(Boolean).join(" · ");
+  return (
+    <div className={cn("flex min-w-0 max-w-sm flex-col gap-2 rounded-sm border border-border bg-card p-2 text-sm", className)}>
+      {c.thumb && (
+        <button type="button" className="relative self-start" title={`Open ${name}`} disabled={!c.path || !onAction} onClick={() => c.path && open("file", c.path)}>
+          <img src={c.thumb} alt={name} className="max-h-40 max-w-full rounded-sm border border-border object-contain" />
+          {c.media === "video" && <Icon name="play" size="sm" className="absolute inset-0 m-auto text-foreground drop-shadow" />}
+        </button>
+      )}
+      <div className="flex min-w-0 items-center gap-2">
+      <Icon name={c.media === "video" ? "film" : "image"} size="sm" className="shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate" title={c.path}>{name}</span>
+        {facts && <span className="block truncate text-xs tabular-nums text-muted-foreground">{facts}</span>}
+        {c.path && <span className="block truncate text-xs text-muted-foreground">{tilde(folderOf(c.path))}</span>}
+      </span>
+      {c.path && onAction && (
+        <span className="flex shrink-0 items-center gap-0.5">
+          {c.media === "image" && <LineButton icon="copy" title="Copy the picture" onClick={() => onAction({ type: "open", id: c.id, app: "copy", target: c.path! })}><span className="sr-only">Copy</span></LineButton>}
+          <LineButton icon="external-link" title={`Open ${name}`} onClick={() => open("file", c.path!)}><span className="sr-only">Open</span></LineButton>
+          <LineButton icon="folder-open" title={`Show it in Files (${tilde(folderOf(c.path))})`} onClick={() => open("browse", folderOf(c.path!))}><span className="sr-only">Show in Files</span></LineButton>
+        </span>
+      )}
+      </div>
+    </div>
+  );
+}
+
+const QUOTE_FROM: Record<NonNullable<QuoteCard["source"]>, { icon: IconName; text: string }> = {
+  screen: { icon: "scan-text", text: "Read off the screen" },
+  window: { icon: "scan-text", text: "Read off the focused window" },
+  region: { icon: "scan-text", text: "Read off a part of the screen" },
+  image: { icon: "scan-text", text: "Read from a picture" },
+  mic: { icon: "mic", text: "Heard" },
+};
+
+/** Text read off the screen or heard: quoted as it came, with Copy. */
+export function QuoteCardView({ card: c, className }: CardProps<QuoteCard>) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1200);
+    return () => clearTimeout(t);
+  }, [copied]);
+  const from = QUOTE_FROM[c.source ?? "screen"];
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      <Line
+        icon={from.icon}
+        title={c.from}
+        aside={<LineButton icon={copied ? "check" : "copy"} title="Copy the text" onClick={() => navigator.clipboard.writeText(c.text).then(() => setCopied(true))}>{copied ? "Copied" : "Copy"}</LineButton>}
+      >
+        <span className="text-muted-foreground">{from.text}{c.from && <span className="ml-1 font-mono text-xs">{tilde(c.from)}</span>}</span>
+      </Line>
+      <blockquote className="ml-6 max-h-[13em] overflow-auto whitespace-pre-wrap border-l-2 border-border pl-3 [overflow-wrap:anywhere]">
+        {c.text.trim() || <span className="text-muted-foreground">(nothing)</span>}
+      </blockquote>
+    </div>
+  );
+}
+
+/** How full a window is, as a ring: the track, the used part, the window's name under it. */
+function Ring({ w }: { w: UsageWindow }) {
+  const pct = Math.min(100, Math.max(0, w.pct ?? 0));
+  const r = 7;
+  const len = 2 * Math.PI * r;
+  const resets = w.resets ? `resets ${w.estimated ? "~" : ""}${timeOf(new Date(w.resets))}` : "";
+  return (
+    <span className="flex flex-col items-center" title={`${w.window}: ${Math.round(pct)}% used${w.used !== undefined && w.total ? ` (${w.used} of ${w.total} ${w.unit ?? ""})` : ""}${resets ? ` · ${resets}` : ""}`}>
+      <svg viewBox="0 0 18 18" className={cn("size-5 -rotate-90", pct >= 95 ? "text-bad" : pct >= 80 ? "text-warn" : "text-foreground")} aria-hidden>
+        <circle cx="9" cy="9" r={r} fill="none" strokeWidth="2.5" className="stroke-border" />
+        <circle cx="9" cy="9" r={r} fill="none" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" strokeDasharray={`${(pct / 100) * len} ${len}`} />
+      </svg>
+      <span className="text-[0.625rem] leading-tight text-muted-foreground">{w.window}</span>
+    </span>
+  );
+}
+
+const USAGE_KIND_ORDER = ["claude", "free cloud", "local"];
+const surfaceName = (u: { surface: string; kind?: string; account?: string | null }) => {
+  const [, a, b] = u.surface.split(":");
+  if (u.surface.startsWith("claude:")) return `Claude ${b ?? ""}`.trim() + (a ? ` · ${a === "cli" ? "CLI" : a}` : "");
+  if (u.surface === "local") return "Local model";
+  return u.surface.split(":").slice(1).join(":").replace(/^[^/]+\//, "") || u.surface;
+};
+
+/** What every model and account has left: a line each with a ring per window (or what's been used, when the limit isn't
+ *  known), grouped by kind. With a pick: which one the task goes to, and why not the others (folded). */
+export function UsageCardView({ card: c, className }: CardProps<UsageCard>) {
+  const [why, setWhy] = useState(false);
+  const kinds = [...new Set(c.surfaces.map((u) => u.kind))].sort((a, b) => (USAGE_KIND_ORDER.indexOf(a) + 1 || 9) - (USAGE_KIND_ORDER.indexOf(b) + 1 || 9));
+  const picked = c.pick?.surface ?? null;
+  const others = c.pick?.considered?.filter((k) => k.surface !== picked) ?? [];
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      {c.pick && (
+        <Line icon={picked ? "arrow-right" : "clock"} wrap aside={c.pick.tokens ? <span>≈{Math.round(c.pick.tokens / 1000)}k tokens</span> : undefined}>
+          {picked ? <><span className="font-medium">{surfaceName({ surface: picked })}</span><span className="ml-2 text-muted-foreground">{c.pick.why}</span></>
+            : <span>None has room: <span className="text-muted-foreground">{c.pick.why}</span></span>}
+          {c.task?.title && <span className="block text-xs text-muted-foreground">for {c.task.title}</span>}
+        </Line>
+      )}
+      {kinds.map((k) => (
+        <div key={k} className="mt-1">
+          <div className="pl-6 text-xs text-muted-foreground">{k === "claude" ? "Claude accounts" : k === "free cloud" ? "Free cloud models" : k === "local" ? "On this machine" : k}</div>
+          {c.surfaces.filter((u) => u.kind === k).map((u) => {
+            const rings = u.windows.filter((w) => typeof w.pct === "number");
+            const counts = u.windows.filter((w) => typeof w.pct !== "number" && w.used !== undefined);
+            return (
+              <div key={u.surface} className={cn("flex min-w-0 items-center gap-2 pl-6", (u.stale || !u.available) && "text-muted-foreground", u.surface === picked && "font-medium")} title={[u.surface, u.note].filter(Boolean).join(" · ")}>
+                <span className="min-w-0 flex-1 truncate">{surfaceName(u)}</span>
+                {!u.available && <span className="shrink-0 text-xs text-warn">{u.until ? `free at ${timeOf(new Date(u.until))}` : "no room"}</span>}
+                {counts.map((w) => <span key={w.window} className="shrink-0 text-xs tabular-nums text-muted-foreground">{w.used} {w.unit ?? ""} {w.window === "day" ? "today" : `this ${w.window}`}</span>)}
+                {rings.length > 0 && <span className="flex shrink-0 items-end gap-1.5">{rings.map((w) => <Ring key={w.window} w={w} />)}</span>}
+                {!rings.length && !counts.length && u.available && <span className="shrink-0 text-xs text-muted-foreground">always there</span>}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {others.length > 0 && (
+        <>
+          <button type="button" className="pl-6 text-xs text-muted-foreground hover:text-foreground" aria-expanded={why} onClick={() => setWhy(!why)}>
+            {why ? "Hide why not the others" : `Why not the other ${others.length}`}
+          </button>
+          {why && others.map((k) => (
+            <div key={k.surface} className="flex min-w-0 gap-2 pl-6 text-xs text-muted-foreground">
+              <span className="shrink-0">{surfaceName({ surface: k.surface })}</span><span className="min-w-0 truncate">{k.why}</span>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+const HOW: Record<string, string> = {
+  thread: "typed into its Claude thread",
+  desktop: "marked for that desktop app, with a notification",
+  agent: "a conversation here",
+  job: "a coding job here",
+  none: "not delivered",
+};
+
+/** A task handed to a model or account: the task (opens in the planner), where it went and how, its conversation. */
+export function HandoffCardView({ card: c, onAction, className }: CardProps<HandoffCard>) {
+  const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      <Line icon="send" wrap aside={c.tokens ? <span>≈{Math.round(c.tokens / 1000)}k tokens</span> : undefined}>
+        <button type="button" className="text-left hover:underline" title="Open it in the planner" disabled={!onAction} onClick={() => open("planner", c.task.id)}>
+          {c.task.title ?? c.task.id.slice(0, 8)}
+        </button>
+      </Line>
+      <div className="pl-6 text-xs text-muted-foreground">
+        {c.surface ? (
+          <>
+            {c.wouldGo ? "would go to " : "to "}<span className="text-foreground">{surfaceName({ surface: c.surface })}</span>
+            {c.how && HOW[c.how] && ` · ${HOW[c.how]}`}
+            {c.why && ` · ${c.why}`}
+          </>
+        ) : <>waits: {c.why}</>}
+        {c.conversation && onAction && (
+          <button type="button" className="ml-2 underline hover:text-foreground" onClick={() => open("assistant", c.conversation!)}>open the conversation</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** An answer button's pending state: busy while the agent works on it; a refusal leaves the card as it was. */
 function useAnswer(id: string, onAction?: OnAgentAction) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -1318,6 +1582,11 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "files": return <FilesCardView card={card} onAction={onAction} className={className} />;
     case "service": return <ServiceCardView card={card} onAction={onAction} className={className} />;
     case "checks": return <ChecksCardView card={card} className={className} />;
+    case "theme": return <ThemeCardView card={card} onAction={onAction} className={className} />;
+    case "media": return <MediaCardView card={card} onAction={onAction} className={className} />;
+    case "quote": return <QuoteCardView card={card} className={className} />;
+    case "usage": return <UsageCardView card={card} className={className} />;
+    case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;
     case "generations": return <GenerationsCardView card={card} onAction={onAction} className={className} />;
@@ -1346,10 +1615,6 @@ export type AgentCardsProps = {
   onAction?: OnAgentAction;
   className?: string;
 };
-
-/** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
-export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "updates" || c.kind === "generations" || c.kind === "drives" || c.kind === "service" || c.kind === "checks" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

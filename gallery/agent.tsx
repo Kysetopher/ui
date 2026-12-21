@@ -155,6 +155,43 @@ function App() {
             <AgentCards cards={cards.filter((c) => c.id === "chk-system" || c.id === "chk-build")} onAction={onAction} />
             Mostly: the root disk is low on space, and two changes in ~/system aren't committed.
           </ChatMessage>
+          <ChatMessage role="user">Make it the oasis theme</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-theme")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">What themes are there?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "act-themes")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Show me my usage</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-window" || c.id === "us-now")} onAction={onAction} />
+            NoCap has used 87% of its week; Kyser has nearly all of its left.
+          </ChatMessage>
+          <ChatMessage role="user">Take a screenshot</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "md-shot")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Record this window</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "act-rec")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "md-video")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">What does that error say?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "qt-ocr")} onAction={onAction} />
+            Something else is already using ollama's port.
+          </ChatMessage>
+          <ChatMessage role="user">Who should do the cards task?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "us-pick")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Hand it off</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-handoff" || c.id === "ac-handoff-agent")} onAction={onAction} />
+          </ChatMessage>
           <ChatMessage role="user">What drives do I have?</ChatMessage>
           <ChatMessage role="assistant">
             <AgentCards cards={cards.filter((c) => c.id === "drives")} onAction={onAction} />

@@ -513,7 +513,113 @@ export type ChecksCard = {
   checkedAt?: string;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** A theme as swatches: its name and a few of its colours (background, surface, text, accent, then good / warn / bad /
+ *  info), taken from the theme's own file. Data, not styling: the card shows each theme in its own colours. */
+export type ThemeSwatch = { name: string; colors: string[]; dark?: boolean };
+
+/** Themes. A change (inside an action card, with Undo): `before` → `current`, as two swatches. A list: every theme
+ *  as a swatch to pick (answer `theme:NAME`, which the agent applies through agentd), the current one marked. */
+export type ThemeCard = {
+  kind: "theme";
+  id: string;
+  themes: ThemeSwatch[];
+  current?: string;
+  /** The theme before a change. */
+  before?: string;
+  /** The swatches can be pressed (a list the owner can pick from). */
+  canPick?: boolean;
+  /** A theme the owner pressed, until the card is replaced. */
+  picking?: string | null;
+};
+
+/** A screenshot or a screen recording: its thumbnail (a small data: URL the agent made), size and length, Copy / Open
+ *  / Show in folder. While recording: a timer from `startedAt` and Stop (answer `stop`). */
+export type MediaCard = {
+  kind: "media";
+  id: string;
+  media: "image" | "video";
+  state?: "recording" | "done";
+  path?: string;
+  /** A data:image/… URL, a few hundred pixels wide. */
+  thumb?: string;
+  width?: number;
+  height?: number;
+  /** Bytes. */
+  size?: number;
+  /** A video's length. */
+  seconds?: number;
+  startedAt?: string;
+  /** What was captured ("the whole screen", "the focused window", "a region"). */
+  of?: string;
+  canStop?: boolean;
+  stopping?: boolean;
+};
+
+/** Text read off the screen (OCR) or heard (voice input), quoted as it came, with Copy. */
+export type QuoteCard = {
+  kind: "quote";
+  id: string;
+  text: string;
+  source?: "screen" | "window" | "region" | "image" | "mic";
+  /** An image it was read from. */
+  from?: string;
+};
+
+/** One allowance window of a model or account: how much is used (a ring) and when it resets. */
+export type UsageWindow = {
+  window: string;
+  /** 0–100, when known. */
+  pct?: number | null;
+  used?: number;
+  total?: number;
+  unit?: string;
+  resets?: string;
+  /** The reset time is a guess (marked ~). */
+  estimated?: boolean;
+};
+
+/** A model or account work can go to: its windows, whether it can take work now (else when). */
+export type UsageSurface = {
+  surface: string;
+  kind: string;
+  account?: string | null;
+  available: boolean;
+  until?: string | null;
+  stale?: boolean;
+  note?: string;
+  windows: UsageWindow[];
+};
+
+/** What every model and account has left (usage now): a ring per window, grouped by kind. With `pick`: which one a
+ *  task should go to and why, the others folded with why not. */
+export type UsageCard = {
+  kind: "usage";
+  id: string;
+  surfaces: UsageSurface[];
+  at?: string;
+  pick?: { surface: string | null; why: string; considered?: { surface: string; fit: boolean; why: string }[]; tokens?: number };
+  task?: { id: string; title?: string };
+};
+
+/** A task handed to a model or account (handoff): the task (opens in the planner), where it went and how, and the
+ *  conversation it became when the agent took it (opens in the Assistant). */
+export type HandoffCard = {
+  kind: "handoff";
+  id: string;
+  task: { id: string; title?: string };
+  /** The surface ("claude:cli:kyser", "gemini:gemini-3.8-flash"); null: none had room. */
+  surface: string | null;
+  /** How it was delivered: thread (typed into a Claude thread), desktop (a notification for that app), agent (a
+   *  conversation or coding job here), none. */
+  how?: string;
+  why?: string;
+  conversation?: string;
+  tokens?: number;
+  /** A dry run: where it would go. */
+  wouldGo?: boolean;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -535,6 +641,11 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   files: "files an action touched, as chips: name, folder, size, Open and Show in folder",
   service: "a background service: state, since when, last log lines, Restart",
   checks: "health checks, one line each: pass / warn / fail, problems unfolded with what to do",
+  theme: "themes as swatches: a change old → new (with Undo), or every theme to pick from",
+  media: "a screenshot or recording: thumbnail, size, Copy / Open / Show in folder; a timer and Stop while recording",
+  quote: "text read off the screen or heard, quoted, with Copy",
+  usage: "what each model and account has left: a ring per window, when it resets; which one a task should go to",
+  handoff: "a task handed to a model or account: the task, where it went, how, and its conversation",
   drives: "the drives: partition bars, each partition's label, filesystem, size, usage and mount point; health",
   updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",
   generations: "the kept system versions: date, version, the tasks each was built for, Roll back",

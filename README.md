@@ -61,7 +61,12 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   Open (`open`, app `file`) and Show in folder (app `browse`); a trashed one struck through), and an action card can
   carry `progress` / `detail` while it runs (a bar under the command, for a big copy). `service` (a background service: state, since
   when, description, last log lines with errors marked, Restart / Start as answer `restart` / `start`) and `checks`
-  (health checks one line each, pass / warn / fail; problems unfolded with their hint, passes folded under a count). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
+  (health checks one line each, pass / warn / fail; problems unfolded with their hint, passes folded under a count). `theme` (themes as
+  swatches in their own colours: a change old → new, or every theme to pick, answer `theme:NAME`), `media` (a
+  screenshot or recording: thumbnail, size, Copy as `open` app `copy`, Open, Show in folder; a timer and Stop, answer
+  `stop`, while recording), `quote` (text read off the screen or heard, with Copy), `usage` (a ring per allowance
+  window of each model and account; with `pick`, which one a task goes to and why not the others) and `handoff` (a
+  task handed to a model or account: the task, where it went, how, its conversation as `open` app `assistant`). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
   entry (plain dates, no date library), the counterpart of `TaskItem` for things that happen at a time.
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for

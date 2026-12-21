@@ -236,3 +236,7 @@ zap
 chart-gantt
 chevrons-left
 chevrons-right
+scan-text
+video
+gauge
+circle-stop
