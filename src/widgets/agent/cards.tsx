@@ -27,7 +27,7 @@ import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, UsageWindow, HandoffCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
