@@ -137,3 +137,16 @@ test("files, and an action's progress", () => {
   assert.ok("card" in parseCard(run));
   assert.ok("error" in parseCard({ ...run, progress: 2 }));
 });
+
+test("a service, and health checks", () => {
+  const s = { kind: "service", id: "s", name: "agent", scope: "user", state: "running", since: "2026-12-21T07:32:08-08:00", memory: 27000000, pid: 12,
+    logs: [{ text: "Started", at: "2026-12-21T07:32:08-08:00" }, { text: "boom", level: "error" }], canRestart: true };
+  assert.ok("card" in parseCard(s));
+  assert.ok("error" in parseCard({ ...s, state: "active" }));           // the card's words, not systemd's
+  assert.ok("error" in parseCard({ ...s, logs: [{ text: 3 }] }));
+  assert.ok("error" in parseCard({ ...s, pressed: "stop" }));
+  const k = { kind: "checks", id: "k", checks: [{ label: "Root disk space", detail: "15 GB free", state: "fail", hint: "sys-clean" }] };
+  assert.ok("card" in parseCard(k));
+  assert.ok("error" in parseCard({ ...k, checks: [] }));
+  assert.ok("error" in parseCard({ ...k, checks: [{ label: "x", state: "ok" }] }));
+});

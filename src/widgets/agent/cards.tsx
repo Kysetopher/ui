@@ -23,7 +23,7 @@ import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitive
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -647,6 +647,134 @@ export function FilesCardView({ card: c, onAction, className }: CardProps<FilesC
   );
 }
 
+/** How long ago, in a few words ("5 min", "3 h", "2 days"). */
+const ago = (iso: string, now = Date.now()) => {
+  const s = Math.max(0, (now - Date.parse(iso)) / 1000);
+  return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : `${Math.floor(s / 86400)} day${s < 172800 ? "" : "s"}`;
+};
+
+const SERVICE_STATE: Record<ServiceCard["state"], { tone: "good" | "bad" | "neutral" | "info" | "warn"; text: string }> = {
+  running: { tone: "good", text: "running" },
+  failed: { tone: "bad", text: "failed" },
+  stopped: { tone: "neutral", text: "stopped" },
+  starting: { tone: "info", text: "starting" },
+  stopping: { tone: "warn", text: "stopping" },
+};
+
+/** A background service: its name and state, since when, what it is, its last log lines (errors marked), and Restart
+ *  (Start when it isn't running), which the agent runs through agentd. */
+export function ServiceCardView({ card: c, onAction, className }: CardProps<ServiceCard>) {
+  const [busy, answer] = useAnswer(c.id, onAction);
+  const st = SERVICE_STATE[c.state];
+  const verb = c.state === "running" || c.state === "starting" ? "restart" : "start";
+  const facts = [
+    c.since && `since ${timeOf(new Date(c.since))} (${ago(c.since)})`,
+    c.memory !== undefined && sizeText(c.memory),
+    c.scope && (c.scope === "user" ? "your service" : "system service"),
+  ].filter(Boolean).join(" · ");
+  const logs = c.logs?.slice(-8) ?? [];
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      <Line
+        icon="server"
+        iconClass={c.state === "failed" ? "text-bad" : undefined}
+        title={[c.name, c.description, st.text].filter(Boolean).join(" · ")}
+        aside={
+          <>
+            <span className="flex items-center gap-1.5 text-foreground"><StatusDot tone={st.tone} label={st.text} pulse={c.state === "starting" || c.state === "stopping"} />{st.text}</span>
+            {c.pressed ? <span>{c.pressed === "restart" ? "restarting" : "starting"}</span> : c.canRestart && (
+              <LineButton icon={busy ? undefined : verb === "restart" ? "rotate-cw" : "play"} title={`${verb === "restart" ? "Restart" : "Start"} ${c.name}`} onClick={answer && (() => answer(verb))}>
+                {busy && <AnimatedIcon name="svg-spinners:180-ring" size="sm" />}{verb === "restart" ? "Restart" : "Start"}
+              </LineButton>
+            )}
+          </>
+        }
+      >
+        <span className="font-medium">{c.name}</span>
+      </Line>
+      {(facts || c.description || logs.length > 0) && (
+        <div className="flex min-w-0 flex-col gap-1 pl-6">
+          {(c.description || facts) && (
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {c.description && <span className="text-foreground/80">{c.description}</span>}
+              {c.description && facts && " · "}{facts}
+            </span>
+          )}
+          {logs.length > 0 && (
+            <pre className="overflow-x-auto rounded-sm bg-secondary px-2 py-1.5 font-mono text-xs leading-relaxed">
+              {logs.map((l, i) => (
+                <div key={i} className={cn("whitespace-pre-wrap [overflow-wrap:anywhere]", l.level === "error" ? "text-bad" : l.level === "warn" ? "text-warn" : undefined)}>
+                  {l.at && <span className="text-muted-foreground">{new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })} </span>}
+                  {l.text}
+                </div>
+              ))}
+            </pre>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const CHECK_ICON: Record<HealthCheck["state"], { name: IconName; className: string; label: string }> = {
+  pass: { name: "check", className: "text-good", label: "passed" },
+  warn: { name: "triangle-alert", className: "text-warn", label: "needs a look" },
+  fail: { name: "x", className: "text-bad", label: "failed" },
+};
+
+function CheckLine({ check: k, unfold }: { check: HealthCheck; unfold?: boolean }) {
+  const [open, setOpen] = useState(!!unfold);
+  const i = CHECK_ICON[k.state];
+  return (
+    <Line
+      icon={i.name}
+      iconClass={i.className}
+      wrap
+      title={`${k.label}: ${i.label}`}
+      onToggle={k.hint ? () => setOpen(!open) : undefined}
+      open={open}
+      below={open && k.hint ? <span className="font-mono text-xs text-muted-foreground">→ {k.hint}</span> : undefined}
+    >
+      {k.label}
+      {k.detail && <span className="ml-2 text-muted-foreground">{k.detail}</span>}
+    </Line>
+  );
+}
+
+/** Health checks: a line saying how it went, the problems (each with what to do, unfolded), then the passes, folded
+ *  under their count when there are problems, grouped under their headings. */
+export function ChecksCardView({ card: c, className }: CardProps<ChecksCard>) {
+  const fails = c.checks.filter((k) => k.state === "fail");
+  const warns = c.checks.filter((k) => k.state === "warn");
+  const passes = c.checks.filter((k) => k.state === "pass");
+  const [open, setOpen] = useState(false);
+  const groups = [...new Set(passes.map((k) => k.group ?? ""))];
+  const sum = [fails.length && `${fails.length} failed`, warns.length && `${warns.length} to look at`, `${passes.length} passed`].filter(Boolean).join(" · ");
+  const head = fails.length ? CHECK_ICON.fail : warns.length ? CHECK_ICON.warn : { name: "circle-check" as IconName, className: "text-good" };
+  return (
+    <div className={cn("min-w-0 text-sm leading-relaxed", className)}>
+      <Line icon={head.name} iconClass={head.className} aside={c.checkedAt && <span>{timeOf(new Date(c.checkedAt))}</span>}>
+        <span className="font-medium">{c.title ?? "Health check"}</span>
+        <span className="ml-2 text-muted-foreground">{fails.length + warns.length ? sum : `all ${passes.length} passed`}</span>
+      </Line>
+      <div className="pl-6">
+        {[...fails, ...warns].map((k, i) => <CheckLine key={`p${i}`} check={k} unfold />)}
+        {passes.length > 0 && (
+          <button type="button" className="text-xs text-muted-foreground hover:text-foreground" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Hide the passes" : fails.length + warns.length ? `Show the ${passes.length} that passed` : `Show all ${passes.length}`}
+          </button>
+        )}
+        {open && groups.map((g) => (
+          <div key={g}>
+            {g && <div className="text-xs text-muted-foreground">{g}</div>}
+            {passes.filter((k) => (k.group ?? "") === g).map((k, i) => <CheckLine key={i} check={k} />)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** An answer button's pending state: busy while the agent works on it; a refusal leaves the card as it was. */
 function useAnswer(id: string, onAction?: OnAgentAction) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -1188,6 +1316,8 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "result": return <ResultCardView card={card} className={className} />;
     case "done": return <DoneCardView card={card} onAction={onAction} className={className} />;
     case "files": return <FilesCardView card={card} onAction={onAction} className={className} />;
+    case "service": return <ServiceCardView card={card} onAction={onAction} className={className} />;
+    case "checks": return <ChecksCardView card={card} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;
     case "generations": return <GenerationsCardView card={card} onAction={onAction} className={className} />;
@@ -1219,7 +1349,7 @@ export type AgentCardsProps = {
 
 /** The kinds drawn as a line of text rather than a card (an approval too: its plan unfolds under its line). A progress with steps is a card (its plan). */
 export const isLine = (c: AgentCard) =>
-  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "updates" || c.kind === "generations" || c.kind === "drives" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
+  c.kind === "approval" || c.kind === "question" || c.kind === "result" || c.kind === "done" || c.kind === "action" || c.kind === "build" || c.kind === "event" || c.kind === "agenda" || c.kind === "sources" || c.kind === "browser" || c.kind === "updates" || c.kind === "generations" || c.kind === "drives" || c.kind === "service" || c.kind === "checks" || c.kind === "status" || c.kind === "show" || c.kind === "tasks" || c.kind === "list" || (c.kind === "progress" && !c.steps?.length);
 
 /** A reply's cards in order: lines run together at the text's line height; cards get a little room around them. */
 export function AgentCards({ cards, onAction, className }: AgentCardsProps) {

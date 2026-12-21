@@ -2,6 +2,7 @@
 // <AgentCards> draws them and reports what the user pressed through one `onAction`. Most cards come straight from the
 // agent's tools (agentd's answers), not from the model's words: a figure on a card should be data, never a guess.
 // Plain module (types + data): safe on a server and in Node (parse.ts is tested there).
+import type { TaskRun } from "../../primitives/display/task-data";
 import type { TaskStatus } from "../../primitives/display/task-status";
 
 /** agentd's risk tiers (docs/system-map.md): read/show run, do runs and is logged, apply/pay wait for the owner. */
@@ -158,6 +159,8 @@ export type AgentTask = {
   due?: string | null;
   assignee?: string | null;
   detail?: string | null;
+  /** The agent on it now (model, account, its latest steps): a live panel under the title. */
+  run?: TaskRun | null;
   children?: AgentTask[];
 };
 
@@ -465,7 +468,55 @@ export type BrowserCard = {
   title?: string;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** A line of a service's log. */
+export type ServiceLog = { at?: string; text: string; level?: "error" | "warn" };
+
+/** A background service (systemd): its state in a word, since when, what it is, its last log lines, and Restart (Start
+ *  when it isn't running): answer `restart` / `start`, which the agent runs through agentd. */
+export type ServiceCard = {
+  kind: "service";
+  id: string;
+  /** The unit's name without .service ("agent", "ollama"). */
+  name: string;
+  /** Yours (systemctl --user) or the system's. */
+  scope?: "user" | "system";
+  description?: string;
+  state: "running" | "stopped" | "failed" | "starting" | "stopping";
+  /** When it entered that state. */
+  since?: string;
+  pid?: number;
+  /** Bytes of memory in use. */
+  memory?: number;
+  logs?: ServiceLog[];
+  /** Restart / Start can be pressed (never for the agent's own gateway and the build service). */
+  canRestart?: boolean;
+  /** The owner pressed one: what for, until the card is replaced. */
+  pressed?: "restart" | "start" | null;
+};
+
+/** One health check: a line saying what was checked and how it is. */
+export type HealthCheck = {
+  label: string;
+  state: "pass" | "warn" | "fail";
+  /** The finding in a few words ("15 GB free (14%)"). */
+  detail?: string;
+  /** What to do or look at ("systemctl status ollama"). */
+  hint?: string;
+  /** A heading the check sits under ("System", "Desktop"). */
+  group?: string;
+};
+
+/** A health check run (system-check, sysbuild check): one line each, pass / warn / fail; problems unfolded with what
+ *  to do, the passes folded under a count when there are problems. */
+export type ChecksCard = {
+  kind: "checks";
+  id: string;
+  title?: string;
+  checks: HealthCheck[];
+  checkedAt?: string;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -485,6 +536,8 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
   files: "files an action touched, as chips: name, folder, size, Open and Show in folder",
+  service: "a background service: state, since when, last log lines, Restart",
+  checks: "health checks, one line each: pass / warn / fail, problems unfolded with what to do",
   drives: "the drives: partition bars, each partition's label, filesystem, size, usage and mount point; health",
   updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",
   generations: "the kept system versions: date, version, the tasks each was built for, Roll back",

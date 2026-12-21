@@ -55,7 +55,9 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   and mount point, which opens in Files; health; the system disk marked). An approval may carry a partition `layout`
   (before / after bars) beside its text plan. `files` (files an action touched, as chips: icon, name, folder, size,
   Open (`open`, app `file`) and Show in folder (app `browse`); a trashed one struck through), and an action card can
-  carry `progress` / `detail` while it runs (a bar under the command, for a big copy). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
+  carry `progress` / `detail` while it runs (a bar under the command, for a big copy). `service` (a background service: state, since
+  when, description, last log lines with errors marked, Restart / Start as answer `restart` / `start`) and `checks`
+  (health checks one line each, pass / warn / fail; problems unfolded with their hint, passes folded under a count). Links open through `onAction` (`open`, app `url`) when given one. The event line is `EventItem` / `EventDateTile` in the main
   entry (plain dates, no date library), the counterpart of `TaskItem` for things that happen at a time.
   A card is JSON with a `kind` and an `id` (`types.ts`); check JSON from elsewhere with `parseCards` (drops what
   doesn't fit, says why); draw with `<AgentCards cards onAction>`: every button press is one `AgentCardAction` for

@@ -137,6 +137,24 @@ function App() {
           <ChatMessage role="assistant">
             <AgentCards cards={cards.filter((c) => c.id === "ac-trashed" || c.id === "ac-renamed")} onAction={onAction} />
           </ChatMessage>
+          <ChatMessage role="user">Is the agent running?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "svc-running")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Why didn't my calendar sync?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "svc-failed")} onAction={onAction} />
+            The sync has been failing since yesterday: the calendar server turned down its password.
+          </ChatMessage>
+          <ChatMessage role="user">Restart ollama</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "ac-restarted")} onAction={onAction} />
+          </ChatMessage>
+          <ChatMessage role="user">Is everything healthy?</ChatMessage>
+          <ChatMessage role="assistant">
+            <AgentCards cards={cards.filter((c) => c.id === "chk-system" || c.id === "chk-build")} onAction={onAction} />
+            Mostly: the root disk is low on space, and two changes in ~/system aren't committed.
+          </ChatMessage>
           <ChatMessage role="user">What drives do I have?</ChatMessage>
           <ChatMessage role="assistant">
             <AgentCards cards={cards.filter((c) => c.id === "drives")} onAction={onAction} />

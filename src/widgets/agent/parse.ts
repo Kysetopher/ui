@@ -29,6 +29,14 @@ function checkTasks(v: unknown, n = { count: 0 }, depth = 0): string {
     if (t.priority !== undefined && !(typeof t.priority === "number" && t.priority >= 0 && t.priority <= 1)) return `task ${t.id} priority`;
     for (const k of ["due", "assignee", "detail", "statusDetail"]) if (!(t[k] === undefined || t[k] === null || str(t[k]))) return `task ${t.id} ${k}`;
     if (t.due && Number.isNaN(Date.parse(t.due as string))) return `task ${t.id} due`;
+    if (t.run !== undefined && t.run !== null) {
+      const r = t.run;
+      if (!isObj(r)) return `task ${t.id} run`;
+      for (const k of ["model", "account", "surface", "since", "lastAt", "session"]) if (!(r[k] === undefined || r[k] === null || str(r[k]))) return `task ${t.id} run.${k}`;
+      if (r.state !== undefined && !oneOf(r.state, "working", "waiting", "idle")) return `task ${t.id} run.state`;
+      if (r.activity !== undefined && !(Array.isArray(r.activity) && r.activity.length <= 50 && r.activity.every((a) => isObj(a) && str(a.text) && (a.kind === undefined || oneOf(a.kind, "tool", "say", "command")) && (a.at === undefined || str(a.at)))))
+        return `task ${t.id} run.activity`;
+    }
     if (t.children !== undefined) {
       const bad = checkTasks(t.children, n, depth + 1);
       if (bad) return bad;
@@ -94,6 +102,18 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
   files: (c) =>
     !Array.isArray(c.files) || !c.files.length || c.files.length > 500 || !c.files.every((f) => isObj(f) && str(f.path) && (f.path as string).startsWith("/")
       && (f.kind === undefined || oneOf(f.kind, "file", "folder")) && (f.size === undefined || bytes(f.size)) && optStr(f.from)) ? "files" : "",
+  service: (c) =>
+    !str(c.name) || !(c.name as string).length ? "name" : !(c.scope === undefined || oneOf(c.scope, "user", "system")) ? "scope"
+    : !oneOf(c.state, "running", "stopped", "failed", "starting", "stopping") ? "state" : !optStr(c.description) || !optStr(c.since) ? "description/since"
+    : !(c.pid === undefined || (Number.isInteger(c.pid) && (c.pid as number) > 0)) ? "pid" : !(c.memory === undefined || bytes(c.memory)) ? "memory"
+    : !(c.logs === undefined || (Array.isArray(c.logs) && c.logs.length <= 200 && c.logs.every((l) => isObj(l) && str(l.text) && optStr(l.at)
+      && (l.level === undefined || oneOf(l.level, "error", "warn"))))) ? "logs"
+    : c.canRestart !== undefined && typeof c.canRestart !== "boolean" ? "canRestart"
+    : !(c.pressed === undefined || c.pressed === null || oneOf(c.pressed, "restart", "start")) ? "pressed" : "",
+  checks: (c) =>
+    !optStr(c.title) || !optStr(c.checkedAt) ? "title/checkedAt"
+    : !Array.isArray(c.checks) || !c.checks.length || c.checks.length > 200 || !c.checks.every((k) => isObj(k) && str(k.label)
+      && oneOf(k.state, "pass", "warn", "fail") && optStr(k.detail) && optStr(k.hint) && optStr(k.group)) ? "checks" : "",
   drives: (c) =>
     !optStr(c.focus) ? "focus"
     : !Array.isArray(c.drives) || c.drives.length > 64 || !c.drives.every((d) => isObj(d) && str(d.name) && str(d.path) && bytes(d.size) && optStr(d.model) && optStr(d.tran) && optStr(d.healthNote)

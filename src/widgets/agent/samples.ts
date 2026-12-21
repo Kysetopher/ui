@@ -61,6 +61,43 @@ export const SAMPLE_CARDS: AgentCard[] = [
   { kind: "action", id: "ac-mount", label: "Mounting /dev/sdb1", doneLabel: "Mounted STICK at /run/media/chris/STICK", state: "done", tool: "sys-mount",
     args: ["mount", "/dev/sdb1"], ms: 640, auditId: "a-911", undo: "sys-mount unmount /dev/sdb1",
     card: { kind: "drives", id: "ac-mount-d", focus: "/dev/sdb1", drives: [DRIVES[2]] } },
+  { kind: "service", id: "svc-running", name: "agent", scope: "user", description: "the local agent's conversations", state: "running",
+    since: inMinutes(-42), pid: 1544800, memory: 25.8 * MB, canRestart: true,
+    logs: [
+      { at: inMinutes(-42), text: "Started agent: the local agent's conversations." },
+      { at: inMinutes(-42), text: "agent: /run/user/1000/agent.sock, model qwen3:8b, tools through agentd" },
+    ] },
+  { kind: "service", id: "svc-failed", name: "personal-calendar-sync", scope: "system", description: "calendar sync with the phone", state: "failed",
+    since: inMinutes(-60 * 26), canRestart: true,
+    logs: [
+      { at: inMinutes(-60 * 26), text: "sync: fetching https://caldav.example.org/…" },
+      { at: inMinutes(-60 * 26), text: "sync: 401 Unauthorized: the app password was revoked", level: "error" },
+      { at: inMinutes(-60 * 26), text: "personal-calendar-sync.service: Main process exited, code=exited, status=1/FAILURE", level: "error" },
+    ] },
+  { kind: "action", id: "ac-restarted", label: "Restarting ollama", doneLabel: "Restarted ollama", state: "done", tool: "sys-service",
+    args: ["restart", "ollama"], ms: 2100, auditId: "a-930",
+    card: { kind: "service", id: "ac-restarted-s", name: "ollama", scope: "system", description: "Server for local large language models", state: "running",
+      since: inMinutes(-0.1), pid: 1601, memory: 5.6 * 1024 * MB, logs: [{ at: inMinutes(-0.1), text: "Listening on 127.0.0.1:11434 (version 0.15.2)" }] } },
+  { kind: "checks", id: "chk-system", title: "System check", checkedAt: inMinutes(0), checks: [
+    { label: "/etc/nixos → ~/system/nixos", state: "pass", group: "System" },
+    { label: "no failed system services", state: "pass", group: "System" },
+    { label: "local model ready", detail: "Ollama, qwen3:8b", state: "pass", group: "System" },
+    { label: "agentd gateway answering", detail: "115 tools", state: "pass", group: "System" },
+    { label: "config loads with no errors", state: "pass", group: "Hyprland" },
+    { label: "hyprtabs plugin loaded", state: "pass", group: "Hyprland" },
+    { label: "top bar running", state: "pass", group: "Desktop" },
+    { label: "2 uncommitted change(s) in ~/system", state: "warn", hint: "git -C ~/system status", group: "Repo" },
+    { label: "pushed to GitHub", state: "pass", group: "Repo" },
+  ] },
+  { kind: "checks", id: "chk-build", title: "Build service check", checks: [
+    { label: "Root disk space", detail: "15 GB free (14%)", state: "fail", hint: "sys-clean (old generations and caches)" },
+    { label: "NTFS drive (~/GitHub)", detail: "mounted, 166 GB free (44%)", state: "pass" },
+    { label: "System services", detail: "nothing failed", state: "pass" },
+  ] },
+  { kind: "checks", id: "chk-all-good", title: "Build service check", checks: [
+    { label: "Root disk space", detail: "42 GB free (38%)", state: "pass" },
+    { label: "System services", detail: "nothing failed", state: "pass" },
+  ] },
   {
     kind: "approval", id: "ap-waiting", tool: "sys-partition", args: ["/dev/loop0", "--table", "gpt", "--part", "16M:linux:first", "--part", "rest:linux:second"],
     tier: "apply", reason: "You asked to split the test image into two partitions.", plan: PLAN, touches: ["disks"], by: "local agent",
@@ -212,7 +249,12 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { id: "b1", title: "Backup drive", children: [
       { id: "b2", title: "Check the drive's health", done: true, priority: 0.5, detail: "SMART: passed, 0 reallocated sectors" },
       { id: "b3", title: "Nightly snapshot", children: [
-        { id: "b4", title: "Write the restic service", status: "in progress", working: true, assignee: "claude", priority: 0.75, due: inDays(1) },
+        { id: "b4", title: "Write the restic service", status: "in progress", working: true, assignee: "claude", priority: 0.75, due: inDays(1),
+          run: { model: "claude-opus-5-5", account: "Kyser", surface: "thread", state: "working", since: new Date(Date.now() - 372e3).toISOString(), activity: [
+            { kind: "command", text: "planner show b4" },
+            { kind: "tool", text: "Reading nixos/modules/backup.nix" },
+            { kind: "tool", text: "Editing nixos/modules/backup.nix" },
+          ] } },
         { id: "b5", title: "Build it", status: "building", statusDetail: "14/22 built", assignee: "claude" },
         { id: "b6", title: "Restore one file to prove it works", priority: 1, due: inDays(-1), assignee: "chris" },
       ] },
