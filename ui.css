@@ -27,3 +27,11 @@
 /* Sidebar: a column that is at least as tall as the sidebar (so SidebarFooter's mt-auto sits at the bottom); sections keep their height. */
 .sidebar-scroll .simplebar-content { display: flex; flex-direction: column; min-height: 100%; }
 .sidebar-scroll .simplebar-content > * { flex-shrink: 0; }
+
+/* Glass windows (an app that sets data-glass on <html>, tokens [glass]): a sticky pane (a header, a task list) must hide
+   what scrolls under it, but its background is see-through, so frost what is behind it instead: the content under it
+   blurs, the wallpaper beyond the window is untouched. */
+:root[data-glass] .sticky {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
