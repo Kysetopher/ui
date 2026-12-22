@@ -8,6 +8,7 @@
 import type { DragRef } from "../lib/drag-ref";
 import type { EventItemData } from "../primitives/display/event-data";
 import { modelFromSurface, type ModelData, type UsageSurfaceRecord } from "../primitives/display/model-data";
+import type { SessionData } from "../primitives/display/session-data";
 import type { TaskItemData } from "../primitives/display/task-data";
 import { TASK_STATUSES, type TaskStatus } from "../primitives/display/task-status";
 import { generationVersion, type BuildVersion, type GenerationRecord } from "../widgets/cards/version-chip";
@@ -88,6 +89,11 @@ export function refDataFromRecord(kind: string, record: unknown): unknown {
     }
     case "commit":
       return record as CommitInfo;
+    case "session": {
+      // `sessions show --json` already gives SessionData's shape (plus kind / thread, which the card ignores)
+      const x = record as SessionData & { tokens?: number | null };
+      return { ...x, task: x.task ?? null } satisfies SessionData;
+    }
     case "service": {
       const s = record as { name: string; scope?: "user" | "system"; description?: string; sub?: string; active?: string; since?: string; pid?: number; memory?: number };
       const state = s.active === "failed" ? "failed" : s.active === "activating" ? "starting" : s.active === "deactivating" ? "stopping" : s.sub === "running" ? "running" : "stopped";
