@@ -30,7 +30,7 @@ const SIN = new Float32Array(LUT);
 for (let i = 0; i < LUT; i += 1) SIN[i] = Math.sin((i / LUT) * Math.PI * 2);
 const K = LUT / (Math.PI * 2);
 export const fsin = (x: number) => SIN[(x * K) & (LUT - 1)];
-const fcos = (x: number) => SIN[(x * K + LUT / 4) & (LUT - 1)];
+export const fcos = (x: number) => SIN[(x * K + LUT / 4) & (LUT - 1)];
 
 type Rgb = [number, number, number];
 type Ripple = { x: number; y: number; t0: number; amp: number; speed: number; width: number; life: number };

@@ -10,7 +10,6 @@ import { IridescenceSplash } from "./iridescence-splash";
 import { LacroixSplash } from "./lacroix-splash";
 import { LappetJellyfishSplash } from "./lappet-jellyfish-splash";
 import { LappetsSplash } from "./lappets-splash";
-import { LappetsVolumeSplash } from "./lappets-volume-splash";
 import { PosturizeSplash } from "./posturize-splash";
 import { StrataSplash } from "./strata-splash";
 import { TessellateSplash } from "./tessellate-splash";
@@ -36,7 +35,6 @@ export const SPLASHES: SplashEntry[] = [
   { id: "lacroix", label: "Lacroix", Component: LacroixSplash },
   { id: "lappet-jellyfish", label: "Lappet Jellyfish", Component: LappetJellyfishSplash },
   { id: "lappets", label: "Lappets", Component: LappetsSplash },
-  { id: "lappets-volume", label: "Lappets Volume", Component: LappetsVolumeSplash },
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
   { id: "strata", label: "Strata", Component: StrataSplash },
   { id: "tessellate", label: "Tessellate", Component: TessellateSplash },
