@@ -105,6 +105,10 @@ a row in a list. `<RefChip value={ref} />` draws any of them from just `kind:id`
 onOpen resolve` says how a click opens one and how to fetch what a bare id doesn't carry. `defineKind` adds a kind
 or restyles one.
 
+An app gives `RefProvider` its two hands: `resolve={refResolver((r) => <run `ref show kind:id`>)}` (the `ref` command in
+~/system/bin looks a kind up; `refDataFromRecord` turns its record into what the kind draws; a result is kept 8 s, so a
+status is read again the next time a chip shows) and `onOpen={(r) => <run `ref open kind:id`>}`.
+
 | kind | id | data (what Settings and the agent already use) |
 |---|---|---|
 | `task` / `project` | planner id | `TaskItemData` (a project: with `children` or `rollup`) |

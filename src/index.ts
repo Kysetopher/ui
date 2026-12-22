@@ -35,6 +35,7 @@ export { REF_MIME, dragRefProps, hasDragRefs, parseRefs, readDragRefs, refText, 
 export { useRefDrop, type RefDropOptions } from "./lib/use-ref-drop";
 export { splitRefs } from "./lib/drag-ref";
 export { buildFromJob, defineKind, kindOf, refData, type BuildJob, type FileRef, type KindDef, type KindViewProps, type MediaRef, type ServiceRef, type SysbuildJobRecord } from "./refs/kinds";
+export { refDataFromRecord, refResolver, type RefLookup } from "./refs/lookup";
 export { RefChip, RefProvider, RefRow, RefText, useRefData, type RefChipProps } from "./refs/ref-chip";
 export { ModelChip, ModelRow, UsageRing, shortTime, windowText, type ModelChipProps } from "./primitives/display/model-chip";
 export { modelFromCloud, modelFromSurface, modelFullest, modelLabel, modelRef, modelWhere, type CloudModelRecord, type ModelData, type ModelWindow, type UsageSurfaceRecord } from "./primitives/display/model-data";

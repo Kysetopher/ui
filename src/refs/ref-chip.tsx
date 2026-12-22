@@ -27,9 +27,12 @@ export function RefProvider({ onOpen, resolve, children }: RefContext & { childr
   return <Ctx.Provider value={{ onOpen, resolve }}>{children}</Ctx.Provider>;
 }
 
-const cache = new Map<string, Promise<unknown | null>>();
+// A fetched ref is kept a few seconds, so a row of the same ref asks once, but a status (a task, a build) is read again
+// the next time a chip shows it.
+const FRESH_MS = 8000;
+const cache = new Map<string, { at: number; data: Promise<unknown | null> }>();
 
-/** A ref's data: what it carries, else what the provider's `resolve` fetches (once per kind:id). */
+/** A ref's data: what it carries, else what the provider's `resolve` fetches (once per kind:id every few seconds). */
 export function useRefData(value: DragRef): unknown {
   const { resolve } = useContext(Ctx);
   const own = refData(value);
@@ -39,8 +42,9 @@ export function useRefData(value: DragRef): unknown {
   useEffect(() => {
     if (!needs) return;
     let live = true;
-    if (!cache.has(key)) cache.set(key, resolve!(value).catch(() => null));
-    void cache.get(key)!.then((d) => live && setFetched(d));
+    let hit = cache.get(key);
+    if (!hit || Date.now() - hit.at > FRESH_MS) cache.set(key, (hit = { at: Date.now(), data: resolve!(value).catch(() => null) }));
+    void hit.data.then((d) => live && d && setFetched(d));
     return () => void (live = false);
   }, [key, needs]); // eslint-disable-line react-hooks/exhaustive-deps
   return fetched ? refData({ ...value, data: fetched }) : own;
