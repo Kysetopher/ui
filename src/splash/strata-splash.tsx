@@ -11,7 +11,7 @@ import { clamp } from "./lib/math";
 /**
  * Strata: a topographic relief of the lappet bands, seen from far away. Two scales of bands are layered (broad
  * landforms plus a finer crinkle, tiled to fill the screen), sampled on a fine grid, drawn as stepped terraces with
- * a contour line at every level (every fourth one heavier).
+ * no lines.
  */
 
 const TARGET_FPS = 30;
@@ -20,7 +20,6 @@ const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
 /** Look controls. */
 const GRID_DIV = 82; // grid cells across the screen's short side (higher = finer)
 const LEVELS = 22; // terraces
-const BOLD_EVERY = 4; // every Nth contour is heavier
 const FINE_TILES = 2; // the fine band set is the broad one shrunk by this and tiled FINE_TILES × FINE_TILES
 const FINE_WEIGHT = 0.7;
 const RIPPLE = 1.5; // terraces' worth of fine ripple on top
@@ -94,7 +93,6 @@ export function StrataSplash({ color = "#5dd6ff" }: { color?: string }) {
     if (!ctx) return;
 
     const deep = parseRgb(palette.deep);
-    const hi = parseRgb(palette.highlight);
     const tones = [palette.primary, palette.secondary, palette.tertiary, palette.accent].map(parseRgb);
 
     let w = 0;
@@ -217,59 +215,6 @@ export function StrataSplash({ color = "#5dd6ff" }: { color?: string }) {
         ctx.imageSmoothingQuality = "high";
         ctx.globalCompositeOperation = "source-over";
         ctx.drawImage(off, -step * 0.5 - step * 0.5, -step * 0.5 - step * 0.5, cols * step, rows * step);
-
-        // ---- contour lines: marching squares, one line per level, every BOLD_EVERY-th heavier ----
-        const thin = new Path2D();
-        const bold = new Path2D();
-        for (let r = 0; r < rows - 1; r += 1) {
-          const y0 = (r - 0.5) * step;
-          for (let c = 0; c < cols - 1; c += 1) {
-            const a = field[r * cols + c];
-            const b = field[r * cols + c + 1];
-            const e = field[(r + 1) * cols + c];
-            const dd = field[(r + 1) * cols + c + 1];
-            const cmin = Math.min(a, b, e, dd);
-            const cmax = Math.max(a, b, e, dd);
-            const kFrom = Math.floor(cmin * LEVELS) + 1;
-            const kTo = Math.floor(cmax * LEVELS);
-            if (kTo < kFrom) continue;
-            const x0 = (c - 0.5) * step;
-            for (let k = kFrom; k <= kTo; k += 1) {
-              const T = k / LEVELS;
-              const idx = (a > T ? 8 : 0) | (b > T ? 4 : 0) | (dd > T ? 2 : 0) | (e > T ? 1 : 0);
-              if (idx === 0 || idx === 15) continue;
-              const path = k % BOLD_EVERY === 0 ? bold : thin;
-              const topX = x0 + (step * (T - a)) / (b - a);
-              const botX = x0 + (step * (T - e)) / (dd - e);
-              const leftY = y0 + (step * (T - a)) / (e - a);
-              const rightY = y0 + (step * (T - b)) / (dd - b);
-              const y1 = y0 + step;
-              const x1 = x0 + step;
-              const seg = (ax: number, ay: number, bx: number, by: number) => {
-                path.moveTo(ax, ay);
-                path.lineTo(bx, by);
-              };
-              switch (idx) {
-                case 1: case 14: seg(x0, leftY, botX, y1); break;
-                case 2: case 13: seg(botX, y1, x1, rightY); break;
-                case 3: case 12: seg(x0, leftY, x1, rightY); break;
-                case 4: case 11: seg(topX, y0, x1, rightY); break;
-                case 5: seg(x0, leftY, topX, y0); seg(botX, y1, x1, rightY); break;
-                case 6: case 9: seg(topX, y0, botX, y1); break;
-                case 7: case 8: seg(x0, leftY, topX, y0); break;
-                case 10: seg(topX, y0, x1, rightY); seg(x0, leftY, botX, y1); break;
-              }
-            }
-          }
-        }
-        ctx.globalCompositeOperation = "lighter";
-        ctx.lineCap = "round";
-        ctx.strokeStyle = `rgba(${hi[0] | 0},${hi[1] | 0},${hi[2] | 0},0.22)`;
-        ctx.lineWidth = 0.9;
-        ctx.stroke(thin);
-        ctx.strokeStyle = `rgba(${hi[0] | 0},${hi[1] | 0},${hi[2] | 0},0.5)`;
-        ctx.lineWidth = 1.6;
-        ctx.stroke(bold);
         ctx.globalCompositeOperation = "source-over";
       },
     });
