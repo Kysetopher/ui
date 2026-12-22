@@ -13,11 +13,9 @@ import { LappetsSplash } from "./lappets-splash";
 import { PosturizeSplash } from "./posturize-splash";
 import { StrataSplash } from "./strata-splash";
 import { TessellateSplash } from "./tessellate-splash";
-import { TideglassSplash } from "./tideglass-splash";
 import { UndertowSplash } from "./undertow-splash";
 import { VerticalLappetParticleFieldSplash } from "./vertical-lappet-particle-field-splash";
 import { VerticalLappetTornadoSplash } from "./vertical-lappet-tornado-splash";
-import { VerticalVolumetricFieldSplash } from "./vertical-volumetric-field-splash";
 import { WaveformSilkSplash } from "./waveform-silk-splash";
 
 export type SplashProps = { /** Any CSS colour the palette is built from. Default: the theme's primary colour. */ color?: string };
@@ -38,11 +36,9 @@ export const SPLASHES: SplashEntry[] = [
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
   { id: "strata", label: "Strata", Component: StrataSplash },
   { id: "tessellate", label: "Tessellate", Component: TessellateSplash },
-  { id: "tideglass", label: "Tideglass", Component: TideglassSplash },
   { id: "undertow", label: "Undertow", Component: UndertowSplash },
   { id: "vertical-lappet-particle-field", label: "Vertical Lappet Particle Field", Component: VerticalLappetParticleFieldSplash },
   { id: "vertical-lappet-tornado", label: "Vertical Lappet Tornado", Component: VerticalLappetTornadoSplash },
-  { id: "vertical-volumetric-field", label: "Vertical Volumetric Field", Component: VerticalVolumetricFieldSplash },
   { id: "waveform-silk", label: "Waveform Silk", Component: WaveformSilkSplash },
 ];
 
