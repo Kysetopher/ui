@@ -26,6 +26,12 @@ type Jelly = {
   rise: number; // bob amplitude (px)
   drift: number;
   colorIndex: number;
+  hx: number; // home position (a weak spring keeps them spread out)
+  hy: number;
+  vx: number; // smoothed velocity (px/s)
+  vy: number;
+  flow: [number, number, number]; // smoothed local sideways current at head / middle / tail
+  drag: number; // local sideways velocity of the bell through the water (px/s)
   tilt: number; // radians clockwise: tentacles trail toward the lower left
   // Local pixel space the body is rendered in.
   boxW: number;
@@ -50,6 +56,28 @@ function smoothstep(e0: number, e1: number, x: number) {
 function parseRgb(input: string): Rgb {
   const [r, g, b] = input.split(",").map((s) => Number.parseFloat(s));
   return { r, g, b };
+}
+
+// ---- the water: a moving, swirling current (stream function, so it circulates instead of pooling) ----
+
+const WAVES = [
+  { kx: 0.0105, ky: 0.0062, w: 0.21, p: 0.4, a: 1.0 },
+  { kx: -0.0071, ky: 0.0123, w: -0.17, p: 2.1, a: 0.85 },
+  { kx: 0.0044, ky: -0.0092, w: 0.13, p: 4.3, a: 0.7 },
+];
+const flowOut = { x: 0, y: 0 };
+/** Current velocity (px/s) at a screen point. */
+function sampleFlow(x: number, y: number, t: number, strength: number) {
+  let vx = 0;
+  let vy = 0;
+  for (const wv of WAVES) {
+    const c = Math.cos(wv.kx * x + wv.ky * y + wv.w * t * 6 + wv.p) * wv.a;
+    vx += wv.ky * c;
+    vy -= wv.kx * c;
+  }
+  flowOut.x = vx * strength;
+  flowOut.y = vy * strength;
+  return flowOut;
 }
 
 // ---- the lappets volume study effect (field, spine, bell, tone) ----
@@ -78,6 +106,7 @@ function sampleLappetField(bands: CubeMoireBand[], x: number, y: number, t: numb
   return value + sweep;
 }
 
+const FOLLOW = 1.1; // seconds of current the tentacles trail by
 const SPINE_SEGMENTS = 48;
 const spineX = new Float32Array(SPINE_SEGMENTS + 1);
 const spineY = new Float32Array(SPINE_SEGMENTS + 1);
@@ -136,6 +165,15 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
   const t = time + j.phase * 3;
 
   buildSpine(centerX, centerY + bellHeight * 0.02, bellHeight * 2.6, bellWidth * 0.32, bellWidth * 0.18, 0.26 + j.phase, t);
+  // The tentacles are carried by the water: the current at each height (relative to the bell) bends the trunk,
+  // and the bell's own motion through the water drags it behind.
+  const [f0, f1, f2] = j.flow;
+  for (let i = 0; i <= SPINE_SEGMENTS; i += 1) {
+    const u = i / SPINE_SEGMENTS;
+    const q = f0 * (1 - u) * (1 - 2 * u) + f1 * 4 * u * (1 - u) + f2 * u * (2 * u - 1);
+    const off = (q - f0) * FOLLOW * u - j.drag * u * u * FOLLOW * 0.35;
+    spineX[i] += Math.max(-bw * 0.9, Math.min(bw * 0.9, off)) * u;
+  }
 
   const w = j.image.width;
   const h = j.image.height;
@@ -211,6 +249,12 @@ function buildJellies(width: number, height: number, paletteSize: number) {
     jellies.push({
       x: px,
       y: py,
+      hx: px,
+      hy: py,
+      vx: 0,
+      vy: 0,
+      flow: [0, 0, 0],
+      drag: 0,
       depth,
       bw,
       phase: random() * Math.PI * 2,
@@ -267,6 +311,7 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
     let dpr = 1;
     let jellies: Jelly[] = [];
     let backdrop: HTMLCanvasElement | null = null;
+    let lastMs = performance.now();
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -290,24 +335,54 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
       onFrame(nowMs) {
         if (!w || !h || !backdrop) return;
         const time = nowMs * 0.001;
+        const dt = clamp((nowMs - lastMs) * 0.001, 0, 0.1);
+        lastMs = nowMs;
         ctx.globalCompositeOperation = "source-over";
         ctx.drawImage(backdrop, 0, 0, w, h);
         ctx.imageSmoothingEnabled = true;
+        const strength = Math.min(w, h) * 3.2;
         for (const j of jellies) {
           const p = time * j.speed + j.phase;
-          // Pulse: the bell squeezes (c→1) and thrusts upward, then relaxes and sinks.
+          // Pulse: the bell squeezes (c→1) and thrusts along its axis, then relaxes and sinks.
           const c = Math.pow(Math.max(0, Math.sin(p)), 1.4);
           const gain = 1.7 * clamp(1 - j.depth * 0.55, 0.35, 1);
+          const cosT = Math.cos(j.tilt);
+          const sinT = Math.sin(j.tilt);
+          const axisX = Math.sin(j.tilt); // "up the body" in screen space
+          const axisY = -Math.cos(j.tilt);
+          const thrust = (Math.sin(p - 0.9) * 0.5 + 0.5) * j.rise * 0.9;
+
+          // The water carries it: advect through the current (+ the pulse's own thrust, + a weak pull home).
+          const cur = sampleFlow(j.x, j.y, time, strength);
+          const tvx = cur.x + axisX * thrust + (j.hx - j.x) * 0.15;
+          const tvy = cur.y + axisY * thrust + (j.hy - j.y) * 0.15;
+          j.vx += (tvx - j.vx) * Math.min(1, dt * 1.6);
+          j.vy += (tvy - j.vy) * Math.min(1, dt * 1.6);
+          j.x += j.vx * dt;
+          j.y += j.vy * dt;
+          const margin = j.boxH * 0.5;
+          if (j.x < -margin) j.x += w + margin * 2;
+          else if (j.x > w + margin) j.x -= w + margin * 2;
+          if (j.y < -margin) j.y += h + margin * 2;
+          else if (j.y > h + margin) j.y -= h + margin * 2;
+
+          // Current at three heights down the body (screen space), expressed sideways in the body's frame.
+          const reach = j.tentacleLength * 0.6;
+          for (let k = 0; k < 3; k += 1) {
+            const d = (k / 2) * reach;
+            const f = sampleFlow(j.x - axisX * d, j.y - axisY * d, time, strength);
+            const local = f.x * cosT + f.y * sinT; // component across the axis
+            j.flow[k] += (local - j.flow[k]) * Math.min(1, dt * 1.2);
+          }
+          const dragLocal = j.vx * cosT + j.vy * sinT;
+          j.drag += (dragLocal - j.drag) * Math.min(1, dt * 1.2);
+
           renderBody(j, time * 0.5, c, parsed, gain);
-          const sway = Math.sin(time * j.drift + j.phase) * j.bw * 1.4;
-          const up = Math.sin(p - 0.9) * j.rise - Math.sin(time * j.drift * 0.7 + j.phase * 1.3) * j.rise * 1.6;
-          // The camera looks diagonally down from the top right: the body's axis is tilted and
-          // foreshortened, and its pulse travels along that axis (up and to the right).
-          const x = j.x + sway + up * Math.sin(j.tilt);
-          const y = j.y - up * Math.cos(j.tilt);
+          // The camera looks diagonally down from the top right: the body's axis is tilted and foreshortened.
+          const lean = clamp(j.flow[0] / (strength * 0.02), -1, 1) * 0.12;
           ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(j.tilt);
+          ctx.translate(j.x, j.y);
+          ctx.rotate(j.tilt + lean);
           ctx.scale(1, 0.88);
           ctx.drawImage(j.canvas, -j.cx, -j.cy, j.boxW, j.boxH);
           ctx.restore();
