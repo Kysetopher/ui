@@ -13,6 +13,7 @@ import { LappetsSplash } from "./lappets-splash";
 import { LappetsVolumeSplash } from "./lappets-volume-splash";
 import { PosturizeSplash } from "./posturize-splash";
 import { StrataSplash } from "./strata-splash";
+import { TessellateSplash } from "./tessellate-splash";
 import { TideglassSplash } from "./tideglass-splash";
 import { UndertowSplash } from "./undertow-splash";
 import { VerticalLappetParticleFieldSplash } from "./vertical-lappet-particle-field-splash";
@@ -38,6 +39,7 @@ export const SPLASHES: SplashEntry[] = [
   { id: "lappets-volume", label: "Lappets Volume", Component: LappetsVolumeSplash },
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
   { id: "strata", label: "Strata", Component: StrataSplash },
+  { id: "tessellate", label: "Tessellate", Component: TessellateSplash },
   { id: "tideglass", label: "Tideglass", Component: TideglassSplash },
   { id: "undertow", label: "Undertow", Component: UndertowSplash },
   { id: "vertical-lappet-particle-field", label: "Vertical Lappet Particle Field", Component: VerticalLappetParticleFieldSplash },
