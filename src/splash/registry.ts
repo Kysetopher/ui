@@ -7,6 +7,7 @@ import { FloatstarSplash } from "./floatstar-splash";
 import { HalftoneSplash } from "./halftone-splash";
 import { HexMoireGridSplash } from "./hex-moire-grid-splash";
 import { LacroixSplash } from "./lacroix-splash";
+import { LappetFieldSplash } from "./lappet-field-splash";
 import { LappetJellyfishSplash } from "./lappet-jellyfish-splash";
 import { LappetsSplash } from "./lappets-splash";
 import { LappetsVolumeSplash } from "./lappets-volume-splash";
@@ -31,6 +32,7 @@ export const SPLASHES: SplashEntry[] = [
   { id: "halftone", label: "Halftone", Component: HalftoneSplash },
   { id: "hex-moire-grid", label: "Hex Moire Grid", Component: HexMoireGridSplash },
   { id: "lacroix", label: "Lacroix", Component: LacroixSplash },
+  { id: "lappet-field", label: "Lappet Field", Component: LappetFieldSplash },
   { id: "lappet-jellyfish", label: "Lappet Jellyfish", Component: LappetJellyfishSplash },
   { id: "lappets", label: "Lappets", Component: LappetsSplash },
   { id: "lappets-volume", label: "Lappets Volume", Component: LappetsVolumeSplash },
