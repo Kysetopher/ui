@@ -23,7 +23,7 @@ type PlannerItem = {
   status?: string; start?: string | null; end?: string | null; allDay?: boolean; location?: string | null; reminders?: number[];
   repeat?: { freq: string; interval?: number; byDay?: string[]; until?: string | null; count?: number | null } | null;
   suspendedAt?: string | null; isTask?: boolean; children?: PlannerItem[];
-  schedule?: { actualStart?: string | null } | null; build?: { status?: string } | null;
+  run?: TaskItemData["run"]; schedule?: { actualStart?: string | null } | null; build?: { status?: string } | null;
 };
 
 const DAYS: Record<string, string> = { MO: "mon", TU: "tue", WE: "wed", TH: "thu", FR: "fri", SA: "sat", SU: "sun" };
@@ -49,6 +49,7 @@ function taskData(p: PlannerItem): TaskItemData {
     due: p.due,
     assignee: p.assignee,
     detail: p.description?.split("\n")[0]?.slice(0, 280) || null,
+    run: p.run ?? null,
     children: p.children?.map(taskData),
   };
 }
