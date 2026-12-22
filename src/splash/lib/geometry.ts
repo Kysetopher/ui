@@ -35,24 +35,6 @@ export function hexPoints(cx: number, cy: number, r: number) {
   });
 }
 
-export function buildStarPoints(seed: number, count: number) {
-  const random = seededRandom(seed);
-  return Array.from({ length: count }, (_, index) => {
-    const angle = random() * Math.PI * 2 + index * 0.31;
-    const radius = 14 + random() * 42;
-    const x = 50 + Math.cos(angle) * radius;
-    const y = 50 + Math.sin(angle) * radius;
-    return {
-      x,
-      y,
-      r: 0.3 + random() * 0.9,
-      delay: random() * 5.5,
-      period: 4.8 + random() * 6.2,
-      peak: 0.68 + random() * 0.3,
-    };
-  });
-}
-
 export function buildHexGrid(seed: number, radius = 4.8) {
   const random = seededRandom(seed);
   const cells = [] as Array<{
