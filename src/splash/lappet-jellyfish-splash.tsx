@@ -30,7 +30,7 @@ type Jelly = {
   hy: number;
   vx: number; // smoothed velocity (px/s)
   vy: number;
-  flow: [number, number, number]; // smoothed local sideways current at head / middle / tail
+  flow: number[]; // smoothed local sideways current sampled down the whole body (BODY_SAMPLES points, crown to tail)
   drag: number; // local sideways velocity of the bell through the water (px/s)
   tilt: number; // radians clockwise: tentacles trail toward the lower left
   // Local pixel space the body is rendered in.
@@ -64,7 +64,10 @@ const WAVES = [
   { kx: 0.0105, ky: 0.0062, w: 0.21, p: 0.4, a: 1.0 },
   { kx: -0.0071, ky: 0.0123, w: -0.17, p: 2.1, a: 0.85 },
   { kx: 0.0044, ky: -0.0092, w: 0.13, p: 4.3, a: 0.7 },
+  { kx: 0.0215, ky: 0.0148, w: 0.29, p: 1.2, a: 0.34 }, // small eddies, so the body can bend into an S
 ];
+const BODY_SAMPLES = 8;
+const bend = new Float32Array(BODY_SAMPLES);
 const flowOut = { x: 0, y: 0 };
 /** Current velocity (px/s) at a screen point. */
 function sampleFlow(x: number, y: number, t: number, strength: number) {
@@ -106,7 +109,7 @@ function sampleLappetField(bands: CubeMoireBand[], x: number, y: number, t: numb
   return value + sweep;
 }
 
-const FOLLOW = 1.1; // seconds of current the tentacles trail by
+const FOLLOW = 1.8; // seconds of current the tentacles trail by
 const SPINE_SEGMENTS = 48;
 const spineX = new Float32Array(SPINE_SEGMENTS + 1);
 const spineY = new Float32Array(SPINE_SEGMENTS + 1);
@@ -165,14 +168,19 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
   const t = time + j.phase * 3;
 
   buildSpine(centerX, centerY + bellHeight * 0.02, bellHeight * 2.6, bellWidth * 0.32, bellWidth * 0.18, 0.26 + j.phase, t);
-  // The tentacles are carried by the water: the current at each height (relative to the bell) bends the trunk,
-  // and the bell's own motion through the water drags it behind.
-  const [f0, f1, f2] = j.flow;
-  for (let i = 0; i <= SPINE_SEGMENTS; i += 1) {
-    const u = i / SPINE_SEGMENTS;
-    const q = f0 * (1 - u) * (1 - 2 * u) + f1 * 4 * u * (1 - u) + f2 * u * (2 * u - 1);
-    const off = (q - f0) * FOLLOW * u - j.drag * u * u * FOLLOW * 0.35;
-    spineX[i] += Math.max(-bw * 0.9, Math.min(bw * 0.9, off)) * u;
+  // The whole body (bell and tentacles) is drawn along a curve the water bends: the current sampled down its
+  // length, relative to the bell, shifts each height sideways; the bell's motion through the water drags the tail.
+  const totalLen = tentacleLength + bellHeight * 1.4;
+  const uRef = (bellHeight * 1.2) / totalLen;
+  const refPos = uRef * (BODY_SAMPLES - 1);
+  const ri = Math.min(BODY_SAMPLES - 2, Math.floor(refPos));
+  const fRef = j.flow[ri] * (1 - (refPos - ri)) + j.flow[ri + 1] * (refPos - ri);
+  const maxBend = bw * 1.1;
+  for (let k = 0; k < BODY_SAMPLES; k += 1) {
+    const uk = k / (BODY_SAMPLES - 1);
+    const behind = Math.max(0, uk - uRef);
+    const off = (j.flow[k] - fRef) * FOLLOW - j.drag * behind * behind * FOLLOW * 2.2;
+    bend[k] = Math.max(-maxBend, Math.min(maxBend, off));
   }
 
   const w = j.image.width;
@@ -183,7 +191,10 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
   for (let y = 0; y < h; y += 1) {
     const yAbs = (y + 0.5) * inv;
     const u = clamp01((yAbs - (centerY - bellHeight * 1.2)) / (tentacleLength + bellHeight * 1.4));
-    const midX = sampleSpineX(u);
+    const bp = u * (BODY_SAMPLES - 1);
+    const bi = Math.min(BODY_SAMPLES - 2, Math.floor(bp));
+    const bendX = bend[bi] + (bend[bi + 1] - bend[bi]) * smoothstep(0, 1, bp - bi);
+    const midX = sampleSpineX(u) + bendX;
     const field = sampleLappetField(bands, midX, yAbs, t);
 
     const bellT = clamp01((yAbs - (centerY - bellHeight * 1.1)) / (bellHeight * 1.7));
@@ -195,7 +206,7 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
 
     for (let x = 0; x < w; x += 1) {
       const xAbs = (x + 0.5) * inv;
-      const dxBell = (xAbs - centerX) / Math.max(1, bellWidthAtY);
+      const dxBell = (xAbs - centerX - bendX) / Math.max(1, bellWidthAtY);
       const bell = 1 - smoothstep(0.5, 1.08, Math.hypot(dxBell * 0.96, yTerm));
       const dx = xAbs - midX;
       const tentacle = u > 0.18 ? 1 - smoothstep(0.38, 1.0, Math.abs(dx) / tentWidth) : 0;
@@ -253,7 +264,7 @@ function buildJellies(width: number, height: number, paletteSize: number) {
       hy: py,
       vx: 0,
       vy: 0,
-      flow: [0, 0, 0],
+      flow: new Array(BODY_SAMPLES).fill(0),
       drag: 0,
       depth,
       bw,
@@ -366,13 +377,15 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
           if (j.y < -margin) j.y += h + margin * 2;
           else if (j.y > h + margin) j.y -= h + margin * 2;
 
-          // Current at three heights down the body (screen space), expressed sideways in the body's frame.
-          const reach = j.tentacleLength * 0.6;
-          for (let k = 0; k < 3; k += 1) {
-            const d = (k / 2) * reach;
+          // Current down the whole body (screen space), expressed sideways in the body's frame.
+          const study = j.bw * 1.35;
+          const topLen = study * 0.69 * 1.2;
+          const totalLen = j.tentacleLength + study * 0.69 * 1.4;
+          for (let k = 0; k < BODY_SAMPLES; k += 1) {
+            const d = (k / (BODY_SAMPLES - 1)) * totalLen - topLen; // down the body from the bell's anchor
             const f = sampleFlow(j.x - axisX * d, j.y - axisY * d, time, strength);
             const local = f.x * cosT + f.y * sinT; // component across the axis
-            j.flow[k] += (local - j.flow[k]) * Math.min(1, dt * 1.2);
+            j.flow[k] += (local - j.flow[k]) * Math.min(1, dt * 2.2);
           }
           const dragLocal = j.vx * cosT + j.vy * sinT;
           j.drag += (dragLocal - j.drag) * Math.min(1, dt * 1.2);

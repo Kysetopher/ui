@@ -9,7 +9,6 @@ import { HexMoireGridSplash } from "./hex-moire-grid-splash";
 import { LappetJellyfishSplash } from "./lappet-jellyfish-splash";
 import { LappetsSplash } from "./lappets-splash";
 import { LappetsVolumeSplash } from "./lappets-volume-splash";
-import { LappetsFieldSplash } from "./lappets-volume-study-splash";
 import { MoireWaterSplash } from "./moire-water-splash";
 import { PosturizeSplash } from "./posturize-splash";
 import { StrataSplash } from "./strata-splash";
@@ -34,7 +33,6 @@ export const SPLASHES: SplashEntry[] = [
   { id: "lappet-jellyfish", label: "Lappet Jellyfish", Component: LappetJellyfishSplash },
   { id: "lappets", label: "Lappets", Component: LappetsSplash },
   { id: "lappets-volume", label: "Lappets Volume", Component: LappetsVolumeSplash },
-  { id: "lappets-volume-study", label: "Lappets Volume Study", Component: LappetsFieldSplash },
   { id: "moire-water", label: "Moire Water", Component: MoireWaterSplash },
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
   { id: "strata", label: "Strata", Component: StrataSplash },
