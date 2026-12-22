@@ -8,7 +8,7 @@ import { buildCubeMoireBands } from "./lib/cube-moire-texture";
 import { clamp, seededRandom } from "./lib/math";
 
 /**
- * Lappet Field: the lappets volume effect (overlapping folded, veined bands) as one giant full-screen field.
+ * Iridescence: the lappets volume effect (overlapping folded, veined bands) as one giant full-screen field.
  * Each band carries a palette colour; the field is drawn as soft contour patterns, ripples (from the pointer, and by
  * themselves) bend the field and light it, and particles flow along its contours.
  */
@@ -50,7 +50,7 @@ function smooth(e0: number, e1: number, x: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function LappetFieldSplash({ color = "#38bdf8" }: { color?: string }) {
+export function IridescenceSplash({ color = "#38bdf8" }: { color?: string }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const palette = React.useMemo(() => createSplashPalette(color), [color]);
 
