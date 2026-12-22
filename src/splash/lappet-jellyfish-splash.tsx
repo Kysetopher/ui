@@ -26,6 +26,7 @@ type Jelly = {
   rise: number; // bob amplitude (px)
   drift: number;
   colorIndex: number;
+  tilt: number; // radians clockwise: tentacles trail toward the lower left
   // Local pixel space the body is rendered in.
   boxW: number;
   boxH: number;
@@ -190,7 +191,10 @@ function buildJellies(width: number, height: number, paletteSize: number) {
   const base = Math.min(width, height);
   const jellies: Jelly[] = [];
   for (let i = 0; i < count; i += 1) {
-    const depth = Math.pow(random(), 0.9);
+    const px = ((i + 0.5 + (random() - 0.5) * 0.6) / count) * width;
+    const py = height * (0.12 + random() * 0.6);
+    const diag = clamp((px / width + (1 - py / height)) / 2, 0, 1);
+    const depth = clamp(1 - diag + (random() - 0.5) * 0.3, 0, 1);
     const scale = 1 - depth * 0.55;
     const bw = base * (0.075 + random() * 0.045) * scale;
     const study = bw * 1.35;
@@ -205,8 +209,8 @@ function buildJellies(width: number, height: number, paletteSize: number) {
     canvas.height = ph;
     const ctx = canvas.getContext("2d")!;
     jellies.push({
-      x: ((i + 0.5 + (random() - 0.5) * 0.6) / count) * width,
-      y: height * (0.12 + random() * 0.4),
+      x: px,
+      y: py,
       depth,
       bw,
       phase: random() * Math.PI * 2,
@@ -214,6 +218,7 @@ function buildJellies(width: number, height: number, paletteSize: number) {
       rise: height * (0.05 + random() * 0.06) * scale,
       drift: 0.05 + random() * 0.07,
       colorIndex: Math.floor(random() * paletteSize),
+      tilt: 0.55 + (random() - 0.5) * 0.2,
       boxW,
       boxH,
       cx: boxW / 2,
@@ -294,9 +299,18 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
           const c = Math.pow(Math.max(0, Math.sin(p)), 1.4);
           const gain = 1.7 * clamp(1 - j.depth * 0.55, 0.35, 1);
           renderBody(j, time * 0.5, c, parsed, gain);
-          const x = j.x + Math.sin(time * j.drift + j.phase) * j.bw * 1.4;
-          const y = j.y - Math.sin(p - 0.9) * j.rise + Math.sin(time * j.drift * 0.7 + j.phase * 1.3) * j.rise * 1.6;
-          ctx.drawImage(j.canvas, x - j.cx, y - j.cy, j.boxW, j.boxH);
+          const sway = Math.sin(time * j.drift + j.phase) * j.bw * 1.4;
+          const up = Math.sin(p - 0.9) * j.rise - Math.sin(time * j.drift * 0.7 + j.phase * 1.3) * j.rise * 1.6;
+          // The camera looks diagonally down from the top right: the body's axis is tilted and
+          // foreshortened, and its pulse travels along that axis (up and to the right).
+          const x = j.x + sway + up * Math.sin(j.tilt);
+          const y = j.y - up * Math.cos(j.tilt);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(j.tilt);
+          ctx.scale(1, 0.88);
+          ctx.drawImage(j.canvas, -j.cx, -j.cy, j.boxW, j.boxH);
+          ctx.restore();
         }
       },
     });
