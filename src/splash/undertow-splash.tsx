@@ -35,7 +35,7 @@ function vortexHooks(): LappetFieldHooks {
       out.x = cx + (dx * k * c + dy * k * s);
       out.y = cy + (-dx * k * s + dy * k * c);
     },
-    velocity(x, y, time, gx, gy, _f, w, h, out) {
+    velocity(x, y, _time, gx, gy, _f, w, h, out) {
       const { cx, cy, reach } = centre(w, h);
       const dx = x - cx;
       const dy = y - cy;
