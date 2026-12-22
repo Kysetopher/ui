@@ -236,18 +236,32 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
 
 function buildJellies(width: number, height: number, paletteSize: number) {
   const random = seededRandom(Math.round(width * 17 + height * 29));
-  const count = clamp(Math.round(width / 300) + 2, 4, 9);
   const base = Math.min(width, height);
+  // A sea, not a row: a jittered grid over the whole viewport (a little past its edges), one jellyfish per cell.
+  const wanted = clamp(Math.round(Math.sqrt(width * height) / 125), 7, 16);
+  const cols = Math.max(2, Math.round(Math.sqrt((wanted * width) / height)));
+  const rows = Math.max(2, Math.ceil(wanted / cols));
+  const cells: Array<[number, number]> = [];
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const cx = (-0.04 + 1.08 * ((c + 0.5 + (random() - 0.5) * 0.7) / cols)) * width;
+      const cy = (-0.04 + 1.08 * ((r + 0.5 + (random() - 0.5) * 0.7) / rows)) * height;
+      cells.push([cx, cy]);
+    }
+  }
   const jellies: Jelly[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const px = ((i + 0.5 + (random() - 0.5) * 0.6) / count) * width;
-    const py = height * (0.12 + random() * 0.6);
-    const diag = clamp((px / width + (1 - py / height)) / 2, 0, 1);
-    const depth = clamp(1 - diag + (random() - 0.5) * 0.3, 0, 1);
+  for (const [bodyX, bodyY] of cells) {
+    const diag = clamp((bodyX / width + (1 - bodyY / height)) / 2, 0, 1);
+    const depth = clamp(1 - diag + (random() - 0.5) * 0.5, 0, 1);
     const scale = 1 - depth * 0.55;
     const bw = base * (0.075 + random() * 0.045) * scale;
     const study = bw * 1.35;
     const tentacleLength = study * (1.7 + random() * 0.9);
+    const tilt = 0.55 + (random() - 0.5) * 0.2;
+    // The anchor is the bell; the body hangs down the tilted axis, so place the anchor so the BODY's middle sits on the cell.
+    const hang = tentacleLength * 0.42;
+    const px = bodyX + Math.sin(tilt) * hang;
+    const py = bodyY - Math.cos(tilt) * hang;
     const boxW = Math.ceil(study * 4.4);
     const boxTop = study * 0.69 * 1.6;
     const boxH = Math.ceil(boxTop + tentacleLength * 1.05);
@@ -270,10 +284,10 @@ function buildJellies(width: number, height: number, paletteSize: number) {
       bw,
       phase: random() * Math.PI * 2,
       speed: 0.6 + random() * 0.5,
-      rise: height * (0.05 + random() * 0.06) * scale,
+      rise: height * (0.04 + random() * 0.05) * scale,
       drift: 0.05 + random() * 0.07,
       colorIndex: Math.floor(random() * paletteSize),
-      tilt: 0.55 + (random() - 0.5) * 0.2,
+      tilt,
       boxW,
       boxH,
       cx: boxW / 2,
