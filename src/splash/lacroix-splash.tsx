@@ -64,7 +64,7 @@ function toneForIntensity(
   return palette.highlight;
 }
 
-export function MoireWaterSplash({ color = "#5dd6ff" }: { color?: string }) {
+export function LacroixSplash({ color = "#5dd6ff" }: { color?: string }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const palette = React.useMemo(() => createSplashPalette(color), [color]);
 

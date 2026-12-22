@@ -4,12 +4,12 @@ import { AtlasDriftSplash } from "./atlas-drift-splash";
 import { BathymetrySplash } from "./bathymetry-splash";
 import { CubeMoireTextureSplash } from "./cube-moire-texture-splash";
 import { FloatstarSplash } from "./floatstar-splash";
-import { HalftoneFieldSplash } from "./halftone-field-splash";
+import { HalftoneSplash } from "./halftone-splash";
 import { HexMoireGridSplash } from "./hex-moire-grid-splash";
+import { LacroixSplash } from "./lacroix-splash";
 import { LappetJellyfishSplash } from "./lappet-jellyfish-splash";
 import { LappetsSplash } from "./lappets-splash";
 import { LappetsVolumeSplash } from "./lappets-volume-splash";
-import { MoireWaterSplash } from "./moire-water-splash";
 import { PosturizeSplash } from "./posturize-splash";
 import { StrataSplash } from "./strata-splash";
 import { TideglassSplash } from "./tideglass-splash";
@@ -28,12 +28,12 @@ export const SPLASHES: SplashEntry[] = [
   { id: "bathymetry", label: "Bathymetry", Component: BathymetrySplash },
   { id: "cube-moire-texture", label: "Cube Moire Texture", Component: CubeMoireTextureSplash },
   { id: "floatstar", label: "Floatstar", Component: FloatstarSplash },
-  { id: "halftone-field", label: "Halftone Field", Component: HalftoneFieldSplash },
+  { id: "halftone", label: "Halftone", Component: HalftoneSplash },
   { id: "hex-moire-grid", label: "Hex Moire Grid", Component: HexMoireGridSplash },
+  { id: "lacroix", label: "Lacroix", Component: LacroixSplash },
   { id: "lappet-jellyfish", label: "Lappet Jellyfish", Component: LappetJellyfishSplash },
   { id: "lappets", label: "Lappets", Component: LappetsSplash },
   { id: "lappets-volume", label: "Lappets Volume", Component: LappetsVolumeSplash },
-  { id: "moire-water", label: "Moire Water", Component: MoireWaterSplash },
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
   { id: "strata", label: "Strata", Component: StrataSplash },
   { id: "tideglass", label: "Tideglass", Component: TideglassSplash },

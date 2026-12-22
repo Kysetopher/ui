@@ -37,7 +37,7 @@ function buildDots(width: number, height: number, spacing: number) {
   return dots;
 }
 
-export function HalftoneFieldSplash({ color = "#38bdf8" }: { color?: string }) {
+export function HalftoneSplash({ color = "#38bdf8" }: { color?: string }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const palette = React.useMemo(() => createSplashPalette(color), [color]);
 
