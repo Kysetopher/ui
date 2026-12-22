@@ -29,7 +29,7 @@ const LUT = 2048;
 const SIN = new Float32Array(LUT);
 for (let i = 0; i < LUT; i += 1) SIN[i] = Math.sin((i / LUT) * Math.PI * 2);
 const K = LUT / (Math.PI * 2);
-const fsin = (x: number) => SIN[(x * K) & (LUT - 1)];
+export const fsin = (x: number) => SIN[(x * K) & (LUT - 1)];
 const fcos = (x: number) => SIN[(x * K + LUT / 4) & (LUT - 1)];
 
 type Rgb = [number, number, number];
@@ -60,6 +60,12 @@ export type LappetFieldHooks = {
   warp?: (x: number, y: number, time: number, w: number, h: number, out: Vec) => void;
   /** A particle's velocity (px/s) at (x, y); the field's gradient there is given. Set `out.respawn` to send it back to `spawn`. */
   velocity?: (x: number, y: number, time: number, gx: number, gy: number, f: number, w: number, h: number, out: Vec & { respawn: boolean }) => void;
+  /**
+   * Per-pixel shading, replacing the default contour pattern: given the field value `f` at screen point (x, y), write
+   * how lit the pixel is (`light`, 0..1) and an extra highlight (`glow`). `i` is the pixel's index of `n` (stable per
+   * size, so per-pixel constants can be cached); `time` is real seconds.
+   */
+  shade?: (f: number, x: number, y: number, i: number, n: number, time: number, w: number, h: number, out: { light: number; glow: number }) => void;
   /** Where a particle (re)starts. */
   spawn?: (random: () => number, w: number, h: number, out: Vec) => void;
   /** Ripples (pointer and self-made). Default on. */
@@ -74,6 +80,7 @@ export function startLappetField(canvas: HTMLCanvasElement, palette: Palette, ho
   const SPEED = hooks.speed ?? DEFAULT_SPEED;
   const useRipples = hooks.ripples !== false;
   const wout: Vec = { x: 0, y: 0 };
+  const shaded = { light: 0, glow: 0 };
   const vel: Vec & { respawn: boolean } = { x: 0, y: 0, respawn: false };
   const sp: Vec = { x: 0, y: 0 };
   const spawn = (random: () => number, w: number, h: number, out: Vec) => {
@@ -292,9 +299,10 @@ export function startLappetField(canvas: HTMLCanvasElement, palette: Palette, ho
             CG[gi] = wg / ws;
             CB[gi] = wb / ws;
           } else {
-            CR[gi] = deep[0];
-            CG[gi] = deep[1];
-            CB[gi] = deep[2];
+            // no band reaches here: a neutral mid tone (not black), so shading hooks that light this area don't show a stair-stepped edge
+            CR[gi] = tones[0][0] * 0.7 + deep[0] * 0.3;
+            CG[gi] = tones[0][1] * 0.7 + deep[1] * 0.3;
+            CB[gi] = tones[0][2] * 0.7 + deep[2] * 0.3;
           }
         }
       }
@@ -330,13 +338,21 @@ export function startLappetField(canvas: HTMLCanvasElement, palette: Palette, ho
           const cb = CB[a] * w00 + CB[a + 1] * w10 + CB[b] * w01 + CB[b + 1] * w11;
 
           const xAbs = (x + 0.5) * inv;
-          // contours of the field, with a slow moire shimmer riding across them
-          const s = 0.5 + 0.5 * fsin(f * CONTOURS * Math.PI * 2 + t * 0.9);
-          const ridge = s * s * s;
-          const shimmer = 0.5 + 0.5 * fsin((xAbs + yAbs) * 0.05 + f * 9 - t * 1.4);
-          const body = smooth(0.05, 1.1, f * 0.85);
-          const light = body * (0.22 + 0.55 * s + 0.23 * shimmer);
-          const glow = ridge * body * 0.55;
+          let light: number;
+          let glow: number;
+          if (hooks.shade) {
+            hooks.shade(f, xAbs, yAbs, y * pw + x, pw * ph, nowMs * 0.001, w, h, shaded);
+            light = shaded.light;
+            glow = shaded.glow;
+          } else {
+            // contours of the field, with a slow moire shimmer riding across them
+            const s = 0.5 + 0.5 * fsin(f * CONTOURS * Math.PI * 2 + t * 0.9);
+            const ridge = s * s * s;
+            const shimmer = 0.5 + 0.5 * fsin((xAbs + yAbs) * 0.05 + f * 9 - t * 1.4);
+            const body = smooth(0.05, 1.1, f * 0.85);
+            light = body * (0.22 + 0.55 * s + 0.23 * shimmer);
+            glow = ridge * body * 0.55;
+          }
 
           let r = deepR + (cr - deepR) * Math.min(1.1, light * 1.3) + hiR * glow * 0.35;
           let gg = deepG + (cg - deepG) * Math.min(1.1, light * 1.3) + hiG * glow * 0.35;
