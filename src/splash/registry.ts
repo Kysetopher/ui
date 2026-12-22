@@ -1,13 +1,10 @@
 // Every splash by id (plain module: a server page can list them; the splashes themselves are client components).
 import type { ComponentType } from "react";
-import { AbyssBloomSplash } from "./abyss-bloom-splash";
 import { AtlasDriftSplash } from "./atlas-drift-splash";
 import { BathymetrySplash } from "./bathymetry-splash";
 import { CubeMoireTextureSplash } from "./cube-moire-texture-splash";
 import { FloatstarSplash } from "./floatstar-splash";
 import { HalftoneFieldSplash } from "./halftone-field-splash";
-import { HexCurrentSplash } from "./hex-current-splash";
-import { HexLatticeSplash } from "./hex-lattice-splash";
 import { HexMoireGridSplash } from "./hex-moire-grid-splash";
 import { LappetsSplash } from "./lappets-splash";
 import { LappetsVolumeSplash } from "./lappets-volume-splash";
@@ -27,14 +24,11 @@ export type SplashEntry = { id: string; label: string; Component: ComponentType<
 
 /** Every splash: animated canvas backgrounds that fill their (positioned) parent. */
 export const SPLASHES: SplashEntry[] = [
-  { id: "abyss-bloom", label: "Abyss Bloom", Component: AbyssBloomSplash },
   { id: "atlas-drift", label: "Atlas Drift", Component: AtlasDriftSplash },
   { id: "bathymetry", label: "Bathymetry", Component: BathymetrySplash },
   { id: "cube-moire-texture", label: "Cube Moire Texture", Component: CubeMoireTextureSplash },
   { id: "floatstar", label: "Floatstar", Component: FloatstarSplash },
   { id: "halftone-field", label: "Halftone Field", Component: HalftoneFieldSplash },
-  { id: "hex-current", label: "Hex Current", Component: HexCurrentSplash },
-  { id: "hex-lattice", label: "Hex Lattice", Component: HexLatticeSplash },
   { id: "hex-moire-grid", label: "Hex Moire Grid", Component: HexMoireGridSplash },
   { id: "lappets", label: "Lappets", Component: LappetsSplash },
   { id: "lappets-volume", label: "Lappets Volume", Component: LappetsVolumeSplash },

@@ -290,7 +290,12 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { id: "b1", title: "Backup drive", children: [
       { id: "b2", title: "Check the drive's health", done: true, priority: 0.5, detail: "SMART: passed, 0 reallocated sectors" },
       { id: "b3", title: "Nightly snapshot", children: [
-        { id: "b4", title: "Write the restic service", status: "in progress", working: true, assignee: "claude", priority: 0.75, due: inDays(1) },
+        { id: "b4", title: "Write the restic service", status: "in progress", working: true, assignee: "claude", priority: 0.75, due: inDays(1),
+          run: { model: "claude-opus-5-5", account: "Kyser", surface: "thread", state: "working", since: new Date(Date.now() - 372e3).toISOString(), activity: [
+            { kind: "command", text: "planner show b4" },
+            { kind: "tool", text: "Reading nixos/modules/backup.nix" },
+            { kind: "tool", text: "Editing nixos/modules/backup.nix" },
+          ] } },
         { id: "b5", title: "Build it", status: "building", statusDetail: "14/22 built", assignee: "claude" },
         { id: "b6", title: "Restore one file to prove it works", priority: 1, due: inDays(-1), assignee: "chris" },
       ] },
