@@ -4,52 +4,225 @@ import * as React from "react";
 
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
-import { drawSpline } from "./lib/geometry";
+import { buildCubeMoireBands, type CubeMoireBand } from "./lib/cube-moire-texture";
 import { clamp, rgba, seededRandom } from "./lib/math";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
-const TENTACLE_POINTS = 26;
-const DOME_POINTS = 28;
+/** Jelly bodies are rendered per pixel at this fraction of screen resolution, then scaled up (soft, and cheap). */
+const RENDER_SCALE = 0.55;
+
+type Palette = ReturnType<typeof createSplashPalette>;
+type Rgb = { r: number; g: number; b: number };
+type ParsedPalette = { primary: Rgb; secondary: Rgb; highlight: Rgb; deep: Rgb };
 
 type Jelly = {
   x: number;
   y: number;
   depth: number; // 0 near … 1 far
-  size: number;
+  bw: number; // bell half-width
   phase: number;
   speed: number; // pulse rate (rad/s)
   rise: number; // bob amplitude (px)
   drift: number;
-  tentacles: number;
-  length: number;
   colorIndex: number;
-  twist: number;
+  // Local pixel space the body is rendered in.
+  boxW: number;
+  boxH: number;
+  cx: number;
+  cy: number;
+  tentacleLength: number;
+  bands: CubeMoireBand[];
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  image: ImageData;
 };
 
-type Palette = ReturnType<typeof createSplashPalette>;
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}
+function smoothstep(e0: number, e1: number, x: number) {
+  const t = clamp01((x - e0) / (e1 - e0));
+  return t * t * (3 - 2 * t);
+}
+
+function parseRgb(input: string): Rgb {
+  const [r, g, b] = input.split(",").map((s) => Number.parseFloat(s));
+  return { r, g, b };
+}
+
+// ---- the lappets volume study effect (field, spine, bell, tone) ----
+
+function sampleLappetField(bands: CubeMoireBand[], x: number, y: number, t: number) {
+  let value = 0;
+  for (let i = 0; i < bands.length; i += 1) {
+    const band = bands[i];
+    const cx = band.baseX + Math.sin(t * 0.1 + band.phase * 0.8) * band.radius * 0.16;
+    const cy = band.baseY + Math.cos(t * 0.08 + band.phase * 0.55) * band.radius * 0.12;
+    const dx = x - cx;
+    const dy = y - cy;
+    const cosS = Math.cos(band.skew * 0.82);
+    const sinS = Math.sin(band.skew * 0.82);
+    const local = (dx * cosS - dy * sinS) / band.radius;
+    const cross = (dx * sinS + dy * cosS) / Math.max(1, band.radius * band.stretch);
+    const fieldRadius = Math.hypot(local * 0.72, cross * 1.24);
+    const field = Math.exp(-(fieldRadius * fieldRadius) * 0.82);
+    const fold = 0.5 + 0.5 * Math.sin(local * 4.8 + t * 0.28 + band.phase * 1.1);
+    const flare = 0.5 + 0.5 * Math.cos(cross * 7.2 - t * 0.16 - band.phase * 0.6);
+    const vein = Math.sin((local + cross) * Math.PI * 1.3 + t * 0.14 + band.phase);
+    value += (fold * 0.42 + flare * 0.34 + Math.abs(vein) * 0.24) * field * band.boost;
+  }
+  const sweep =
+    0.06 * Math.sin(x * 0.0021 + t * 0.2) + 0.05 * Math.cos(y * 0.002 + t * 0.15) + 0.04 * Math.sin((x - y) * 0.0016 + t * 0.1);
+  return value + sweep;
+}
+
+const SPINE_SEGMENTS = 48;
+const spineX = new Float32Array(SPINE_SEGMENTS + 1);
+const spineY = new Float32Array(SPINE_SEGMENTS + 1);
+
+function buildSpine(centerX: number, originY: number, length: number, sway: number, frill: number, seed: number, t: number) {
+  for (let i = 0; i <= SPINE_SEGMENTS; i += 1) {
+    const u = i / SPINE_SEGMENTS;
+    const taper = 1 - u * 0.92;
+    const curlA = Math.sin(u * Math.PI * 2.35 + t * 0.78 + seed * 1.25) * sway * taper;
+    const curlB = Math.cos(u * Math.PI * 5.4 + t * 0.62 + seed * 1.9) * frill * taper;
+    const curlC = Math.sin(u * Math.PI * 8.8 + t * 0.29 + seed * 0.8) * frill * 0.35 * taper;
+    const drift = Math.cos(u * Math.PI * 1.05 + t * 0.4 + seed) * sway * 0.22;
+    spineX[i] = centerX + curlA + curlB * 0.45 + curlC * 0.3 + drift;
+    spineY[i] = originY + length * u;
+  }
+}
+
+let spineMidX = 0;
+function sampleSpineX(u: number) {
+  const c = clamp01(u) * SPINE_SEGMENTS;
+  const i = Math.floor(c);
+  const n = Math.min(SPINE_SEGMENTS, i + 1);
+  const m = c - i;
+  spineMidX = spineX[i] * (1 - m) + spineX[n] * m;
+  return spineMidX;
+}
+
+const tone: Rgb = { r: 0, g: 0, b: 0 };
+function computeTone(p: ParsedPalette, field: number, density: number, t: number) {
+  const bT = clamp01(0.16 + density * 0.28);
+  const baseR = p.deep.r + (p.primary.r - p.deep.r) * bT;
+  const baseG = p.deep.g + (p.primary.g - p.deep.g) * bT;
+  const baseB = p.deep.b + (p.primary.b - p.deep.b) * bT;
+  const lT = clamp01(0.22 + field * 0.2);
+  const liftR = baseR + (p.secondary.r - baseR) * lT;
+  const liftG = baseG + (p.secondary.g - baseG) * lT;
+  const liftB = baseB + (p.secondary.b - baseB) * lT;
+  const tT = clamp01(0.1 + t * 0.08 + density * 0.1);
+  tone.r = liftR + (p.highlight.r - liftR) * tT;
+  tone.g = liftG + (p.highlight.g - liftG) * tT;
+  tone.b = liftB + (p.highlight.b - liftB) * tT;
+  return tone;
+}
+
+/** Renders one jellyfish body into its own offscreen canvas (local space), exactly the study's per-pixel effect. */
+function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette, gain: number) {
+  const data = j.image.data;
+  data.fill(0);
+  const bw = j.bw * 1.35; // study's bellWidth
+  const bellWidth = bw * (1 - 0.22 * pulse);
+  const bellHeight = bw * 0.69 * (1 + 0.28 * pulse);
+  const tentacleLength = j.tentacleLength;
+  const centerX = j.cx;
+  const centerY = j.cy;
+  const bands = j.bands;
+  const t = time + j.phase * 3;
+
+  buildSpine(centerX, centerY + bellHeight * 0.02, bellHeight * 2.6, bellWidth * 0.32, bellWidth * 0.18, 0.26 + j.phase, t);
+
+  const w = j.image.width;
+  const h = j.image.height;
+  const inv = 1 / RENDER_SCALE;
+  const bellCenterY = centerY - bellHeight * 0.34;
+
+  for (let y = 0; y < h; y += 1) {
+    const yAbs = (y + 0.5) * inv;
+    const u = clamp01((yAbs - (centerY - bellHeight * 1.2)) / (tentacleLength + bellHeight * 1.4));
+    const midX = sampleSpineX(u);
+    const field = sampleLappetField(bands, midX, yAbs, t);
+
+    const bellT = clamp01((yAbs - (centerY - bellHeight * 1.1)) / (bellHeight * 1.7));
+    const bellWidthAtY = bellWidth * (0.28 + 0.82 * Math.sin(bellT * Math.PI * 0.5)) * (1 + field * 0.12);
+    const bellShape = 1 - smoothstep(0.45, 1.1, Math.abs((yAbs - bellCenterY) / Math.max(1, bellHeight)));
+    const yTerm = (yAbs - bellCenterY) / Math.max(1, bellHeight * 0.92);
+    const tail = 1 - smoothstep(0.55, 1.0, (yAbs - centerY) / (tentacleLength * 1.05));
+    const tentWidth = Math.max(1, bellWidth * (0.18 + (1 - u) * 0.52 + field * 0.1));
+
+    for (let x = 0; x < w; x += 1) {
+      const xAbs = (x + 0.5) * inv;
+      const dxBell = (xAbs - centerX) / Math.max(1, bellWidthAtY);
+      const bell = 1 - smoothstep(0.5, 1.08, Math.hypot(dxBell * 0.96, yTerm));
+      const dx = xAbs - midX;
+      const tentacle = u > 0.18 ? 1 - smoothstep(0.38, 1.0, Math.abs(dx) / tentWidth) : 0;
+      if (bell <= 0 && tentacle <= 0) continue;
+
+      const flowA = Math.sin(dx * 0.1 - t * 2.2 + u * 6.2 + field * 2.1);
+      const flowB = Math.cos((dx + yAbs) * 0.055 + t * 1.3 - u * 8.4);
+      const flowC = Math.sin(dx * 0.07 + yAbs * 0.03 + t * 0.9 + field);
+      const strand = 0.5 + 0.5 * Math.sin(flowA * 1.35 + flowB * 0.9 + flowC * 1.1);
+      const body = Math.max(bell * (0.95 - u * 0.15), tentacle * tail * (0.7 + 0.3 * strand));
+      if (body <= 0.01) continue;
+
+      const opacityBase = u < 0.28 ? 0.12 : 0.06;
+      const alpha = body * (opacityBase + field * 0.16) * (0.72 + 0.28 * strand) * (0.82 + 0.18 * bellShape) * gain;
+      if (alpha <= 0.008) continue;
+
+      const c = computeTone(parsed, field, 0.32 + 0.68 * Math.max(strand, field), u);
+      const idx = (y * w + x) * 4;
+      data[idx] = c.r;
+      data[idx + 1] = c.g;
+      data[idx + 2] = c.b;
+      data[idx + 3] = Math.min(255, Math.round(alpha * 255));
+    }
+  }
+  j.ctx.putImageData(j.image, 0, 0);
+}
 
 function buildJellies(width: number, height: number, paletteSize: number) {
   const random = seededRandom(Math.round(width * 17 + height * 29));
-  const count = clamp(Math.round(width / 240) + 3, 5, 12);
+  const count = clamp(Math.round(width / 300) + 2, 4, 9);
   const base = Math.min(width, height);
   const jellies: Jelly[] = [];
   for (let i = 0; i < count; i += 1) {
     const depth = Math.pow(random(), 0.9);
-    const scale = 1 - depth * 0.62;
+    const scale = 1 - depth * 0.55;
+    const bw = base * (0.075 + random() * 0.045) * scale;
+    const study = bw * 1.35;
+    const tentacleLength = study * (1.7 + random() * 0.9);
+    const boxW = Math.ceil(study * 4.4);
+    const boxTop = study * 0.69 * 1.6;
+    const boxH = Math.ceil(boxTop + tentacleLength * 1.05);
+    const pw = Math.max(1, Math.ceil(boxW * RENDER_SCALE));
+    const ph = Math.max(1, Math.ceil(boxH * RENDER_SCALE));
+    const canvas = document.createElement("canvas");
+    canvas.width = pw;
+    canvas.height = ph;
+    const ctx = canvas.getContext("2d")!;
     jellies.push({
-      x: ((i + 0.5 + (random() - 0.5) * 0.7) / count) * width,
-      y: height * (0.2 + random() * 0.45),
+      x: ((i + 0.5 + (random() - 0.5) * 0.6) / count) * width,
+      y: height * (0.12 + random() * 0.4),
       depth,
-      size: base * (0.07 + random() * 0.06) * scale,
+      bw,
       phase: random() * Math.PI * 2,
-      speed: 0.7 + random() * 0.6,
+      speed: 0.6 + random() * 0.5,
       rise: height * (0.05 + random() * 0.06) * scale,
-      drift: 0.05 + random() * 0.08,
-      tentacles: 5 + Math.floor(random() * 4),
-      length: base * (0.3 + random() * 0.22) * scale,
+      drift: 0.05 + random() * 0.07,
       colorIndex: Math.floor(random() * paletteSize),
-      twist: 1.2 + random() * 1.6,
+      boxW,
+      boxH,
+      cx: boxW / 2,
+      cy: boxTop,
+      tentacleLength,
+      bands: buildCubeMoireBands(boxW, boxH),
+      canvas,
+      ctx,
+      image: ctx.createImageData(pw, ph),
     });
   }
   return jellies.sort((a, b) => b.depth - a.depth);
@@ -70,109 +243,11 @@ function renderBackdrop(width: number, height: number, palette: Palette) {
   return canvas;
 }
 
-function fillPolygon(ctx: CanvasRenderingContext2D, left: Float32Array, right: Float32Array, n: number, style: string) {
-  ctx.beginPath();
-  ctx.moveTo(left[0], left[1]);
-  for (let i = 1; i < n; i += 1) ctx.lineTo(left[i * 2], left[i * 2 + 1]);
-  for (let i = n - 1; i >= 0; i -= 1) ctx.lineTo(right[i * 2], right[i * 2 + 1]);
-  ctx.closePath();
-  ctx.fillStyle = style;
-  ctx.fill();
-}
-
-const leftBuf = new Float32Array(TENTACLE_POINTS * 2);
-const rightBuf = new Float32Array(TENTACLE_POINTS * 2);
-const domeBuf = new Float32Array((DOME_POINTS + 2) * 2);
-
-function paintJelly(ctx: CanvasRenderingContext2D, j: Jelly, time: number, palette: Palette, color: string, alphaScale: number) {
-  const p = time * j.speed + j.phase;
-  // Pulse: contraction c (0 relaxed … 1 squeezed) drives the bell and thrusts it upward.
-  const c = Math.pow(Math.max(0, Math.sin(p)), 1.4);
-  const cx = j.x + Math.sin(time * j.drift + j.phase) * j.size * 1.4;
-  const cy = j.y - Math.sin(p - 0.9) * j.rise + Math.sin(time * j.drift * 0.7 + j.phase * 1.3) * j.rise * 1.6;
-  const W = j.size * (1 - 0.24 * c);
-  const H = j.size * 0.72 * (1 + 0.3 * c);
-  const accent = j.colorIndex % 2 === 0 ? palette.highlight : palette.soft;
-
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  // Tentacles: each a lappet volume (shell between two folded edges), trailing the bell with a phase lag.
-  for (let k = 0; k < j.tentacles; k += 1) {
-    const u = j.tentacles === 1 ? 0.5 : k / (j.tentacles - 1);
-    const anchorX = cx + (u - 0.5) * 2 * W * 0.82;
-    const seed = k * 1.7 + j.phase;
-    const reach = j.length * (0.7 + 0.3 * Math.sin(seed * 2.3) ** 2) * (1 + 0.12 * c);
-    const radius = j.size * (0.1 + 0.05 * Math.sin(seed * 1.9) ** 2);
-    for (let i = 0; i < TENTACLE_POINTS; i += 1) {
-      const t = i / (TENTACLE_POINTS - 1);
-      const lagged = p - t * 1.5;
-      const swing = Math.sin(t * Math.PI * j.twist + lagged + seed) * j.size * 0.42 * t;
-      const whip = Math.cos(t * Math.PI * 3.1 - time * 0.9 + seed) * j.size * 0.12 * t;
-      const x = anchorX + (u - 0.5) * W * 0.5 * t * (1 - c * 0.6) + swing + whip;
-      const y = cy + H * 0.1 + t * reach * (1 - c * 0.08 * Math.sin(t * Math.PI));
-      const foldA = 0.5 + 0.5 * Math.sin(t * Math.PI * 4.2 + time * 1.3 + seed);
-      const foldB = 0.5 + 0.5 * Math.cos(t * Math.PI * 7.4 - time * 0.9 + seed * 0.7);
-      const r = radius * (0.25 + foldA * 0.7 + foldB * 0.35) * (1 - t * 0.7) + 0.4;
-      leftBuf[i * 2] = x - r;
-      leftBuf[i * 2 + 1] = y;
-      rightBuf[i * 2] = x + r;
-      rightBuf[i * 2 + 1] = y;
-    }
-    const a = alphaScale * (0.9 - 0.3 * u * (1 - u));
-    fillPolygon(ctx, leftBuf, rightBuf, TENTACLE_POINTS, rgba(color, 0.07 * a));
-    drawSpline(ctx, leftBuf, TENTACLE_POINTS, rgba(accent, 0.1 * a), 2.6 * (1 - j.depth * 0.5));
-    drawSpline(ctx, rightBuf, TENTACLE_POINTS, rgba(accent, 0.1 * a), 2.6 * (1 - j.depth * 0.5));
-    drawSpline(ctx, leftBuf, TENTACLE_POINTS, rgba(color, 0.32 * a), 0.9);
-    drawSpline(ctx, rightBuf, TENTACLE_POINTS, rgba(color, 0.3 * a), 0.9);
-  }
-
-  // Bell: nested dome volumes with a fluttering rim, like the lappet volume study.
-  for (let layer = 0; layer < 3; layer += 1) {
-    const shrink = 1 - layer * 0.17;
-    for (let i = 0; i <= DOME_POINTS; i += 1) {
-      const u = i / DOME_POINTS;
-      const theta = Math.PI * u;
-      const edge = Math.pow(Math.abs(u - 0.5) * 2, 3);
-      const flutter = Math.sin(u * Math.PI * 9 + time * 2.1 + j.phase + layer) * j.size * 0.045 * edge;
-      domeBuf[i * 2] = cx - Math.cos(theta) * W * shrink;
-      domeBuf[i * 2 + 1] = cy - Math.sin(theta) * H * shrink + flutter + layer * H * 0.05;
-    }
-    // rim returns along a gently sagging line
-    const n = DOME_POINTS + 1;
-    ctx.beginPath();
-    ctx.moveTo(domeBuf[0], domeBuf[1]);
-    for (let i = 1; i < n; i += 1) ctx.lineTo(domeBuf[i * 2], domeBuf[i * 2 + 1]);
-    ctx.quadraticCurveTo(cx, cy + H * (0.28 - 0.2 * c) * shrink, domeBuf[0], domeBuf[1]);
-    ctx.closePath();
-    ctx.fillStyle = rgba(layer % 2 ? accent : color, (0.07 - layer * 0.012) * alphaScale);
-    ctx.fill();
-    if (layer === 0) drawSpline(ctx, domeBuf, n, rgba(color, 0.5 * alphaScale), 1.1);
-  }
-
-  // Veins from crown to rim.
-  const veins = 7;
-  for (let v = 1; v < veins; v += 1) {
-    const u = v / veins;
-    const theta = Math.PI * u;
-    const wob = Math.sin(time * 1.4 + v + j.phase) * j.size * 0.03;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - H * 0.98);
-    ctx.quadraticCurveTo(cx - Math.cos(theta) * W * 0.75 + wob, cy - Math.sin(theta) * H * 0.55, cx - Math.cos(theta) * W * 0.98, cy + H * 0.02);
-    ctx.strokeStyle = rgba(accent, 0.13 * alphaScale);
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
 export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const palette = React.useMemo(() => createSplashPalette(color), [color]);
-  const tones = React.useMemo(
-    () => [palette.primary, palette.secondary, palette.tertiary, palette.quaternary, palette.accent, palette.highlight],
+  const parsed = React.useMemo<ParsedPalette>(
+    () => ({ primary: parseRgb(palette.primary), secondary: parseRgb(palette.secondary), highlight: parseRgb(palette.highlight), deep: parseRgb(palette.deep) }),
     [palette],
   );
 
@@ -200,7 +275,7 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      jellies = buildJellies(w, h, tones.length);
+      jellies = buildJellies(w, h, 6);
       backdrop = renderBackdrop(w, h, palette);
     };
 
@@ -210,9 +285,18 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
       onFrame(nowMs) {
         if (!w || !h || !backdrop) return;
         const time = nowMs * 0.001;
+        ctx.globalCompositeOperation = "source-over";
         ctx.drawImage(backdrop, 0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
         for (const j of jellies) {
-          paintJelly(ctx, j, time, palette, tones[j.colorIndex % tones.length], clamp(1 - j.depth * 0.6, 0.3, 1));
+          const p = time * j.speed + j.phase;
+          // Pulse: the bell squeezes (c→1) and thrusts upward, then relaxes and sinks.
+          const c = Math.pow(Math.max(0, Math.sin(p)), 1.4);
+          const gain = 1.7 * clamp(1 - j.depth * 0.55, 0.35, 1);
+          renderBody(j, time * 0.5, c, parsed, gain);
+          const x = j.x + Math.sin(time * j.drift + j.phase) * j.bw * 1.4;
+          const y = j.y - Math.sin(p - 0.9) * j.rise + Math.sin(time * j.drift * 0.7 + j.phase * 1.3) * j.rise * 1.6;
+          ctx.drawImage(j.canvas, x - j.cx, y - j.cy, j.boxW, j.boxH);
         }
       },
     });
@@ -226,7 +310,7 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
       observer.disconnect();
       window.removeEventListener("resize", resize);
     };
-  }, [palette, tones]);
+  }, [palette, parsed]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full select-none pointer-events-none overflow-hidden" />;
 }
