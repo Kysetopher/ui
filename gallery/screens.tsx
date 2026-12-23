@@ -1,3 +1,4 @@
+import { entry, RegistryPage } from "./lib/registry";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import "./gallery.css";
@@ -107,5 +108,13 @@ function App() {
   );
 }
 
-export const GalleryPage = () => <App />;
+entry({
+  id: "screens",
+  page: "screens",
+  title: "Screens: login and onboarding",
+  shows: ["Clock", "Icon", "OnboardingFlow", "PowerActions", "PromptFlow", "ScreenShell", "Segmented", "Splash"],
+  demos: [{ state: "default", render: () => <App /> }],
+});
+
+export const GalleryPage = () => <RegistryPage page="screens" bare className="contents" />;
 if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);

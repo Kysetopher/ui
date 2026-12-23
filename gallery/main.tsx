@@ -1,19 +1,13 @@
-import { StrictMode, useEffect, useState, type ReactNode } from "react";
+import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { SubmitButton, AppShell, Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarSection, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, SortHeader, Breadcrumb, Field, DialogHost, confirm, prompt, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Kbd, Label, Menu, Popover, PopoverContent, PopoverTrigger, Skeleton, Spinner, Textarea, PointMenu, NavItem, Segmented, Separator, Switch, Slider, SettingRow, StatusDot, iconNames, type IconName, ButtonGroup, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, PasswordInput, TagInput, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, AuthForm, type AuthMode, ResizableSidebar, AppHeader, Page, ResizeHandle, PageHeader, SectionCard, EmptyState } from "../src";
 import { Calendar, DatePicker, DateRangePicker, CalendarView, type DateRange } from "../src/widgets/calendar";
 import { Markdown } from "../src/widgets/markdown";
+import { entry, RegistryPage, ThemeBar } from "./lib/registry";
 import "./gallery.css";
 
 const ICONS: Record<string, IconName> = { Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" };
 const THEMES = ["mono", "light", "nord", "dracula", "tokyo-night", "catppuccin"];
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="space-y-3">
-    <h2 className="text-xs uppercase tracking-wide text-muted-foreground">{title}</h2>
-    {children}
-  </section>
-);
 
 function DialogDemo() {
   return (
@@ -152,189 +146,366 @@ function SegDemo() {
   return <Segmented value={v} onChange={setV} options={[{ value: "all", label: "All", count: 74 }, { value: "build", label: "Build", count: 51 }, { value: "skip", label: "Skip", count: 16 }]} />;
 }
 
-function Gallery() {
-  const [theme, setTheme] = useState("mono");
+function NavDemo() {
   const [active, setActive] = useState("Downloads");
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return (
-    <div className="mx-auto max-w-3xl space-y-8 p-8">
-      <div className="flex flex-wrap gap-1">
-        {THEMES.map((t) => (
-          <Button key={t} variant={t === theme ? "primary" : "default"} onClick={() => setTheme(t)}>{t}</Button>
-        ))}
-      </div>
-
-      <Section title="Type scale">
-        {(["xs", "sm", "base", "lg", "xl", "2xl"] as const).map((s) => (
-          <div key={s} className={`text-${s}`}>text-{s} — The quick brown fox jumps over the lazy dog</div>
-        ))}
-      </Section>
-
-      <Section title="Button">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button>Default</Button>
-          <Button variant="primary" icon="send">Primary</Button>
-          <Button variant="ghost" icon="refresh-cw">Ghost</Button>
-          <Button variant="danger" icon="trash-2">Danger</Button>
-          <Button loading>Loading</Button>
-          <Button disabled>Disabled</Button>
-          <Button size="icon" variant="ghost" aria-label="Settings"><Icon name="settings" /></Button>
-          <Button size="icon" aria-label="Close"><Icon name="x" /></Button>
-          <form action={() => new Promise((r) => setTimeout(r, 1500))}>
-            <SubmitButton variant="primary">Submit (form action)</SubmitButton>
-          </form>
-        </div>
-      </Section>
-
-      <Section title="NavItem (sidebar / quick access)">
-        <div className="w-60 bg-card py-1">
-          {(["Home", "GitHub", "Downloads", "Settings"] as const).map((n) => (
-            <NavItem key={n} icon={({ Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" } as Record<string, IconName>)[n]} active={active === n} count={n === "Downloads" ? 12 : undefined} onClick={() => setActive(n)}>
-              {n}
-            </NavItem>
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Input">
-        <div className="flex max-w-sm flex-col gap-2">
-          <Input placeholder="Plain" />
-          <Input icon="search" placeholder="Search…" />
-          <Input disabled placeholder="Disabled" />
-        </div>
-      </Section>
-
-      <Section title="Badge">
-        <div className="flex flex-wrap gap-2">
-          <Badge>Neutral</Badge>
-          <Badge tone="good" icon="circle-check">Ready</Badge>
-          <Badge tone="warn" icon="triangle-alert">Check</Badge>
-          <Badge tone="bad">Failed</Badge>
-          <Badge tone="info">Info</Badge>
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">Every pill is a Badge: categories (any colour), filters (on / off), chips you click, links, removable entries.</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Badge color="#c678dd">Category</Badge>
-          <Badge color="#61afef" variant="outline">Outline</Badge>
-          <Badge variant="text" color="#98c379" icon="circle-check" iconOnly description="Strong evidence">Strong</Badge>
-          <BadgeFilters />
-          <Badge size="md" onClick={() => undefined}>Suggested reply</Badge>
-          <Badge size="md" href="https://example.com">Open link <Icon name="external-link" size="sm" /></Badge>
-          <Badge onRemove={() => undefined} removeLabel="Remove design">design</Badge>
-        </div>
-      </Section>
-
-      <Section title="Separator">
-        <div className="flex h-6 items-center gap-3">
-          <span>One</span><Separator orientation="vertical" /><span>Two</span>
-        </div>
-        <Separator />
-      </Section>
-
-      <Section title="SettingRow, Slider, StatusDot">
-        <SettingsDemo />
-      </Section>
-
-      <Section title="Card, Checkbox, Switch, Segmented">
-        <div className="flex flex-wrap items-start gap-6">
-          <Card className="w-64">
-            <CardHeader><div><CardTitle>Card title</CardTitle><CardDescription>Description</CardDescription></div></CardHeader>
-            <CardContent>Content goes here.</CardContent>
-          </Card>
-          <div className="flex flex-col gap-3">
-            <label className="flex items-center gap-2"><Checkbox defaultChecked /> Checked</label>
-            <label className="flex items-center gap-2"><Checkbox /> Unchecked</label>
-            <div className="flex items-center gap-3"><Switch checked onChange={() => {}} label="on" /><Switch checked={false} onChange={() => {}} label="off" /><Switch checked={false} mixed onChange={() => {}} label="mixed" /></div>
-            <SegDemo />
-          </div>
-        </div>
-      </Section>
-
-      <Section title="Menu"><MenuDemo /></Section>
-
-      <Section title="Date pickers (widgets/calendar)"><DateDemo /></Section>
-
-      <Section title="Input bars, command palette, auth form"><InputBarsDemo /></Section>
-
-      <Section title="ResizeHandle, PageHeader, SectionCard">
-        <ResizeDemo />
-      </Section>
-
-      <Section title="Layout: ResizableSidebar + AppHeader + Page"><ShellDemo /></Section>
-
-      <Section title="Markdown">
-        <div className="max-w-xl">
-          <Markdown onApplyCode={() => {}} renderFilePath={(p) => <Kbd>{p}</Kbd>} onLinkClick={(_h, e) => e.preventDefault()}>{`# Heading\n\nSome **bold**, _italic_, \`inline code\` and a [link](https://example.com). Edit /home/alex/notes/todo.md now.\n\n- one\n- [x] done task\n\n> a quote\n\n\`\`\`ts\nconst x = 1;\n\`\`\`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n`}</Markdown>
-        </div>
-      </Section>
-
-      <Section title="Form kit">
-        <div className="flex max-w-sm flex-col gap-3">
-          <Field label="Notes" required hint="Shown on the event"><Textarea autoGrow placeholder="Grows with content" /></Field>
-          <Field label="Title" error="Required"><Input placeholder="Untitled" /></Field>
-          <Field inline label="Sync every" hint="minutes"><Input type="number" defaultValue={15} /></Field>
-          <div className="flex items-center gap-3"><Popover><PopoverTrigger asChild><Button variant="default">Popover</Button></PopoverTrigger><PopoverContent>Anchored panel</PopoverContent></Popover><Kbd>Ctrl K</Kbd><Spinner /></div>
-          <Skeleton className="h-4 w-40" />
-          <Breadcrumb items={[{ id: "/", label: "/", icon: "hard-drive" }, { id: "home", label: "home" }, { id: "alex", label: "alex" }, { id: "GitHub", label: "GitHub" }]} />
-          <div className="flex gap-2"><Button onClick={() => confirm({ title: "Delete 3 files?", description: "They go to the trash.", confirmText: "Delete", danger: true })}>confirm()</Button><Button onClick={() => prompt({ title: "Rename", defaultValue: "notes.txt" })}>prompt()</Button></div>
-          <DialogHost />
-        </div>
-      </Section>
-
-      <Section title="Table">
-        <div className="max-w-md overflow-hidden rounded-lg border border-border bg-card">
-          <Table>
-            <TableHeader><TableRow><TableHead><SortHeader direction="asc" onClick={() => {}}>Name</SortHeader></TableHead><TableHead><SortHeader onClick={() => {}}>Size</SortHeader></TableHead></TableRow></TableHeader>
-            <TableBody>
-              <TableRow interactive><TableCell>notes.txt</TableCell><TableCell>2 KB</TableCell></TableRow>
-              <TableRow interactive selected><TableCell>photo.png</TableCell><TableCell>1.4 MB</TableCell></TableRow>
-            </TableBody>
-          </Table>
-        </div>
-      </Section>
-
-      <Section title="ScrollArea">
-        <div className="mb-3 flex items-start gap-3" data-test="sa-modes">
-          <div className="w-40 rounded-lg border border-border bg-card"><ScrollArea className="h-24">{Array.from({ length: 10 }, (_, i) => <div key={i} className="px-3 py-1 text-sm">h-24 row {i}</div>)}</ScrollArea></div>
-          <div className="w-40 rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 96 }}>{[1, 2].map((i) => <div key={i} className="px-3 py-1 text-sm">short {i}</div>)}</ScrollArea></div>
-          <div className="flex h-24 w-40 flex-col rounded-lg border border-border bg-card"><ScrollArea className="min-h-0 flex-1">{Array.from({ length: 10 }, (_, i) => <div key={i} className="px-3 py-1 text-sm">flex-1 row {i}</div>)}</ScrollArea></div>
-        </div>
-        <div className="max-w-xs rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 200 }}>{Array.from({ length: 30 }, (_, i) => <div key={i} className="border-b border-border px-3 py-2 text-sm">Row {i + 1}</div>)}</ScrollArea></div>
-      </Section>
-
-      <Section title="Sidebar / AppShell">
-        <div className="h-72 max-w-2xl overflow-hidden rounded-lg border border-border">
-          <AppShell sidebar={
-            <Sidebar>
-              <SidebarHeader>Settings</SidebarHeader>
-              <SidebarSection divider>
-                <NavItem icon="house" active>Home</NavItem>
-                <SidebarGroup icon="settings" label="Network" open>
-                  <NavItem icon="wifi">Wi-Fi</NavItem>
-                  <NavItem icon="cloud">VPN</NavItem>
-                </SidebarGroup>
-              </SidebarSection>
-              <SidebarSection title="Recent" collapsible open onOpenChange={() => {}}>
-                <NavItem icon="download">Downloads</NavItem>
-              </SidebarSection>
-              <SidebarFooter>Updated 10:42</SidebarFooter>
-            </Sidebar>
-          }>
-            <div className="p-4 text-sm text-muted-foreground">Content area</div>
-          </AppShell>
-        </div>
-      </Section>
-
-      <Section title="Dialog / Sheet"><DialogDemo /></Section>
-
-      <Section title={`Icons (${iconNames.length})`}>
-        <div className="grid grid-cols-6 gap-2 text-xs text-muted-foreground sm:grid-cols-8">
-          {iconNames.map((n) => (
-            <div key={n} className="flex flex-col items-center gap-1 py-2"><Icon name={n} className="text-foreground" /><span className="truncate">{n}</span></div>
-          ))}
-        </div>
-      </Section>
+    <div className="w-60 bg-card py-1">
+      {(["Home", "GitHub", "Downloads", "Settings"] as const).map((n) => (
+        <NavItem key={n} icon={({ Home: "house", GitHub: "folder-git", Downloads: "download", Settings: "settings" } as Record<string, IconName>)[n]} active={active === n} count={n === "Downloads" ? 12 : undefined} onClick={() => setActive(n)}>
+          {n}
+        </NavItem>
+      ))}
     </div>
+  );
+}
+
+entry({
+  id: "type-scale",
+  page: "main",
+  title: "Type scale",
+  shows: [],
+  demos: [{ state: "default", render: () => (
+    <>
+    {(["xs", "sm", "base", "lg", "xl", "2xl"] as const).map((s) => (
+      <div key={s} className={`text-${s}`}>text-{s} — The quick brown fox jumps over the lazy dog</div>
+    ))}
+    </>
+  ) }],
+});
+
+entry({
+  id: "button",
+  page: "main",
+  title: "Button",
+  shows: ["Button", "Icon", "SubmitButton"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button>Default</Button>
+      <Button variant="primary" icon="send">Primary</Button>
+      <Button variant="ghost" icon="refresh-cw">Ghost</Button>
+      <Button variant="danger" icon="trash-2">Danger</Button>
+      <Button loading>Loading</Button>
+      <Button disabled>Disabled</Button>
+      <Button size="icon" variant="ghost" aria-label="Settings"><Icon name="settings" /></Button>
+      <Button size="icon" aria-label="Close"><Icon name="x" /></Button>
+      <form action={() => new Promise((r) => setTimeout(r, 1500))}>
+        <SubmitButton variant="primary">Submit (form action)</SubmitButton>
+      </form>
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "navitem-sidebar-quick-access",
+  page: "main",
+  title: "NavItem (sidebar / quick access)",
+  shows: ["NavItem"],
+  demos: [{ state: "default", render: () => (
+    <NavDemo />
+  ) }],
+});
+
+entry({
+  id: "input",
+  page: "main",
+  title: "Input",
+  shows: ["Input"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="flex max-w-sm flex-col gap-2">
+      <Input placeholder="Plain" />
+      <Input icon="search" placeholder="Search…" />
+      <Input disabled placeholder="Disabled" />
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "badge",
+  page: "main",
+  title: "Badge",
+  shows: ["Badge", "Icon"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="flex flex-wrap gap-2">
+      <Badge>Neutral</Badge>
+      <Badge tone="good" icon="circle-check">Ready</Badge>
+      <Badge tone="warn" icon="triangle-alert">Check</Badge>
+      <Badge tone="bad">Failed</Badge>
+      <Badge tone="info">Info</Badge>
+    </div>
+    <p className="mt-3 text-xs text-muted-foreground">Every pill is a Badge: categories (any colour), filters (on / off), chips you click, links, removable entries.</p>
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <Badge color="#c678dd">Category</Badge>
+      <Badge color="#61afef" variant="outline">Outline</Badge>
+      <Badge variant="text" color="#98c379" icon="circle-check" iconOnly description="Strong evidence">Strong</Badge>
+      <BadgeFilters />
+      <Badge size="md" onClick={() => undefined}>Suggested reply</Badge>
+      <Badge size="md" href="https://example.com">Open link <Icon name="external-link" size="sm" /></Badge>
+      <Badge onRemove={() => undefined} removeLabel="Remove design">design</Badge>
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "separator",
+  page: "main",
+  title: "Separator",
+  shows: ["Separator"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="flex h-6 items-center gap-3">
+      <span>One</span><Separator orientation="vertical" /><span>Two</span>
+    </div>
+    <Separator />
+    </>
+  ) }],
+});
+
+entry({
+  id: "settingrow-slider-statusdot",
+  page: "main",
+  title: "SettingRow, Slider, StatusDot",
+  shows: ["Card", "CardContent", "SettingRow", "Slider", "StatusDot", "Switch"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <SettingsDemo />
+    </>
+  ) }],
+});
+
+entry({
+  id: "card-checkbox-switch-segmented",
+  page: "main",
+  title: "Card, Checkbox, Switch, Segmented",
+  shows: ["Card", "CardContent", "CardDescription", "CardHeader", "CardTitle", "Checkbox", "Segmented", "Switch"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="flex flex-wrap items-start gap-6">
+      <Card className="w-64">
+        <CardHeader><div><CardTitle>Card title</CardTitle><CardDescription>Description</CardDescription></div></CardHeader>
+        <CardContent>Content goes here.</CardContent>
+      </Card>
+      <div className="flex flex-col gap-3">
+        <label className="flex items-center gap-2"><Checkbox defaultChecked /> Checked</label>
+        <label className="flex items-center gap-2"><Checkbox /> Unchecked</label>
+        <div className="flex items-center gap-3"><Switch checked onChange={() => {}} label="on" /><Switch checked={false} onChange={() => {}} label="off" /><Switch checked={false} mixed onChange={() => {}} label="mixed" /></div>
+        <SegDemo />
+      </div>
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "menu",
+  page: "main",
+  title: "Menu",
+  shows: ["Button", "Menu", "PointMenu"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <MenuDemo />
+    </>
+  ) }],
+});
+
+entry({
+  id: "date-pickers-widgets-calendar",
+  page: "main",
+  title: "Date pickers (widgets/calendar)",
+  shows: ["Button", "ButtonGroup", "Calendar", "DatePicker", "DateRangePicker"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <DateDemo />
+    </>
+  ) }],
+});
+
+entry({
+  id: "input-bars-command-palette-auth-form",
+  page: "main",
+  title: "Input bars, command palette, auth form",
+  shows: ["AuthForm", "Button", "Command", "CommandDialog", "CommandEmpty", "CommandGroup", "CommandInput", "CommandItem", "CommandList", "CommandShortcut", "Icon", "InputGroup", "InputGroupAddon", "InputGroupButton", "InputGroupInput", "InputGroupText", "Kbd", "PasswordInput", "Segmented", "TagInput"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <InputBarsDemo />
+    </>
+  ) }],
+});
+
+entry({
+  id: "resizehandle-pageheader-sectioncard",
+  page: "main",
+  title: "ResizeHandle, PageHeader, SectionCard",
+  shows: ["Button", "EmptyState", "PageHeader", "ResizeHandle", "SectionCard", "SettingRow", "Switch"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <ResizeDemo />
+    </>
+  ) }],
+});
+
+entry({
+  id: "layout-resizablesidebar-appheader-page",
+  page: "main",
+  title: "Layout: ResizableSidebar + AppHeader + Page",
+  shows: ["AppHeader", "AppShell", "Input", "NavItem", "Page", "ResizableSidebar", "Segmented", "SidebarHeader", "SidebarSection"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <ShellDemo />
+    </>
+  ) }],
+});
+
+entry({
+  id: "markdown",
+  page: "main",
+  title: "Markdown",
+  shows: ["Kbd", "Markdown"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="max-w-xl">
+      <Markdown onApplyCode={() => {}} renderFilePath={(p) => <Kbd>{p}</Kbd>} onLinkClick={(_h, e) => e.preventDefault()}>{`# Heading\n\nSome **bold**, _italic_, \`inline code\` and a [link](https://example.com). Edit /home/alex/notes/todo.md now.\n\n- one\n- [x] done task\n\n> a quote\n\n\`\`\`ts\nconst x = 1;\n\`\`\`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n`}</Markdown>
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "form-kit",
+  page: "main",
+  title: "Form kit",
+  shows: ["Breadcrumb", "Button", "DialogHost", "Field", "Input", "Kbd", "Popover", "PopoverContent", "PopoverTrigger", "Skeleton", "Spinner", "Textarea"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="flex max-w-sm flex-col gap-3">
+      <Field label="Notes" required hint="Shown on the event"><Textarea autoGrow placeholder="Grows with content" /></Field>
+      <Field label="Title" error="Required"><Input placeholder="Untitled" /></Field>
+      <Field inline label="Sync every" hint="minutes"><Input type="number" defaultValue={15} /></Field>
+      <div className="flex items-center gap-3"><Popover><PopoverTrigger asChild><Button variant="default">Popover</Button></PopoverTrigger><PopoverContent>Anchored panel</PopoverContent></Popover><Kbd>Ctrl K</Kbd><Spinner /></div>
+      <Skeleton className="h-4 w-40" />
+      <Breadcrumb items={[{ id: "/", label: "/", icon: "hard-drive" }, { id: "home", label: "home" }, { id: "alex", label: "alex" }, { id: "GitHub", label: "GitHub" }]} />
+      <div className="flex gap-2"><Button onClick={() => confirm({ title: "Delete 3 files?", description: "They go to the trash.", confirmText: "Delete", danger: true })}>confirm()</Button><Button onClick={() => prompt({ title: "Rename", defaultValue: "notes.txt" })}>prompt()</Button></div>
+      <DialogHost />
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "table",
+  page: "main",
+  title: "Table",
+  shows: ["SortHeader", "Table", "TableBody", "TableCell", "TableHead", "TableHeader", "TableRow"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="max-w-md overflow-hidden rounded-lg border border-border bg-card">
+      <Table>
+        <TableHeader><TableRow><TableHead><SortHeader direction="asc" onClick={() => {}}>Name</SortHeader></TableHead><TableHead><SortHeader onClick={() => {}}>Size</SortHeader></TableHead></TableRow></TableHeader>
+        <TableBody>
+          <TableRow interactive><TableCell>notes.txt</TableCell><TableCell>2 KB</TableCell></TableRow>
+          <TableRow interactive selected><TableCell>photo.png</TableCell><TableCell>1.4 MB</TableCell></TableRow>
+        </TableBody>
+      </Table>
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "scrollarea",
+  page: "main",
+  title: "ScrollArea",
+  shows: ["ScrollArea"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="mb-3 flex items-start gap-3" data-test="sa-modes">
+      <div className="w-40 rounded-lg border border-border bg-card"><ScrollArea className="h-24">{Array.from({ length: 10 }, (_, i) => <div key={i} className="px-3 py-1 text-sm">h-24 row {i}</div>)}</ScrollArea></div>
+      <div className="w-40 rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 96 }}>{[1, 2].map((i) => <div key={i} className="px-3 py-1 text-sm">short {i}</div>)}</ScrollArea></div>
+      <div className="flex h-24 w-40 flex-col rounded-lg border border-border bg-card"><ScrollArea className="min-h-0 flex-1">{Array.from({ length: 10 }, (_, i) => <div key={i} className="px-3 py-1 text-sm">flex-1 row {i}</div>)}</ScrollArea></div>
+    </div>
+    <div className="max-w-xs rounded-lg border border-border bg-card"><ScrollArea style={{ maxHeight: 200 }}>{Array.from({ length: 30 }, (_, i) => <div key={i} className="border-b border-border px-3 py-2 text-sm">Row {i + 1}</div>)}</ScrollArea></div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "sidebar-appshell",
+  page: "main",
+  title: "Sidebar / AppShell",
+  shows: ["AppShell", "NavItem", "Sidebar", "SidebarFooter", "SidebarGroup", "SidebarHeader", "SidebarSection"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <div className="h-72 max-w-2xl overflow-hidden rounded-lg border border-border">
+      <AppShell sidebar={
+        <Sidebar>
+          <SidebarHeader>Settings</SidebarHeader>
+          <SidebarSection divider>
+            <NavItem icon="house" active>Home</NavItem>
+            <SidebarGroup icon="settings" label="Network" open>
+              <NavItem icon="wifi">Wi-Fi</NavItem>
+              <NavItem icon="cloud">VPN</NavItem>
+            </SidebarGroup>
+          </SidebarSection>
+          <SidebarSection title="Recent" collapsible open onOpenChange={() => {}}>
+            <NavItem icon="download">Downloads</NavItem>
+          </SidebarSection>
+          <SidebarFooter>Updated 10:42</SidebarFooter>
+        </Sidebar>
+      }>
+        <div className="p-4 text-sm text-muted-foreground">Content area</div>
+      </AppShell>
+    </div>
+    </>
+  ) }],
+});
+
+entry({
+  id: "dialog-sheet",
+  page: "main",
+  title: "Dialog / Sheet",
+  shows: ["Button", "Dialog", "DialogContent", "DialogDescription", "DialogFooter", "DialogHeader", "DialogTitle", "DialogTrigger"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <DialogDemo />
+    </>
+  ) }],
+});
+
+entry({
+  id: "icons",
+  page: "main",
+  title: "Icons",
+  shows: ["Icon"],
+  demos: [{ state: "default", render: () => (
+    <>
+    <p className="text-xs text-muted-foreground">{iconNames.length} icons</p>
+    <div className="grid grid-cols-6 gap-2 text-xs text-muted-foreground sm:grid-cols-8">
+      {iconNames.map((n) => (
+        <div key={n} className="flex flex-col items-center gap-1 py-2"><Icon name={n} className="text-foreground" /><span className="truncate">{n}</span></div>
+      ))}
+    </div>
+    </>
+  ) }],
+});
+
+function Gallery() {
+  return (
+    <ThemeBar themes={THEMES}>
+      {(theme, setTheme) => (
+        <RegistryPage page="main" className="mx-auto max-w-3xl space-y-8 p-8" header={
+          <div className="flex flex-wrap gap-1">
+            {THEMES.map((t) => (
+              <Button key={t} variant={t === theme ? "primary" : "default"} onClick={() => setTheme(t)}>{t}</Button>
+            ))}
+          </div>
+        } />
+      )}
+    </ThemeBar>
   );
 }
 

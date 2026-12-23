@@ -4,7 +4,17 @@ Shared React primitives for the desktop's apps (calendar, application-harness, b
 **Lucide icons only, through Iconify (bundled offline)**; one look, few variants. Source package: no build step.
 
     npm run gallery      # every component, the type scale and the icons, with a theme switcher
-    npm run gallery:check  # which exported components the gallery never draws (exits 1 while any are missing)
+    npm run gallery:check  # which exported components no registry entry shows (exits 1 while any are missing)
+
+## The gallery's registry
+Every page of the gallery is drawn from a registry (`gallery/lib/registry.tsx`): one `entry({ id, page, title, shows,
+demos })` per thing shown, where `shows` lists the exported components it draws and `demos` has one `{ state, render }`
+for each state (default, disabled, loading, error…). A page is `<RegistryPage page="main" />`, which draws its entries
+in the order they were declared; a page that draws its own frames passes `bare`, one the server render feeds data passes
+`props`. To add a component: declare an entry on the page it belongs to, with `id`, `page`, `title` and `shows` first, as
+plain literals (the check reads them without running TypeScript), and a demo per state. A demo that needs state is a
+small component of its own (`render: () => <ThingDemo />`), so it can be rendered alone. `gallery:check` holds each
+`shows` name to an exported component that the page really draws, and lists the exported components no entry shows.
 
 ## Use
 ```css

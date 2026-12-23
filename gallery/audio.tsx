@@ -1,3 +1,4 @@
+import { entry, RegistryPage } from "./lib/registry";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import "./gallery.css";
@@ -110,9 +111,15 @@ function App({ initial }: { initial?: AudioTrack[] }) {
 }
 
 // The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
-export const GalleryPage = (props: { initial?: AudioTrack[] }) => (
-  <App {...props} />
-);
+entry({
+  id: "audio",
+  page: "audio",
+  title: "Audio player",
+  shows: ["AudioPlayer", "AudioProvider", "AudioScrubber", "Button", "Icon", "NowPlayingBar", "TrackList"],
+  demos: [{ state: "default", render: (props) => <App {...props} /> }],
+});
+
+export const GalleryPage = (props: { initial?: AudioTrack[] }) => <RegistryPage page="audio" bare className="contents" props={props} />;
 /** What the server-render check passes: tracks without sound (tones are made in the browser). */
 export const ssrProps = {
   initial: ["Low tide", "Harbour lights", "Slow current", "Gulls"].map((title, i) => ({ id: `t${i}`, title, subtitle: "Demo tones", src: "", duration: 12 + 4 * i })),

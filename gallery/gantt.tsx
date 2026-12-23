@@ -1,3 +1,4 @@
+import { entry, RegistryPage } from "./lib/registry";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { addDays, startOfDay } from "date-fns";
@@ -94,7 +95,13 @@ function Demo() {
 }
 
 // The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
-export const GalleryPage = () => (
-  <Demo />
-);
+entry({
+  id: "gantt",
+  page: "gantt",
+  title: "Gantt",
+  shows: ["Gantt", "GanttLegend"],
+  demos: [{ state: "default", render: () => <Demo /> }],
+});
+
+export const GalleryPage = () => <RegistryPage page="gantt" bare className="contents" />;
 if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);

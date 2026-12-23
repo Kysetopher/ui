@@ -1,3 +1,4 @@
+import { entry, RegistryPage } from "./lib/registry";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
 import "./gallery.css";
@@ -149,92 +150,326 @@ const FIELDS = [
 ];
 const TAGS = ["Apartment", "Bakery", "Cinema", "Dentist", "Farm", "Gym", "Hotel", "Library"].map((l) => ({ value: l, label: l }));
 
-function App() {
-  const [theme, setTheme] = useState("mono");
+function PhoneinputDemo() {
   const [phone, setPhone] = useState("");
-  const [tags, setTags] = useState<string[]>(["Bakery"]);
-  const [color, setColor] = useState<string | undefined>("#3b82f6");
-  const [field, setField] = useState<string | undefined>("age");
+  return (
+    <Card title="PhoneInput"><PhoneInput value={phone} onValueChange={setPhone} /><p className="mt-2 text-xs text-muted-foreground">{phone || "(empty)"}</p></Card>
+  );
+}
+
+function DatetimepickerTimepickerYearpickerDemo() {
   const [year, setYear] = useState<number | undefined>();
   const [time, setTime] = useState<string | null>("09:30");
-  const [radio, setRadio] = useState("b");
-  const [q, setQ] = useState("");
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-6">
-      <div className="flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">Theme</span><Segmented value={theme} onChange={setTheme} options={THEMES.map((t) => ({ value: t, label: t }))} /></div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card title="PhoneInput"><PhoneInput value={phone} onValueChange={setPhone} /><p className="mt-2 text-xs text-muted-foreground">{phone || "(empty)"}</p></Card>
-        <Card title="DateTimePicker · TimePicker · YearPicker"><div className="flex gap-2"><DateTimePicker /><TimePicker value={time} onChange={setTime} /><YearPicker value={year} onChange={setYear} className="w-32" /></div></Card>
-        <Card title="TagSelect"><TagSelect options={TAGS} value={tags} onChange={setTags} /></Card>
-        <Card title="RadioGroup · RadioCard">
-          <RadioGroup value={radio} onValueChange={setRadio}>
-            <div className="flex items-center gap-2 text-sm"><RadioGroupItem id="ra" value="a" /><label htmlFor="ra">Option A</label></div>
-            <div className="flex items-center gap-2 text-sm"><RadioGroupItem id="rb" value="b" /><label htmlFor="rb">Option B</label></div>
-            <RadioCard value="c" label="Card option" description="The whole row is the target" />
-          </RadioGroup>
-        </Card>
-        <Card title="ColorPicker · FieldPicker · CopyableCell">
-          <div className="flex items-center gap-3"><ColorPicker colors={PALETTE} value={color} onChange={setColor} /><span className="text-xs text-muted-foreground">{color ?? "none"}</span><CopyableCell value="sk_live_8f3a1c" /></div>
-          <div className="mt-3"><FieldPicker fields={FIELDS} total={40} value={field} onChange={setField} tabs={[{ value: "main", label: "Main", icon: "file-text" }, { value: "solar", label: "Solar", color: "#eab308" }, { value: "contacts", label: "Contacts", color: "#3b82f6" }]} /></div>
-        </Card>
-        <Card title="ProgressBar">
-          <div className="space-y-2"><ProgressBar label="Credits" value={640} max={1000} delta="+12%" /><ProgressBar label="Storage" value={910} max={1000} delta="-3" showHandle /><ProgressBar thin value={40} max={100} /></div>
-        </Card>
-        <Card title="Chat (ChatLog · ChatMessage · ChatSuggestions · ChatChoices · ChatComposer)"><ChatDemo /></Card>
-        <Card title="DiffReview"><DiffReview files={[{ path: "/src/greet.ts", before: OLD, after: NEW }, { path: "/src/util.ts", before: "export const a = 1;", after: "export const a = 2;\nexport const b = 3;" }]} onAccept={() => {}} onReject={() => {}} onAcceptAll={() => {}} onRejectAll={() => {}} onEdit={() => {}} /></Card>
-        <Card title="PlanCard"><PlanCard title="Organise Downloads" steps={[{ id: "1", title: "Scan 214 files", status: "done", detail: "Found 12 types" }, { id: "2", title: "Create folders", status: "done" }, { id: "3", title: "Move images", status: "running" }, { id: "4", title: "Move documents", status: "pending" }, { id: "5", title: "Delete empty folders", status: "skipped" }, { id: "6", title: "Write summary", status: "failed", detail: "Permission denied: /root" }]} /></Card>
-        <Card title="PriorityBadge, PriorityMark">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">{[0, 0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} />)}</div>
-            <div className="flex flex-wrap items-center gap-2">{[0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} size="md" />)}<PriorityBadge value={0.7} size="lg" /></div>
-            <div className="flex flex-wrap items-center gap-3">{[0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} label={false} />)}{[0, 0.25, 0.5, 0.75, 1].map((v) => <PriorityMark key={v} value={v} size={14} />)}</div>
-          </div>
-        </Card>
-        <Card title="Billing: PlanBadge, CreditDonut, PaymentMethod, NoticePanel">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2"><PlanBadge plan={PLANS.steel} size="sm" /><PlanBadge plan={PLANS.silver} /><PlanBadge plan={PLANS.platinum} size="lg" meter={0.62} /></div>
-            <div className="flex items-center gap-6"><CreditDonut total={1000} segments={[{ color: PLANS.platinum.color, value: 600 }, { color: "#eab308", value: 200 }]} /><CreditDonut total={1000} size={72} strokeWidth={8} segments={[{ color: PLANS.silver.color, value: 1000 }, { color: "#eab308", value: 400 }]} /></div>
-            <PaymentMethodCard value={{ brand: "visa", last4: "4242", expMonth: 8, expYear: 2031 }} />
-            <PaymentMethodMini value={{ brand: "visa", last4: "4242", expMonth: 1, expYear: 2020 }} />
-            <NoticePanel compact title="Your last payment didn't go through" body="New searches are paused until it's paid."><div><GButton variant="primary">Pay now</GButton></div></NoticePanel>
-          </div>
-        </Card>
-        <Card title="PricingCards"><PricingCards currentId="silver" plans={[{ id: "steel", name: "Steel", style: PLANS.steel, price: "USD 29", period: "/mo", allowance: "1,000 credits a month", note: "2.9c per credit" }, { id: "silver", name: "Silver", style: PLANS.silver, price: "USD 79", period: "/mo", allowance: "3,500 credits a month", note: "2.3c per credit", highlight: true }, { id: "platinum", name: "Platinum", style: PLANS.platinum, price: "USD 199", period: "/mo", allowance: "10,000 credits a month", note: "2.0c per credit" }]} renderAction={(p, cur) => cur ? <span className="block text-center text-sm text-muted-foreground">Current plan</span> : <GButton className="w-full">Choose {p.name}</GButton>} /></Card>
-        <Card title="TopupCard and PaymentForm"><TopupCard segments={[{ color: PLANS.platinum.color, value: 500 }]} total={1000} previewColor="#eab308" rate={0.05} renderPayment={(d) => <PaymentForm submitLabel={"Pay " + d} onSubmit={async () => ({ error: "Your card was declined (demo)." })}><div className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">Your provider's card field goes here.</div></PaymentForm>}><div className="text-sm">500 of 1,000 credits left</div></TopupCard></Card>
-        <Card title="Accordion">
-          <Accordion type="single" collapsible defaultValue="a">
-            <AccordionItem value="a"><AccordionTrigger icon="file-text">First section</AccordionTrigger><AccordionContent>Content of the first section.</AccordionContent></AccordionItem>
-            <AccordionItem value="b"><AccordionTrigger>Second section</AccordionTrigger><AccordionContent>Content of the second.</AccordionContent></AccordionItem>
-          </Accordion>
-        </Card>
-        <Card title="Refs: RefChip (each kind, hover for its card) · RefText · RefRow">
-          <RefsDemo />
-        </Card>
-        <Card title="ReferenceChip · HoverCard">
-          <div className="flex items-center gap-3">
-            <ReferenceChip reference={{ title: "Guidance on discoverability", authors: "Smith, J.", year: "2025", href: "https://example.com", note: "Short summary of the finding.", tags: [{ label: "Strong", color: "var(--color-good)" }], metadata: { Type: "Report", Sample: "n=412" }, sections: [{ title: "Pain points", items: ["Slow", "Manual"] }, { title: "Targets", people: [{ name: "A. Person", role: "Head of Ops" }] }] }} />
-            <HoverCard><HoverCardTrigger asChild><button className="text-sm underline">hover me</button></HoverCardTrigger><HoverCardContent>A plain hover card.</HoverCardContent></HoverCard>
-          </div>
-        </Card>
-        <div className="h-72"><SearchCard title="Items" search={q} onSearchChange={setQ} searchPlaceholder="Filter">{Array.from({ length: 30 }, (_, i) => `Item ${i + 1}`).filter((s) => s.toLowerCase().includes(q.toLowerCase())).map((s) => <div key={s}>{s}</div>)}</SearchCard></div>
-        <div className="h-72"><ScrollableCard title="Scrollable">{Array.from({ length: 30 }, (_, i) => <p key={i}>Row {i + 1}</p>)}</ScrollableCard></div>
+    <Card title="DateTimePicker · TimePicker · YearPicker"><div className="flex gap-2"><DateTimePicker /><TimePicker value={time} onChange={setTime} /><YearPicker value={year} onChange={setYear} className="w-32" /></div></Card>
+  );
+}
+
+function TagselectDemo() {
+  const [tags, setTags] = useState<string[]>(["Bakery"]);
+  return (
+    <Card title="TagSelect"><TagSelect options={TAGS} value={tags} onChange={setTags} /></Card>
+  );
+}
+
+function RadiogroupRadiocardDemo() {
+  const [radio, setRadio] = useState("b");
+  return (
+    <Card title="RadioGroup · RadioCard">
+      <RadioGroup value={radio} onValueChange={setRadio}>
+        <div className="flex items-center gap-2 text-sm"><RadioGroupItem id="ra" value="a" /><label htmlFor="ra">Option A</label></div>
+        <div className="flex items-center gap-2 text-sm"><RadioGroupItem id="rb" value="b" /><label htmlFor="rb">Option B</label></div>
+        <RadioCard value="c" label="Card option" description="The whole row is the target" />
+      </RadioGroup>
+    </Card>
+  );
+}
+
+function ColorpickerFieldpickerCopyablecellDemo() {
+  const [color, setColor] = useState<string | undefined>("#3b82f6");
+  const [field, setField] = useState<string | undefined>("age");
+  return (
+    <Card title="ColorPicker · FieldPicker · CopyableCell">
+      <div className="flex items-center gap-3"><ColorPicker colors={PALETTE} value={color} onChange={setColor} /><span className="text-xs text-muted-foreground">{color ?? "none"}</span><CopyableCell value="sk_live_8f3a1c" /></div>
+      <div className="mt-3"><FieldPicker fields={FIELDS} total={40} value={field} onChange={setField} tabs={[{ value: "main", label: "Main", icon: "file-text" }, { value: "solar", label: "Solar", color: "#eab308" }, { value: "contacts", label: "Contacts", color: "#3b82f6" }]} /></div>
+    </Card>
+  );
+}
+
+function BillingPlanbadgeCreditdonutPaymentmetDemo() {
+  const [color, setColor] = useState<string | undefined>("#3b82f6");
+  return (
+    <Card title="Billing: PlanBadge, CreditDonut, PaymentMethod, NoticePanel">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2"><PlanBadge plan={PLANS.steel} size="sm" /><PlanBadge plan={PLANS.silver} /><PlanBadge plan={PLANS.platinum} size="lg" meter={0.62} /></div>
+        <div className="flex items-center gap-6"><CreditDonut total={1000} segments={[{ color: PLANS.platinum.color, value: 600 }, { color: "#eab308", value: 200 }]} /><CreditDonut total={1000} size={72} strokeWidth={8} segments={[{ color: PLANS.silver.color, value: 1000 }, { color: "#eab308", value: 400 }]} /></div>
+        <PaymentMethodCard value={{ brand: "visa", last4: "4242", expMonth: 8, expYear: 2031 }} />
+        <PaymentMethodMini value={{ brand: "visa", last4: "4242", expMonth: 1, expYear: 2020 }} />
+        <NoticePanel compact title="Your last payment didn't go through" body="New searches are paused until it's paid."><div><GButton variant="primary">Pay now</GButton></div></NoticePanel>
       </div>
-      <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Table, stat, sheet, choice</h2>
-      <Lifted />
-      <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Menus, links, toast positions, tree</h2>
-      <ToastProvider><MoreLifted /></ToastProvider>
-      <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">StepFlow (tabbed questionnaire)</h2>
-      <StepFlowDemo />
-      <h2 className="pt-4 text-xs uppercase tracking-wide text-muted-foreground">Splash ({SPLASHES.length})</h2>
+    </Card>
+  );
+}
+
+function TopupcardAndPaymentformDemo() {
+  const [color, setColor] = useState<string | undefined>("#3b82f6");
+  const [field, setField] = useState<string | undefined>("age");
+  return (
+    <Card title="TopupCard and PaymentForm"><TopupCard segments={[{ color: PLANS.platinum.color, value: 500 }]} total={1000} previewColor="#eab308" rate={0.05} renderPayment={(d) => <PaymentForm submitLabel={"Pay " + d} onSubmit={async () => ({ error: "Your card was declined (demo)." })}><div className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">Your provider's card field goes here.</div></PaymentForm>}><div className="text-sm">500 of 1,000 credits left</div></TopupCard></Card>
+  );
+}
+
+function ReferencechipHovercardDemo() {
+  const [tags, setTags] = useState<string[]>(["Bakery"]);
+  const [color, setColor] = useState<string | undefined>("#3b82f6");
+  const [year, setYear] = useState<number | undefined>();
+  return (
+    <Card title="ReferenceChip · HoverCard">
+      <div className="flex items-center gap-3">
+        <ReferenceChip reference={{ title: "Guidance on discoverability", authors: "Smith, J.", year: "2025", href: "https://example.com", note: "Short summary of the finding.", tags: [{ label: "Strong", color: "var(--color-good)" }], metadata: { Type: "Report", Sample: "n=412" }, sections: [{ title: "Pain points", items: ["Slow", "Manual"] }, { title: "Targets", people: [{ name: "A. Person", role: "Head of Ops" }] }] }} />
+        <HoverCard><HoverCardTrigger asChild><button className="text-sm underline">hover me</button></HoverCardTrigger><HoverCardContent>A plain hover card.</HoverCardContent></HoverCard>
+      </div>
+    </Card>
+  );
+}
+
+function SearchcardDemo() {
+  const [q, setQ] = useState("");
+  return (
+    <div className="h-72"><SearchCard title="Items" search={q} onSearchChange={setQ} searchPlaceholder="Filter">{Array.from({ length: 30 }, (_, i) => `Item ${i + 1}`).filter((s) => s.toLowerCase().includes(q.toLowerCase())).map((s) => <div key={s}>{s}</div>)}</SearchCard></div>
+  );
+}
+
+entry({
+  id: "phoneinput",
+  page: "more",
+  title: "PhoneInput",
+  shows: ["Card", "PhoneInput"],
+  demos: [{ state: "default", render: () => <PhoneinputDemo /> }],
+});
+
+entry({
+  id: "datetimepicker-timepicker-yearpicker",
+  page: "more",
+  title: "DateTimePicker \u00b7 TimePicker \u00b7 YearPicker",
+  shows: ["Card", "DateTimePicker", "TimePicker", "YearPicker"],
+  demos: [{ state: "default", render: () => <DatetimepickerTimepickerYearpickerDemo /> }],
+});
+
+entry({
+  id: "tagselect",
+  page: "more",
+  title: "TagSelect",
+  shows: ["Card", "TagSelect"],
+  demos: [{ state: "default", render: () => <TagselectDemo /> }],
+});
+
+entry({
+  id: "radiogroup-radiocard",
+  page: "more",
+  title: "RadioGroup \u00b7 RadioCard",
+  shows: ["Card", "RadioCard", "RadioGroup", "RadioGroupItem"],
+  demos: [{ state: "default", render: () => <RadiogroupRadiocardDemo /> }],
+});
+
+entry({
+  id: "colorpicker-fieldpicker-copyablecell",
+  page: "more",
+  title: "ColorPicker \u00b7 FieldPicker \u00b7 CopyableCell",
+  shows: ["Card", "ColorPicker", "CopyableCell", "FieldPicker"],
+  demos: [{ state: "default", render: () => <ColorpickerFieldpickerCopyablecellDemo /> }],
+});
+
+entry({
+  id: "progressbar",
+  page: "more",
+  title: "ProgressBar",
+  shows: ["Card", "ProgressBar"],
+  demos: [{ state: "default", render: () => (
+      <Card title="ProgressBar">
+        <div className="space-y-2"><ProgressBar label="Credits" value={640} max={1000} delta="+12%" /><ProgressBar label="Storage" value={910} max={1000} delta="-3" showHandle /><ProgressBar thin value={40} max={100} /></div>
+      </Card>
+    ) }],
+});
+
+entry({
+  id: "chat-chatlog-chatmessage-chatsuggestions",
+  page: "more",
+  title: "Chat (ChatLog \u00b7 ChatMessage \u00b7 ChatSuggestions \u00b7 ChatChoices \u00b7 ChatComposer)",
+  shows: ["Card", "ChatChoices", "ChatComposer", "ChatLog", "ChatMessage", "ChatSuggestions", "ChatThinking"],
+  demos: [{ state: "default", render: () => (
+      <Card title="Chat (ChatLog · ChatMessage · ChatSuggestions · ChatChoices · ChatComposer)"><ChatDemo /></Card>
+    ) }],
+});
+
+entry({
+  id: "diffreview",
+  page: "more",
+  title: "DiffReview",
+  shows: ["Card", "DiffReview"],
+  demos: [{ state: "default", render: () => (
+      <Card title="DiffReview"><DiffReview files={[{ path: "/src/greet.ts", before: OLD, after: NEW }, { path: "/src/util.ts", before: "export const a = 1;", after: "export const a = 2;\nexport const b = 3;" }]} onAccept={() => {}} onReject={() => {}} onAcceptAll={() => {}} onRejectAll={() => {}} onEdit={() => {}} /></Card>
+    ) }],
+});
+
+entry({
+  id: "plancard",
+  page: "more",
+  title: "PlanCard",
+  shows: ["Card", "PlanCard"],
+  demos: [{ state: "default", render: () => (
+      <Card title="PlanCard"><PlanCard title="Organise Downloads" steps={[{ id: "1", title: "Scan 214 files", status: "done", detail: "Found 12 types" }, { id: "2", title: "Create folders", status: "done" }, { id: "3", title: "Move images", status: "running" }, { id: "4", title: "Move documents", status: "pending" }, { id: "5", title: "Delete empty folders", status: "skipped" }, { id: "6", title: "Write summary", status: "failed", detail: "Permission denied: /root" }]} /></Card>
+    ) }],
+});
+
+entry({
+  id: "prioritybadge-prioritymark",
+  page: "more",
+  title: "PriorityBadge, PriorityMark",
+  shows: ["Card", "PriorityBadge", "PriorityMark"],
+  demos: [{ state: "default", render: () => (
+      <Card title="PriorityBadge, PriorityMark">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">{[0, 0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} />)}</div>
+          <div className="flex flex-wrap items-center gap-2">{[0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} size="md" />)}<PriorityBadge value={0.7} size="lg" /></div>
+          <div className="flex flex-wrap items-center gap-3">{[0.25, 0.5, 0.75, 1].map((v) => <PriorityBadge key={v} value={v} label={false} />)}{[0, 0.25, 0.5, 0.75, 1].map((v) => <PriorityMark key={v} value={v} size={14} />)}</div>
+        </div>
+      </Card>
+    ) }],
+});
+
+entry({
+  id: "billing-planbadge-creditdonut-paymentmet",
+  page: "more",
+  title: "Billing: PlanBadge, CreditDonut, PaymentMethod, NoticePanel",
+  shows: ["Card", "CreditDonut", "NoticePanel", "PaymentMethodCard", "PaymentMethodMini", "PlanBadge"],
+  demos: [{ state: "default", render: () => <BillingPlanbadgeCreditdonutPaymentmetDemo /> }],
+});
+
+entry({
+  id: "pricingcards",
+  page: "more",
+  title: "PricingCards",
+  shows: ["Card", "PricingCards"],
+  demos: [{ state: "default", render: () => (
+      <Card title="PricingCards"><PricingCards currentId="silver" plans={[{ id: "steel", name: "Steel", style: PLANS.steel, price: "USD 29", period: "/mo", allowance: "1,000 credits a month", note: "2.9c per credit" }, { id: "silver", name: "Silver", style: PLANS.silver, price: "USD 79", period: "/mo", allowance: "3,500 credits a month", note: "2.3c per credit", highlight: true }, { id: "platinum", name: "Platinum", style: PLANS.platinum, price: "USD 199", period: "/mo", allowance: "10,000 credits a month", note: "2.0c per credit" }]} renderAction={(p, cur) => cur ? <span className="block text-center text-sm text-muted-foreground">Current plan</span> : <GButton className="w-full">Choose {p.name}</GButton>} /></Card>
+    ) }],
+});
+
+entry({
+  id: "topupcard-and-paymentform",
+  page: "more",
+  title: "TopupCard and PaymentForm",
+  shows: ["Card", "PaymentForm", "TopupCard"],
+  demos: [{ state: "default", render: () => <TopupcardAndPaymentformDemo /> }],
+});
+
+entry({
+  id: "accordion",
+  page: "more",
+  title: "Accordion",
+  shows: ["Accordion", "AccordionContent", "AccordionItem", "AccordionTrigger", "Card"],
+  demos: [{ state: "default", render: () => (
+      <Card title="Accordion">
+        <Accordion type="single" collapsible defaultValue="a">
+          <AccordionItem value="a"><AccordionTrigger icon="file-text">First section</AccordionTrigger><AccordionContent>Content of the first section.</AccordionContent></AccordionItem>
+          <AccordionItem value="b"><AccordionTrigger>Second section</AccordionTrigger><AccordionContent>Content of the second.</AccordionContent></AccordionItem>
+        </Accordion>
+      </Card>
+    ) }],
+});
+
+entry({
+  id: "refs-refchip-each-kind-hover-for-its-car",
+  page: "more",
+  title: "Refs: RefChip (each kind, hover for its card) \u00b7 RefText \u00b7 RefRow",
+  shows: ["Card", "ModelRow", "RefChip", "RefRow", "RefText"],
+  demos: [{ state: "default", render: () => (
+      <Card title="Refs: RefChip (each kind, hover for its card) · RefText · RefRow">
+        <RefsDemo />
+      </Card>
+    ) }],
+});
+
+entry({
+  id: "referencechip-hovercard",
+  page: "more",
+  title: "ReferenceChip \u00b7 HoverCard",
+  shows: ["Card", "HoverCard", "HoverCardContent", "HoverCardTrigger", "ReferenceChip"],
+  demos: [{ state: "default", render: () => <ReferencechipHovercardDemo /> }],
+});
+
+entry({
+  id: "searchcard",
+  page: "more",
+  title: "Items (SearchCard / ScrollableCard)",
+  shows: ["SearchCard"],
+  demos: [{ state: "default", render: () => <SearchcardDemo /> }],
+});
+
+entry({
+  id: "scrollablecard",
+  page: "more",
+  title: "Scrollable",
+  shows: ["ScrollableCard"],
+  demos: [{ state: "default", render: () => (
+      <div className="h-72"><ScrollableCard title="Scrollable">{Array.from({ length: 30 }, (_, i) => <p key={i}>Row {i + 1}</p>)}</ScrollableCard></div>
+    ) }],
+});
+
+entry({
+  id: "table-stat-sheet-choice",
+  page: "more:sections",
+  title: "Table, stat, sheet, choice",
+  shows: ["Choice", "DataTable", "EmptyState", "ScoreMeter", "Sheet", "SheetContent", "SheetHeader", "SheetTitle", "SheetTrigger", "Stat"],
+  demos: [{ state: "default", render: () => <Lifted /> }],
+});
+
+entry({
+  id: "menus-links-toast-positions-tree",
+  page: "more:sections",
+  title: "Menus, links, toast positions, tree",
+  shows: ["BannerHeader", "ContextMenu", "IconListItem", "LogoLinkCard", "NavigationMenu", "NavigationMenuContent", "NavigationMenuItem", "NavigationMenuLink", "NavigationMenuList", "NavigationMenuTrigger", "SocialLinks", "ToastProvider", "Tree", "YouTubeEmbed"],
+  demos: [{ state: "default", render: () => <ToastProvider><MoreLifted /></ToastProvider> }],
+});
+
+entry({
+  id: "stepflow",
+  page: "more:sections",
+  title: "StepFlow (tabbed questionnaire)",
+  shows: ["Field", "Input", "StepFlow"],
+  demos: [{ state: "default", render: () => <StepFlowDemo /> }],
+});
+
+entry({
+  id: "splash",
+  page: "more:sections",
+  title: "Splash",
+  shows: ["Splash"],
+  demos: [{ state: "default", render: () => (
+    <>
+      <p className="text-xs text-muted-foreground">{SPLASHES.length} splashes</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SPLASHES.map((s) => (
           <div key={s.id} className="space-y-1"><div className="relative h-36 overflow-hidden border border-border"><Splash name={s.id} /></div><div className="text-xs text-muted-foreground">{s.label}</div></div>
         ))}
       </div>
+    </>
+  ) }],
+});
+
+function App() {
+  const [theme, setTheme] = useState("mono");
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  return (
+    <div className="mx-auto max-w-6xl space-y-4 p-6">
+      <div className="flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">Theme</span><Segmented value={theme} onChange={setTheme} options={THEMES.map((t) => ({ value: t, label: t }))} /></div>
+      <RegistryPage page="more" bare className="grid gap-4 md:grid-cols-2" />
+      <RegistryPage page="more:sections" className="space-y-4" />
     </div>
   );
 }
+
 // The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
 export const GalleryPage = () => (
   <App />

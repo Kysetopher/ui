@@ -1,3 +1,4 @@
+import { entry, RegistryPage } from "./lib/registry";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import "./gallery.css";
@@ -242,5 +243,13 @@ function App() {
 }
 
 // The page, exported so the server-render check (scripts/check-ssr.mjs) can render it outside a browser.
-export const GalleryPage = () => <App />;
+entry({
+  id: "agent",
+  page: "agent",
+  title: "Agent cards, chat and approvals",
+  shows: ["AgentCards", "ChatLog", "ChatMessage", "Markdown"],
+  demos: [{ state: "default", render: () => <App /> }],
+});
+
+export const GalleryPage = () => <RegistryPage page="agent" bare className="contents" />;
 if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);
