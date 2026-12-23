@@ -16,6 +16,7 @@ import { modelFromSurface, modelLabel, modelWhere, type ModelData } from "../pri
 import { sessionLabel, sessionWhere, type SessionData } from "../primitives/display/session-data";
 import { modelName } from "../primitives/display/task-data";
 import type { MessageData } from "../primitives/display/message-data";
+import { videoContents, videoFormat, type VideoData } from "../primitives/display/video-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
 import { versionReference, type BuildVersion } from "../widgets/cards/version-chip";
 import type { ReferenceRecord } from "../widgets/cards/reference-chip";
@@ -365,10 +366,45 @@ const message: KindDef<MessageData> = {
 };
 
 // kinds with no views of their own yet: an icon, the title, and the id on hover
+const RENDER_TONE: Record<string, StatusDotTone> = { running: "warn", done: "good", failed: "bad" };
+
+/** A Studio project (`studio` command): `video:<id>`. One edit of a song: its format, the song, its clips; a render
+ *  going on shows as a dot. Opens in Studio at that project; in a terminal, `studio show <id>`. */
+const video: KindDef<VideoData> = {
+  kind: "video",
+  noun: "video",
+  icon: "film",
+  data: (ref) => (ref.data && typeof (ref.data as Partial<VideoData>).title === "string" ? ({ id: ref.id, ...(ref.data as Partial<VideoData>) } as VideoData) : null),
+  tip: (v, ref) => {
+    if (!v) return { ...plain(ref, "video"), icon: "film" };
+    const r = v.render;
+    return {
+      title: v.title,
+      authors: [videoFormat(v), videoContents(v)].filter(Boolean).join(" · ") || "video",
+      icon: "film",
+      metadata: meta({
+        Video: v.id,
+        Length: v.beats ? `${Math.round(v.beats)} beats` : null,
+        Tracks: v.tracks != null && String(v.tracks),
+        Notes: v.notes ? `${v.notes} open` : null,
+        Render: r && (r.status === "running" && r.progress != null ? `running ${Math.round(r.progress * 100)}%` : r.status),
+        Changed: v.updated && new Date(v.updated).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+      }),
+    };
+  },
+  chip: ({ data: v, value }) => (
+    <>
+      {v?.render && RENDER_TONE[v.render.status] ? <StatusDot tone={RENDER_TONE[v.render.status]} label={`render ${v.render.status}`} pulse={v.render.status === "running"} /> : <Icon name="film" size="sm" />}
+      <Title>{v?.title ?? value.title ?? value.id}</Title>
+      {v?.aspect && <span className="shrink-0 text-muted-foreground">{v.aspect}</span>}
+    </>
+  ),
+};
+
 const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
 
 const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
-  [task, project, event, model, commit, generation, build, file, media, service, session, message].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session, message, video].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
 );
 
 /** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */

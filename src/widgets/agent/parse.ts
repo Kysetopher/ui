@@ -130,6 +130,9 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
         && optStr(w.resets) && optStr(w.unit))) ? "surfaces"
     : !(c.pick === undefined || (isObj(c.pick) && (c.pick.surface === null || str(c.pick.surface)) && str(c.pick.why))) ? "pick"
     : !(c.task === undefined || (isObj(c.task) && str(c.task.id))) ? "task" : "",
+  videos: (c) =>
+    !Array.isArray(c.videos) || c.videos.length > 500 || !c.videos.every((v) => isObj(v) && str(v.id) && str(v.title) && optStr(v.aspect) && optStr(v.song) && optStr(v.updated)
+        && [v.width, v.height, v.fps, v.beats, v.tracks, v.clips, v.notes].every((n) => n === undefined || bytes(n))) ? "videos" : "",
   sessions: (c) =>
     !optStr(c.at) ? "at"
     : !Array.isArray(c.sessions) || c.sessions.length > 200 || !c.sessions.every((s) => isObj(s) && str(s.id) && optStr(s.title) && optStr(s.task) && optStr(s.model) && optStr(s.account) && optStr(s.surface)

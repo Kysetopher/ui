@@ -140,6 +140,10 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { id: "9aff740a", text: "Please look at the failing eval after your turn", from: "claude", to: "thread:alpha", state: "queued", note: "thread:alpha is mid-turn: typed in when its turn ends" },
     { id: "d652441a", text: "Also check the logs", from: "owner", to: "task:adbd04ca", state: "held", note: "no live session is on the task" },
   ] },
+  { kind: "videos", id: "vd-1", videos: [
+    { id: "night-drive-short", title: "Night Drive — Short (9:16)", width: 1080, height: 1920, fps: 30, aspect: "9:16", song: "Night Drive", beats: 118, tracks: 1, clips: 45, notes: 1, updated: new Date(Date.now() - 3_600_000).toISOString(), render: { status: "running", progress: 0.4 } },
+    { id: "night-drive", title: "Night Drive — full video", width: 1920, height: 1080, fps: 30, aspect: "16:9", song: "Night Drive", beats: 540, tracks: 5, clips: 18, updated: new Date(Date.now() - 86_400_000).toISOString() },
+  ] },
   { kind: "messages", id: "build-ms-1", messages: [
     { id: "9aff740a", text: "Please look at the failing eval after your turn", from: "claude", to: "thread:alpha", state: "queued", at: new Date().toISOString(), note: "thread:alpha is mid-turn: typed in when its turn ends" },
     { id: "d652441a", text: "Also check the logs", from: "owner", to: "task:5a1fb228", state: "held", at: new Date().toISOString(), note: "no live session is on the task" },

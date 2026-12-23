@@ -36,3 +36,7 @@ test("a file's path is its id", () => {
   assert.equal(refText({ kind: "file", id: "~/Pictures/shot.png", title: "shot.png" }), 'file:~/Pictures/shot.png "shot.png"');
   assert.deepEqual(parseRefs("see file:/home/alex/x.png."), [{ kind: "file", id: "/home/alex/x.png" }]);
 });
+
+test("a Studio project: video:<id> with hyphens", () => {
+  assert.deepEqual(parseRefs('the cut is video:dream-thief-short "Dream Thief — Short" now'), [{ kind: "video", id: "dream-thief-short", title: "Dream Thief — Short" }]);
+});

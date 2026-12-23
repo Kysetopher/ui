@@ -23,12 +23,13 @@ import { UsageRing } from "../../primitives/display/model-chip";
 import { modelFromSurface, modelRef } from "../../primitives/display/model-data";
 import { dragRefProps } from "../../lib/drag-ref";
 import { RefChip } from "../../refs/ref-chip";
+import { videoContents, videoRef } from "../../primitives/display/video-data";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -1072,6 +1073,25 @@ export function MessagesCardView({ card: c, onAction, className }: CardProps<Mes
   );
 }
 
+/** Studio's projects: a video chip a row (format and render dot; hover: song, clips, notes; click: open it in Studio),
+ *  then the song and how many clips. */
+export function VideosCardView({ card: c, className }: CardProps<VideosCard>) {
+  if (!c.videos.length) return <Line icon="film" muted>Studio has no projects.</Line>;
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="film" aside={<span>{c.videos.length}</span>}><span className="font-medium">Studio projects</span></Line>
+      <ul className="pl-6">
+        {c.videos.map((v) => (
+          <li key={v.id} className="flex min-w-0 items-center gap-2 text-sm leading-relaxed">
+            <RefChip value={videoRef(v)} />
+            <span className="min-w-0 truncate text-xs text-muted-foreground">{videoContents(v)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** A task handed to a model or account: the task (opens in the planner), where it went and how, its conversation. */
 export function HandoffCardView({ card: c, onAction, className }: CardProps<HandoffCard>) {
   const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
@@ -1647,6 +1667,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "usage": return <UsageCardView card={card} className={className} />;
     case "sessions": return <SessionsCardView card={card} onAction={onAction} className={className} />;
     case "messages": return <MessagesCardView card={card} onAction={onAction} className={className} />;
+    case "videos": return <VideosCardView card={card} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;

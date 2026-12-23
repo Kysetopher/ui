@@ -3,6 +3,7 @@
 // agent's tools (agentd's answers), not from the model's words: a figure on a card should be data, never a guess.
 // Plain module (types + data): safe on a server and in Node (parse.ts is tested there).
 import type { SessionData } from "../../primitives/display/session-data";
+import type { VideoData } from "../../primitives/display/video-data";
 import type { TaskRun } from "../../primitives/display/task-data";
 import type { TaskStatus } from "../../primitives/display/task-status";
 
@@ -654,7 +655,15 @@ export type MessagesCard = {
   }[];
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** Studio's projects (the studio command): a row each, a video ref (format, song, clips; hover for more, click to open
+ *  it in Studio). */
+export type VideosCard = {
+  kind: "videos";
+  id: string;
+  videos: VideoData[];
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | VideosCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -682,6 +691,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   usage: "what each model and account has left: a ring per window, when it resets; which one a task should go to",
   handoff: "a task handed to a model or account: the task, where it went, how, and its conversation",
   messages: "the messages waiting for a task or session: a row each (where it goes, why it waits) with Cancel, which asks for the owner's OK",
+  videos: "Studio's video projects: a row each (format, song, clips, open notes); hover for more, click to open it in Studio",
   sessions: "the agent conversations going on now: a row each (state, title, model, account, its task); hover for its latest steps, click to open",
   drives: "the drives: partition bars, each partition's label, filesystem, size, usage and mount point; health",
   updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",
