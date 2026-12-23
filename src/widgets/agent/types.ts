@@ -2,6 +2,7 @@
 // <AgentCards> draws them and reports what the user pressed through one `onAction`. Most cards come straight from the
 // agent's tools (agentd's answers), not from the model's words: a figure on a card should be data, never a guess.
 // Plain module (types + data): safe on a server and in Node (parse.ts is tested there).
+import type { SessionData } from "../../primitives/display/session-data";
 import type { TaskRun } from "../../primitives/display/task-data";
 import type { TaskStatus } from "../../primitives/display/task-status";
 
@@ -622,7 +623,17 @@ export type HandoffCard = {
   wouldGo?: boolean;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** The conversations agents are having now (the sessions command): one row each, with its state, model and account, the
+ *  task it is on; each row is a session ref (hover for its latest steps, click to open it). */
+export type SessionsCard = {
+  kind: "sessions";
+  id: string;
+  sessions: SessionData[];
+  /** ISO: when it was read. */
+  at?: string;
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -649,6 +660,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   quote: "text read off the screen or heard, quoted, with Copy",
   usage: "what each model and account has left: a ring per window, when it resets; which one a task should go to",
   handoff: "a task handed to a model or account: the task, where it went, how, and its conversation",
+  sessions: "the agent conversations going on now: a row each (state, title, model, account, its task); hover for its latest steps, click to open",
   drives: "the drives: partition bars, each partition's label, filesystem, size, usage and mount point; health",
   updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",
   generations: "the kept system versions: date, version, the tasks each was built for, Roll back",

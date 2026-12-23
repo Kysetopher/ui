@@ -22,12 +22,13 @@ import { EventItem } from "../../primitives/display/event-item";
 import { UsageRing } from "../../primitives/display/model-chip";
 import { modelFromSurface, modelRef } from "../../primitives/display/model-data";
 import { dragRefProps } from "../../lib/drag-ref";
+import { RefChip } from "../../refs/ref-chip";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -999,6 +1000,30 @@ const HOW: Record<string, string> = {
   none: "not delivered",
 };
 
+/** The conversations going on now: a session chip a row (state, title, model; hover: latest steps; click: open), the
+ *  account and how long ago, and the task it is on as a chip. */
+export function SessionsCardView({ card: c, className }: CardProps<SessionsCard>) {
+  const ago = (iso?: string | null) => {
+    const s = iso ? (Date.now() - new Date(iso).getTime()) / 1000 : NaN;
+    return Number.isNaN(s) ? "" : s < 90 ? `${Math.max(0, Math.round(s))}s` : s < 5400 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
+  };
+  if (!c.sessions.length) return <Line icon="message-square" muted>No agent sessions are active.</Line>;
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="message-square" aside={<span>{c.sessions.length}</span>}><span className="font-medium">Agent sessions</span></Line>
+      <ul className="pl-6">
+        {c.sessions.map((s) => (
+          <li key={s.id} className="flex min-w-0 items-center gap-2 text-sm leading-relaxed">
+            <RefChip value={{ kind: "session", id: s.id, title: s.title ?? undefined, data: s }} />
+            <span className="shrink-0 text-xs text-muted-foreground">{[s.account, ago(s.lastAt)].filter(Boolean).join(" · ")}</span>
+            {s.task && <RefChip value={{ kind: "task", id: s.task }} />}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** A task handed to a model or account: the task (opens in the planner), where it went and how, its conversation. */
 export function HandoffCardView({ card: c, onAction, className }: CardProps<HandoffCard>) {
   const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
@@ -1572,6 +1597,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "media": return <MediaCardView card={card} onAction={onAction} className={className} />;
     case "quote": return <QuoteCardView card={card} className={className} />;
     case "usage": return <UsageCardView card={card} className={className} />;
+    case "sessions": return <SessionsCardView card={card} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;

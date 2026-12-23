@@ -133,6 +133,10 @@ export const SAMPLE_CARDS: AgentCard[] = [
       { surface: "claude:desktop:Kyser", kind: "claude", account: "Kyser", available: true, windows: [{ window: "5-hour", pct: 6 }, { window: "week", pct: 1 }] },
       { surface: "claude:desktop:NoCap", kind: "claude", account: "NoCap", available: true, windows: [{ window: "5-hour", pct: 35 }, { window: "week", pct: 87 }] },
     ] },
+  { kind: "sessions", id: "ss-now", at: new Date().toISOString(), sessions: [
+    { id: "2af9c9ac", title: "what are your capabilities?", surface: "assistant", model: "qwen3:8b", state: "working", lastAt: new Date().toISOString() },
+    { id: "a98684f3-4734-4fc0-8850-8c92290159f0", title: "Session refs look up and open", surface: "app", model: "claude-sonnet-5-5", account: "Kyser", state: "waiting", task: "adbd04ca", lastAt: new Date(Date.now() - 600_000).toISOString() },
+  ] },
   { kind: "action", id: "ac-handoff", label: "Handing off a task", doneLabel: "Handed off to Claude Kyser", state: "done", tool: "handoff",
     args: ["83103508"], ms: 1400,
     card: { kind: "handoff", id: "ac-handoff-h", task: { id: "83103508", title: "Theme, window, media, usage and handoff cards" }, surface: "claude:cli:kyser", how: "thread", why: "has room", tokens: 239146 } },

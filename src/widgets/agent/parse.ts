@@ -130,6 +130,10 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
         && optStr(w.resets) && optStr(w.unit))) ? "surfaces"
     : !(c.pick === undefined || (isObj(c.pick) && (c.pick.surface === null || str(c.pick.surface)) && str(c.pick.why))) ? "pick"
     : !(c.task === undefined || (isObj(c.task) && str(c.task.id))) ? "task" : "",
+  sessions: (c) =>
+    !optStr(c.at) ? "at"
+    : !Array.isArray(c.sessions) || c.sessions.length > 200 || !c.sessions.every((s) => isObj(s) && str(s.id) && optStr(s.title) && optStr(s.task) && optStr(s.model) && optStr(s.account) && optStr(s.surface)
+        && (s.state === undefined || oneOf(s.state, "working", "waiting", "idle")) && optStr(s.since) && optStr(s.lastAt)) ? "sessions" : "",
   handoff: (c) =>
     !isObj(c.task) || !str(c.task.id) ? "task" : !(c.surface === null || str(c.surface)) ? "surface"
     : !optStr(c.how) || !optStr(c.why) || !optStr(c.conversation) ? "how/why/conversation" : "",
