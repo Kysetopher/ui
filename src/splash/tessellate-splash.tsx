@@ -256,18 +256,21 @@ export function TessellateSplash({ color = "#38bdf8" }: { color?: string }) {
         ctx.save();
         ctx.translate(-ox, -oy);
         for (const hx of hexes) {
-          // decide this hexagon's layout from the structure field (with a hold, so it doesn't flicker)
-          const u = structure((hx.x + 0 * ox) / ref, hx.y / ref, t, hash(hx.id));
-          const level = Math.floor(u * LEVELS);
-          if (level !== hx.layout >> 3 && time - hx.t0 > HOLD_S) {
-            hx.prev = hx.layout;
-            hx.n += 1;
-            hx.layout = level * 8 + Math.floor(hash(hx.id, hx.n) * 6);
-            hx.t0 = time;
-          }
-          const k = smooth(0, 1, (time - hx.t0) / TRANSITION_S);
-          if (k < 1) drawLayout(hx, hx.prev, 1 - k, 1, t, 0, 0);
-          drawLayout(hx, hx.layout, k < 1 ? k : 1, 0.8 + 0.2 * k, t, 0, 0);
+          // This hexagon's layout comes from the structure field, held for HOLD_S (each hexagon on its own beat).
+          // A pure function of time (no state kept between frames), so the same moment always draws the same picture.
+          const phase = hash(hx.id) * HOLD_S;
+          const epoch = Math.floor((time + phase) / HOLD_S);
+          const epochStart = epoch * HOLD_S - phase;
+          const layoutAtEpoch = (ep: number) => {
+            const tEp = (ep * HOLD_S - phase) * FIELD_SPEED * 3;
+            const lvl = Math.floor(structure(hx.x / ref, hx.y / ref, tEp, hash(hx.id)) * LEVELS);
+            return lvl * 8 + Math.floor(hash(hx.id, lvl) * 6);
+          };
+          const layout = layoutAtEpoch(epoch);
+          const prev = layoutAtEpoch(epoch - 1);
+          const k = layout === prev ? 1 : smooth(0, 1, (time - epochStart) / TRANSITION_S);
+          if (k < 1) drawLayout(hx, prev, 1 - k, 1, t, 0, 0);
+          drawLayout(hx, layout, k < 1 ? k : 1, 0.8 + 0.2 * k, t, 0, 0);
         }
         ctx.restore();
       },
