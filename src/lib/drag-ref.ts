@@ -26,7 +26,7 @@ export const REF_MIME = "application/x-ui-ref+json";
 
 /** The kinds the text form is parsed for (so `https://…` or `note: …` in a paste aren't read as refs). Add yours
  * with `registerRefKind`. */
-const KINDS = new Set(["task", "event", "project", "model", "session", "build", "commit", "generation", "file", "media", "service"]);
+const KINDS = new Set(["task", "event", "project", "model", "session", "build", "commit", "generation", "file", "media", "service", "message"]);
 
 export function registerRefKind(kind: string) {
   if (!/^[a-z][a-z0-9-]*$/.test(kind)) throw new Error(`A ref kind is a lower-case word: ${kind}`);

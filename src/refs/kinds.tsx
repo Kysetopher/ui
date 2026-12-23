@@ -15,6 +15,7 @@ import { ModelChip, ModelRow, windowText } from "../primitives/display/model-chi
 import { modelFromSurface, modelLabel, modelWhere, type ModelData } from "../primitives/display/model-data";
 import { sessionLabel, sessionWhere, type SessionData } from "../primitives/display/session-data";
 import { modelName } from "../primitives/display/task-data";
+import type { MessageData } from "../primitives/display/message-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
 import { versionReference, type BuildVersion } from "../widgets/cards/version-chip";
 import type { ReferenceRecord } from "../widgets/cards/reference-chip";
@@ -63,7 +64,7 @@ const task: KindDef<TaskItemData> = {
       authors: [taskStatusLabel(status, t.statusDetail), due?.text, t.assignee && `for ${t.assignee}`].filter(Boolean).join(" · "),
       icon: "circle",
       note: t.detail ?? undefined,
-      metadata: meta({ Task: short(t.id), Priority: (t.priority ?? 0) > 0 && priorityText(t.priority!), "On it": t.run && taskRunText(t.run) }),
+      metadata: meta({ Task: short(t.id), Priority: (t.priority ?? 0) > 0 && priorityText(t.priority!), "On it": t.run && taskRunText(t.run), Messages: t.messages ? `${t.messages} waiting` : null }),
     };
   },
   chip: ({ data: t, value }) => (
@@ -321,7 +322,7 @@ const session: KindDef<SessionData> = {
       title: sessionLabel(x),
       authors: [modelName(x.model), x.account, sessionWhere(x), x.state].filter(Boolean).join(" · ") || "session",
       icon: "message-square",
-      metadata: meta({ Session: short(x.id), Task: x.task && short(x.task), Since: x.since && new Date(x.since).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), Tokens: x.tokens ? `${Math.round(x.tokens / 1000)}k` : null }),
+      metadata: meta({ Session: short(x.id), Task: x.task && short(x.task), Since: x.since && new Date(x.since).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), Tokens: x.tokens ? `${Math.round(x.tokens / 1000)}k` : null, Messages: x.waiting ? `${x.waiting} waiting` : null }),
       sections: x.activity?.length ? [{ title: "Latest", text: x.activity.slice(-3).map((a) => a.text).join(" · ") }] : undefined,
     };
   },
@@ -330,6 +331,35 @@ const session: KindDef<SessionData> = {
       {x?.state ? <StatusDot tone={SESSION_TONE[x.state] ?? "neutral"} label={x.state} pulse={x.state === "working"} /> : <Icon name="message-square" size="sm" />}
       <Title>{x ? sessionLabel(x) : (value.title ?? short(value.id))}</Title>
       {x?.model && x.title && <span className="shrink-0 text-muted-foreground">{modelName(x.model)}</span>}
+      {!!x?.waiting && <span className="shrink-0 text-muted-foreground">{x.waiting} waiting</span>}
+    </>
+  ),
+};
+
+const MESSAGE_TONE: Record<string, StatusDotTone> = { queued: "warn", held: "warn", delivered: "good", failed: "bad" };
+
+/** A message in the inbox (`message` command): `message:<id>`. Waits (queued: its thread is mid-turn; held: no way in
+ *  yet) or is delivered; the card says how. In a terminal, `message show <id>`. */
+const message: KindDef<MessageData> = {
+  kind: "message",
+  noun: "message",
+  icon: "send",
+  data: (ref) => (ref.data && typeof (ref.data as Partial<MessageData>).text === "string" ? ({ id: ref.id, ...(ref.data as Partial<MessageData>) } as MessageData) : null),
+  tip: (m, ref) => {
+    if (!m) return { ...plain(ref, "message"), icon: "send" };
+    return {
+      title: m.text,
+      authors: `${m.from} → ${m.to} · ${m.state}`,
+      icon: "send",
+      note: m.state === "delivered" ? (m.how ?? undefined) : (m.note ?? undefined),
+      metadata: meta({ Message: m.id, Sent: m.at && new Date(m.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) }),
+    };
+  },
+  chip: ({ data: m, value }) => (
+    <>
+      {m ? <StatusDot tone={MESSAGE_TONE[m.state] ?? "neutral"} label={m.state} /> : <Icon name="send" size="sm" />}
+      <Title>{m?.text ?? value.title ?? short(value.id)}</Title>
+      {m && <span className="shrink-0 text-muted-foreground">{m.to}</span>}
     </>
   ),
 };
@@ -338,7 +368,7 @@ const session: KindDef<SessionData> = {
 const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
 
 const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
-  [task, project, event, model, commit, generation, build, file, media, service, session].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session, message].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
 );
 
 /** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */

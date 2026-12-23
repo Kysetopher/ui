@@ -23,6 +23,8 @@ export type TaskItemData = {
   /** Who (which model, on which account) is on it right now and what it is doing; a build's progress comes from
    * `status` / `statusDetail`. While it is live the row grows a panel under it (TaskRunPanel). */
   run?: TaskRun | null;
+  /** Messages waiting for it (queued or held in the `message` inbox). */
+  messages?: number;
   children?: TaskItemData[];
 };
 

@@ -135,7 +135,7 @@ export const SAMPLE_CARDS: AgentCard[] = [
     ] },
   { kind: "sessions", id: "ss-now", at: new Date().toISOString(), sessions: [
     { id: "2af9c9ac", title: "what are your capabilities?", surface: "assistant", model: "qwen3:8b", state: "working", lastAt: new Date().toISOString() },
-    { id: "a98684f3-4734-4fc0-8850-8c92290159f0", title: "Session refs look up and open", surface: "app", model: "claude-sonnet-5-5", account: "Kyser", state: "waiting", task: "adbd04ca", lastAt: new Date(Date.now() - 600_000).toISOString() },
+    { id: "a98684f3-4734-4fc0-8850-8c92290159f0", title: "Session refs look up and open", surface: "app", model: "claude-sonnet-5-5", account: "Kyser", state: "waiting", task: "adbd04ca", waiting: 2, lastAt: new Date(Date.now() - 600_000).toISOString() },
   ] },
   { kind: "action", id: "ac-handoff", label: "Handing off a task", doneLabel: "Handed off to Claude Kyser", state: "done", tool: "handoff",
     args: ["83103508"], ms: 1400,

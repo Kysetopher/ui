@@ -13,6 +13,8 @@ export type SessionData = Omit<TaskRun, "session"> & {
   task?: string | null;
   /** Its transcript file. */
   transcript?: string | null;
+  /** Messages waiting for it, its thread or its task (queued while it works, or held): the `message` inbox. */
+  waiting?: number;
   /** Tokens it has spent, from the usage ledger. */
   tokens?: number | null;
 };

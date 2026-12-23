@@ -1017,6 +1017,7 @@ export function SessionsCardView({ card: c, className }: CardProps<SessionsCard>
             <RefChip value={{ kind: "session", id: s.id, title: s.title ?? undefined, data: s }} />
             <span className="shrink-0 text-xs text-muted-foreground">{[s.account, ago(s.lastAt)].filter(Boolean).join(" · ")}</span>
             {s.task && <RefChip value={{ kind: "task", id: s.task }} />}
+            {!!s.waiting && <span className="shrink-0 text-xs text-muted-foreground" title="Messages not delivered yet (message ls)">{s.waiting} waiting</span>}
           </li>
         ))}
       </ul>
