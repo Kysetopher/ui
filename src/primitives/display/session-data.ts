@@ -15,6 +15,8 @@ export type SessionData = Omit<TaskRun, "session"> & {
   transcript?: string | null;
   /** Messages waiting for it, its thread or its task (queued while it works, or held): the `message` inbox. */
   waiting?: number;
+  /** Which messages (their ids) wait for it: the ones a card carries beside its rows. */
+  messageIds?: string[];
   /** Tokens it has spent, from the usage ledger. */
   tokens?: number | null;
 };

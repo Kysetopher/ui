@@ -629,6 +629,8 @@ export type SessionsCard = {
   kind: "sessions";
   id: string;
   sessions: SessionData[];
+  /** The waiting messages the rows name (`messageIds`), once: a row's "N waiting" opens its own, with Cancel. */
+  messages?: MessagesCard["messages"];
   /** ISO: when it was read. */
   at?: string;
 };

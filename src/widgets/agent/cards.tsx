@@ -1002,7 +1002,9 @@ const HOW: Record<string, string> = {
 
 /** The conversations going on now: a session chip a row (state, title, model; hover: latest steps; click: open), the
  *  account and how long ago, and the task it is on as a chip. */
-export function SessionsCardView({ card: c, className }: CardProps<SessionsCard>) {
+export function SessionsCardView({ card: c, onAction, className }: CardProps<SessionsCard>) {
+  const [busy, answer] = useAnswer(c.id, onAction);
+  const [open, setOpen] = useState<string | null>(null);
   const ago = (iso?: string | null) => {
     const s = iso ? (Date.now() - new Date(iso).getTime()) / 1000 : NaN;
     return Number.isNaN(s) ? "" : s < 90 ? `${Math.max(0, Math.round(s))}s` : s < 5400 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
@@ -1013,15 +1015,48 @@ export function SessionsCardView({ card: c, className }: CardProps<SessionsCard>
       <Line icon="message-square" aside={<span>{c.sessions.length}</span>}><span className="font-medium">Agent sessions</span></Line>
       <ul className="pl-6">
         {c.sessions.map((s) => (
-          <li key={s.id} className="flex min-w-0 items-center gap-2 text-sm leading-relaxed">
-            <RefChip value={{ kind: "session", id: s.id, title: s.title ?? undefined, data: s }} />
-            <span className="shrink-0 text-xs text-muted-foreground">{[s.account, ago(s.lastAt)].filter(Boolean).join(" · ")}</span>
-            {s.task && <RefChip value={{ kind: "task", id: s.task }} />}
-            {!!s.waiting && <span className="shrink-0 text-xs text-muted-foreground" title="Messages not delivered yet (message ls)">{s.waiting} waiting</span>}
+          <li key={s.id} className="min-w-0 text-sm leading-relaxed">
+            <div className="flex min-w-0 items-center gap-2">
+              <RefChip value={{ kind: "session", id: s.id, title: s.title ?? undefined, data: s }} />
+              <span className="shrink-0 text-xs text-muted-foreground">{[s.account, ago(s.lastAt)].filter(Boolean).join(" · ")}</span>
+              {s.task && <RefChip value={{ kind: "task", id: s.task }} />}
+              {!!s.waiting && (c.messages?.length
+                ? <button type="button" className="shrink-0 text-xs text-muted-foreground hover:text-foreground hover:underline" title="Messages not delivered yet: show them" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>{s.waiting} waiting</button>
+                : <span className="shrink-0 text-xs text-muted-foreground" title="Messages not delivered yet (message ls)">{s.waiting} waiting</span>)}
+            </div>
+            {open === s.id && !!s.messageIds?.length && (
+              <div className="pl-4"><MessageRows messages={(c.messages ?? []).filter((m) => s.messageIds!.includes(m.id))} busy={busy} answer={answer} /></div>
+            )}
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Message rows: a chip each, its state and why it waits; Cancel on a waiting one (asks for your OK). `busy` / `answer`
+ *  are the card's own (useAnswer): the answer is `cancel:ID`. */
+function MessageRows({ messages, busy, answer }: { messages: MessagesCard["messages"]; busy: string | null; answer?: (value: string) => Promise<void> }) {
+  return (
+    <ul>
+      {messages.map((m) => {
+        const waiting = m.state === "held" || m.state === "queued";
+        return (
+          <li key={m.id} className="group flex min-w-0 items-center gap-2 text-sm leading-relaxed">
+            <RefChip value={{ kind: "message", id: m.id, title: m.text, data: m }} />
+            {m.state === "cancelled" ? <span className="shrink-0 text-xs text-muted-foreground">cancelled</span>
+              : <span className="min-w-0 truncate text-xs text-muted-foreground" title={m.note}>{[m.state, m.note].filter(Boolean).join(" · ")}</span>}
+            {waiting && answer && (
+              <span className={cn("ml-auto flex shrink-0 items-center", busy !== `cancel:${m.id}` && "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100")}>
+                <LineButton icon={busy === `cancel:${m.id}` ? undefined : "x"} title="Cancel this message (asks for your OK)" onClick={() => answer(`cancel:${m.id}`)}>
+                  {busy === `cancel:${m.id}` && <AnimatedIcon name="svg-spinners:180-ring" size="sm" />}Cancel
+                </LineButton>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -1032,25 +1067,7 @@ export function MessagesCardView({ card: c, onAction, className }: CardProps<Mes
   return (
     <div className={cn("min-w-0", className)}>
       <Line icon="send" aside={<span>{c.messages.length}</span>}><span className="font-medium">Messages</span></Line>
-      <ul className="pl-6">
-        {c.messages.map((m) => {
-          const waiting = m.state === "held" || m.state === "queued";
-          return (
-            <li key={m.id} className="group flex min-w-0 items-center gap-2 text-sm leading-relaxed">
-              <RefChip value={{ kind: "message", id: m.id, title: m.text, data: m }} />
-              {m.state === "cancelled" ? <span className="shrink-0 text-xs text-muted-foreground">cancelled</span>
-                : <span className="min-w-0 truncate text-xs text-muted-foreground" title={m.note}>{[m.state, m.note].filter(Boolean).join(" · ")}</span>}
-              {waiting && onAction && (
-                <span className={cn("ml-auto flex shrink-0 items-center", busy !== `cancel:${m.id}` && "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100")}>
-                  <LineButton icon={busy === `cancel:${m.id}` ? undefined : "x"} title="Cancel this message (asks for your OK)" onClick={answer && (() => answer(`cancel:${m.id}`))}>
-                    {busy === `cancel:${m.id}` && <AnimatedIcon name="svg-spinners:180-ring" size="sm" />}Cancel
-                  </LineButton>
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <div className="pl-6"><MessageRows messages={c.messages} busy={busy} answer={answer} /></div>
     </div>
   );
 }
@@ -1628,7 +1645,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "media": return <MediaCardView card={card} onAction={onAction} className={className} />;
     case "quote": return <QuoteCardView card={card} className={className} />;
     case "usage": return <UsageCardView card={card} className={className} />;
-    case "sessions": return <SessionsCardView card={card} className={className} />;
+    case "sessions": return <SessionsCardView card={card} onAction={onAction} className={className} />;
     case "messages": return <MessagesCardView card={card} onAction={onAction} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;

@@ -135,7 +135,10 @@ export const SAMPLE_CARDS: AgentCard[] = [
     ] },
   { kind: "sessions", id: "ss-now", at: new Date().toISOString(), sessions: [
     { id: "2af9c9ac", title: "what are your capabilities?", surface: "assistant", model: "qwen3:8b", state: "working", lastAt: new Date().toISOString() },
-    { id: "a98684f3-4734-4fc0-8850-8c92290159f0", title: "Session refs look up and open", surface: "app", model: "claude-sonnet-5-5", account: "Kyser", state: "waiting", task: "adbd04ca", waiting: 2, lastAt: new Date(Date.now() - 600_000).toISOString() },
+    { id: "a98684f3-4734-4fc0-8850-8c92290159f0", title: "Session refs look up and open", surface: "app", model: "claude-sonnet-5-5", account: "Kyser", state: "waiting", task: "adbd04ca", waiting: 2, messageIds: ["9aff740a", "d652441a"], lastAt: new Date(Date.now() - 600_000).toISOString() },
+  ], messages: [
+    { id: "9aff740a", text: "Please look at the failing eval after your turn", from: "claude", to: "thread:alpha", state: "queued", note: "thread:alpha is mid-turn: typed in when its turn ends" },
+    { id: "d652441a", text: "Also check the logs", from: "owner", to: "task:adbd04ca", state: "held", note: "no live session is on the task" },
   ] },
   { kind: "messages", id: "build-ms-1", messages: [
     { id: "9aff740a", text: "Please look at the failing eval after your turn", from: "claude", to: "thread:alpha", state: "queued", at: new Date().toISOString(), note: "thread:alpha is mid-turn: typed in when its turn ends" },

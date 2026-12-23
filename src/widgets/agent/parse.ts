@@ -133,7 +133,10 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
   sessions: (c) =>
     !optStr(c.at) ? "at"
     : !Array.isArray(c.sessions) || c.sessions.length > 200 || !c.sessions.every((s) => isObj(s) && str(s.id) && optStr(s.title) && optStr(s.task) && optStr(s.model) && optStr(s.account) && optStr(s.surface)
-        && (s.state === undefined || oneOf(s.state, "working", "waiting", "idle")) && optStr(s.since) && optStr(s.lastAt) && (s.waiting === undefined || bytes(s.waiting))) ? "sessions" : "",
+        && (s.state === undefined || oneOf(s.state, "working", "waiting", "idle")) && optStr(s.since) && optStr(s.lastAt) && (s.waiting === undefined || bytes(s.waiting))
+        && (s.messageIds === undefined || (Array.isArray(s.messageIds) && s.messageIds.every(str)))) ? "sessions"
+    : !(c.messages === undefined || (Array.isArray(c.messages) && c.messages.length <= 200 && c.messages.every((m) => isObj(m) && str(m.id) && str(m.text) && str(m.from) && str(m.to)
+        && oneOf(m.state, "held", "queued", "delivered", "failed", "cancelled") && optStr(m.at) && optStr(m.note)))) ? "messages" : "",
   messages: (c) =>
     !Array.isArray(c.messages) || c.messages.length > 200 || !c.messages.every((m) => isObj(m) && str(m.id) && str(m.text) && str(m.from) && str(m.to)
         && oneOf(m.state, "held", "queued", "delivered", "failed", "cancelled") && optStr(m.at) && optStr(m.note)) ? "messages" : "",
