@@ -175,7 +175,7 @@ function ringColor(ring: Rgb[], pos: number, out: Rgb) {
 }
 
 /** Renders one jellyfish body into its own offscreen canvas (local space), exactly the study's per-pixel effect. */
-function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette, gain: number) {
+function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette, gain: number, ring: Rgb[], at: number) {
   const data = j.image.data;
   data.fill(0);
   const bw = j.bw * 1.35; // study's bellWidth
@@ -243,6 +243,12 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
       const alpha = body * (opacityBase + field * 0.16) * (0.72 + 0.28 * strand) * (0.82 + 0.18 * bellShape) * gain;
       if (alpha <= 0.008) continue;
 
+      // Multicoloured: two crossing waves make a moire; where it peaks or cancels picks the colour from the
+      // palette ring, so every body is patterned in several colours that shift as it moves.
+      const moire = Math.sin(dx * 0.09 + yAbs * 0.045 + t * 1.1 + field * 1.6) * Math.sin(dx * 0.047 - yAbs * 0.083 - t * 0.8 + u * 3);
+      const pos = at + moire * 2.3 + u * 1.6 + field * 1.4;
+      ringColor(ring, pos, parsed.primary);
+      ringColor(ring, pos + 1.3, parsed.secondary);
       const c = computeTone(parsed, field, 0.32 + 0.68 * Math.max(strand, field), u);
       const idx = (y * w + x) * 4;
       data[idx] = c.r;
@@ -429,14 +435,9 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
 
           // multicoloured: this jellyfish's own place on the palette ring, drifting with time
           const at = j.colorIndex + time * COLOR_CYCLE * (0.7 + (j.phase % 1) * 0.6);
-          ringColor(ring, at, jellyColors.primary);
-          ringColor(ring, at + 1.4, jellyColors.secondary);
-          ringColor(ring, at + 2.8, jellyColors.highlight);
-          jellyColors.highlight.r += (parsed.highlight.r - jellyColors.highlight.r) * 0.45;
-          jellyColors.highlight.g += (parsed.highlight.g - jellyColors.highlight.g) * 0.45;
-          jellyColors.highlight.b += (parsed.highlight.b - jellyColors.highlight.b) * 0.45;
+          jellyColors.highlight = parsed.highlight;
           jellyColors.deep = parsed.deep;
-          renderBody(j, time * 0.5, c, jellyColors, gain);
+          renderBody(j, time * 0.5, c, jellyColors, gain, ring, at);
           // The camera looks diagonally down from the top right: the body's axis is tilted and foreshortened.
           const lean = clamp(j.flow[0] / (strength * 0.02), -1, 1) * 0.12;
           ctx.save();
