@@ -1,3 +1,4 @@
+import { groundStrings } from "./ground";
 import { clamp } from "./math";
 
 type Rgb = {
@@ -216,8 +217,7 @@ export function createSplashPalette(input: string = "#38bdf8"): SplashPalette {
     0.52,
   );
   const surface = deriveTone(baseHsl, { hueShift: -8, satScale: 0.42, lightScale: 0.42, lightOffset: 0.02 });
-  const deep = deriveTone(baseHsl, { hueShift: -14, satScale: 0.58, lightScale: 0.16, lightOffset: 0.01 });
-  const shadow = deriveTone(baseHsl, { hueShift: 0, satScale: 0.32, lightScale: 0.08, lightOffset: 0.01 });
+  const ground = groundStrings(); // deep / shadow are the theme's desktop colour
 
   return {
     base: toRgbString(baseRgb),
@@ -229,7 +229,7 @@ export function createSplashPalette(input: string = "#38bdf8"): SplashPalette {
     highlight: toRgbString(highlight),
     soft: toRgbString(soft),
     surface: toRgbString(surface),
-    deep: toRgbString(deep),
-    shadow: toRgbString(shadow),
+    deep: ground[0],
+    shadow: ground[1],
   };
 }

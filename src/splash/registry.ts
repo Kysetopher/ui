@@ -24,29 +24,29 @@ import { VerticalLappetTornadoSplash } from "./vertical-lappet-tornado-splash";
 import { WaveformSilkSplash } from "./waveform-silk-splash";
 
 export type SplashProps = { /** Any CSS colour the palette is built from. Default: the theme's primary colour. */ color?: string };
-export type SplashEntry = { id: string; label: string; Component: ComponentType<SplashProps> };
+export type SplashEntry = { id: string; label: string; Component: ComponentType<SplashProps>; /** Handles light themes itself (the Splash wrapper does not invert it). */ themed?: boolean };
 
 /** Every splash: animated canvas backgrounds that fill their (positioned) parent. */
 export const SPLASHES: SplashEntry[] = [
   { id: "atlas-drift", label: "Atlas Drift", Component: AtlasDriftSplash },
-  { id: "attractor", label: "Attractor", Component: AttractorSplash },
+  { themed: true, id: "attractor", label: "Attractor", Component: AttractorSplash },
   { id: "bathymetry", label: "Bathymetry", Component: BathymetrySplash },
   { id: "cube-moire-texture", label: "Cube Moire Texture", Component: CubeMoireTextureSplash },
   { id: "floatstar", label: "Floatstar", Component: FloatstarSplash },
   { id: "halftone", label: "Halftone", Component: HalftoneSplash },
   { id: "hex-moire-grid", label: "Hex Moire Grid", Component: HexMoireGridSplash },
   { id: "iridescence", label: "Iridescence", Component: IridescenceSplash },
-  { id: "julia", label: "Julia", Component: JuliaSplash },
+  { themed: true, id: "julia", label: "Julia", Component: JuliaSplash },
   { id: "lacroix", label: "Lacroix", Component: LacroixSplash },
   { id: "lappet-jellyfish", label: "Lappet Jellyfish", Component: LappetJellyfishSplash },
   { id: "mercury", label: "Mercury", Component: MercurySplash },
   { id: "nebula", label: "Nebula", Component: NebulaSplash },
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
-  { id: "quasicrystal", label: "Quasicrystal", Component: QuasicrystalSplash },
+  { themed: true, id: "quasicrystal", label: "Quasicrystal", Component: QuasicrystalSplash },
   { id: "strata", label: "Strata", Component: StrataSplash },
   { id: "tessellate", label: "Tessellate", Component: TessellateSplash },
-  { id: "truchet", label: "Truchet", Component: TruchetSplash },
-  { id: "turing", label: "Turing", Component: TuringSplash },
+  { themed: true, id: "truchet", label: "Truchet", Component: TruchetSplash },
+  { themed: true, id: "turing", label: "Turing", Component: TuringSplash },
   { id: "undertow", label: "Undertow", Component: UndertowSplash },
   { id: "vertical-lappet-tornado", label: "Vertical Lappet Tornado", Component: VerticalLappetTornadoSplash },
   { id: "waveform-silk", label: "Waveform Silk", Component: WaveformSilkSplash },
