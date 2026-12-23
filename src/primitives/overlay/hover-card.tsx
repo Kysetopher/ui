@@ -14,7 +14,9 @@ export function HoverCardContent({ className, align = "center", sideOffset = 8, 
       <HoverCardPrimitive.Content
         align={align}
         sideOffset={sideOffset}
-        className={cn("z-50 w-72 rounded-md bg-popover p-3 text-sm text-popover-foreground shadow-popup outline-none data-[state=open]:animate-[ui-fade-in_120ms_ease-out]", className)}
+        // always opaque, like a tooltip: bg-popover comes last, so no caller's className (a see-through wrapper around a
+        // glass card, 2026-12-23) can make a hover card transparent
+        className={cn("z-50 w-72 rounded-md p-3 text-sm text-popover-foreground shadow-popup outline-none data-[state=open]:animate-[ui-fade-in_120ms_ease-out]", className, "bg-popover")}
         {...props}
       />
     </HoverCardPrimitive.Portal>

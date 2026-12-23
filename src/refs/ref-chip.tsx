@@ -86,8 +86,8 @@ export function RefChip({ value, onRemove, className }: RefChipProps) {
           )}
         </Badge>
       </HoverCardTrigger>
-      <HoverCardContent side="bottom" className="w-72 max-w-[90vw] border-0 bg-transparent p-0 shadow-none">
-        <ReferenceCard reference={tip} showFavicon={false} className="shadow-popup" />
+      <HoverCardContent side="bottom" className="w-72 max-w-[90vw] overflow-hidden rounded-lg border-0 p-0">
+        <ReferenceCard reference={tip} showFavicon={false} className="border-0 bg-popover" />
       </HoverCardContent>
     </HoverCard>
   );
