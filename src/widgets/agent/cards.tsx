@@ -28,7 +28,7 @@ import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -1025,6 +1025,36 @@ export function SessionsCardView({ card: c, className }: CardProps<SessionsCard>
   );
 }
 
+/** The messages waiting: a message chip each, where it goes, why it waits; Cancel on a waiting one (asks for your OK). */
+export function MessagesCardView({ card: c, onAction, className }: CardProps<MessagesCard>) {
+  const [busy, answer] = useAnswer(c.id, onAction);
+  if (!c.messages.length) return <Line icon="send" muted>No messages are waiting.</Line>;
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="send" aside={<span>{c.messages.length}</span>}><span className="font-medium">Messages</span></Line>
+      <ul className="pl-6">
+        {c.messages.map((m) => {
+          const waiting = m.state === "held" || m.state === "queued";
+          return (
+            <li key={m.id} className="group flex min-w-0 items-center gap-2 text-sm leading-relaxed">
+              <RefChip value={{ kind: "message", id: m.id, title: m.text, data: m }} />
+              {m.state === "cancelled" ? <span className="shrink-0 text-xs text-muted-foreground">cancelled</span>
+                : <span className="min-w-0 truncate text-xs text-muted-foreground" title={m.note}>{[m.state, m.note].filter(Boolean).join(" · ")}</span>}
+              {waiting && onAction && (
+                <span className={cn("ml-auto flex shrink-0 items-center", busy !== `cancel:${m.id}` && "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100")}>
+                  <LineButton icon={busy === `cancel:${m.id}` ? undefined : "x"} title="Cancel this message (asks for your OK)" onClick={answer && (() => answer(`cancel:${m.id}`))}>
+                    {busy === `cancel:${m.id}` && <AnimatedIcon name="svg-spinners:180-ring" size="sm" />}Cancel
+                  </LineButton>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 /** A task handed to a model or account: the task (opens in the planner), where it went and how, its conversation. */
 export function HandoffCardView({ card: c, onAction, className }: CardProps<HandoffCard>) {
   const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
@@ -1599,6 +1629,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "quote": return <QuoteCardView card={card} className={className} />;
     case "usage": return <UsageCardView card={card} className={className} />;
     case "sessions": return <SessionsCardView card={card} className={className} />;
+    case "messages": return <MessagesCardView card={card} onAction={onAction} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;

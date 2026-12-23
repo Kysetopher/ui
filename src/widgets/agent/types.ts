@@ -633,7 +633,26 @@ export type SessionsCard = {
   at?: string;
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** The messages waiting (the message command's inbox): a row each, a message ref with where it goes and why it waits;
+ *  Cancel on a waiting one asks for the owner's OK. `cancelled` is a row the owner just cancelled. */
+export type MessagesCard = {
+  kind: "messages";
+  id: string;
+  messages: {
+    id: string;
+    text: string;
+    from: string;
+    /** `task:ID`, `session:ID` or `thread:ACCOUNT`. */
+    to: string;
+    state: "held" | "queued" | "delivered" | "failed" | "cancelled";
+    /** ISO: when it was sent. */
+    at?: string;
+    /** Why it waits, or how it was delivered. */
+    note?: string;
+  }[];
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -660,6 +679,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   quote: "text read off the screen or heard, quoted, with Copy",
   usage: "what each model and account has left: a ring per window, when it resets; which one a task should go to",
   handoff: "a task handed to a model or account: the task, where it went, how, and its conversation",
+  messages: "the messages waiting for a task or session: a row each (where it goes, why it waits) with Cancel, which asks for the owner's OK",
   sessions: "the agent conversations going on now: a row each (state, title, model, account, its task); hover for its latest steps, click to open",
   drives: "the drives: partition bars, each partition's label, filesystem, size, usage and mount point; health",
   updates: "what's newer than what runs: the OS release with Upgrade, then app and library lines",

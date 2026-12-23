@@ -137,6 +137,11 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { id: "2af9c9ac", title: "what are your capabilities?", surface: "assistant", model: "qwen3:8b", state: "working", lastAt: new Date().toISOString() },
     { id: "a98684f3-4734-4fc0-8850-8c92290159f0", title: "Session refs look up and open", surface: "app", model: "claude-sonnet-5-5", account: "Kyser", state: "waiting", task: "adbd04ca", waiting: 2, lastAt: new Date(Date.now() - 600_000).toISOString() },
   ] },
+  { kind: "messages", id: "build-ms-1", messages: [
+    { id: "9aff740a", text: "Please look at the failing eval after your turn", from: "claude", to: "thread:alpha", state: "queued", at: new Date().toISOString(), note: "thread:alpha is mid-turn: typed in when its turn ends" },
+    { id: "d652441a", text: "Also check the logs", from: "owner", to: "task:5a1fb228", state: "held", at: new Date().toISOString(), note: "no live session is on the task" },
+    { id: "0ab21557", text: "Work on this task", from: "planner", to: "thread:alpha", state: "delivered", at: new Date().toISOString(), note: "typed into thread:alpha" },
+  ] },
   { kind: "action", id: "ac-handoff", label: "Handing off a task", doneLabel: "Handed off to Claude Kyser", state: "done", tool: "handoff",
     args: ["83103508"], ms: 1400,
     card: { kind: "handoff", id: "ac-handoff-h", task: { id: "83103508", title: "Theme, window, media, usage and handoff cards" }, surface: "claude:cli:kyser", how: "thread", why: "has room", tokens: 239146 } },
