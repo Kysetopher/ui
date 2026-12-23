@@ -5,7 +5,7 @@ import * as React from "react";
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp } from "./lib/math";
-import { makeRing, parseRgb, ringColor, type Rgb } from "./lib/palette-ring";
+import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
 
 /**
  * Julia: the filled Julia set z → z² + c, drawn per pixel. The constant c slides slowly along the edge of the
@@ -33,9 +33,11 @@ export function JuliaSplash({ color = "#5dd6ff" }: { color?: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const deep = parseRgb(palette.deep);
-    const hi = parseRgb(palette.highlight);
-    const ring = makeRing(palette);
+    const ground0 = readGround();
+    const deep = ground0.rgb;
+    const hi: Rgb = ground0.light ? [0, 0, 0] : parseRgb(palette.highlight);
+    const ground = readGround();
+    const ring = makeRing(palette).map((c) => ground.tone(c, [0, 0, 0]));
     const tone: Rgb = [0, 0, 0];
     const tone2: Rgb = [0, 0, 0];
 

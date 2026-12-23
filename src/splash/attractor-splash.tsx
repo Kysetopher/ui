@@ -6,7 +6,7 @@ import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { fcos, fsin } from "./lib/lappet-field";
 import { clamp, seededRandom } from "./lib/math";
-import { makeRing, parseRgb, ringColor, type Rgb } from "./lib/palette-ring";
+import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
 
 /**
  * Attractor: a Clifford strange attractor, x′ = sin(a·y) + c·cos(a·x), y′ = sin(b·x) + d·cos(b·y). Thousands of
@@ -46,10 +46,12 @@ export function AttractorSplash({ color = "#5dd6ff" }: { color?: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const deep = parseRgb(palette.deep);
-    const shadow = parseRgb(palette.shadow);
-    const hi = parseRgb(palette.highlight);
-    const ring = makeRing(palette);
+    const ground0 = readGround();
+    const deep = ground0.rgb;
+    const shadow = ground0.rgb;
+    const hi: Rgb = ground0.light ? [0, 0, 0] : parseRgb(palette.highlight);
+    const ground = readGround();
+    const ring = makeRing(palette).map((c) => ground.tone(c, [0, 0, 0]));
     const tone: Rgb = [0, 0, 0];
     const random = seededRandom(31337);
     const px = new Float32Array(POINTS);

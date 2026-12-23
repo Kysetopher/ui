@@ -5,7 +5,7 @@ import * as React from "react";
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp } from "./lib/math";
-import { makeRing, parseRgb, ringColor, type Rgb } from "./lib/palette-ring";
+import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
 
 /**
  * Truchet: a multi-scale Truchet weave. Every tile holds two quarter-circle arcs on opposite corners; wherever two
@@ -46,10 +46,13 @@ export function TruchetSplash({ color = "#5dd6ff" }: { color?: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const deep = parseRgb(palette.deep);
-    const shadow = parseRgb(palette.shadow);
-    const hi = parseRgb(palette.highlight);
-    const ring = makeRing(palette);
+    const ground0 = readGround();
+    const deep = ground0.rgb;
+    const shadow = ground0.rgb;
+    const light = ground0.light;
+    const hi: Rgb = light ? [20, 20, 30] : parseRgb(palette.highlight);
+    const ground = readGround();
+    const ring = makeRing(palette).map((c) => ground.tone(c, [0, 0, 0]));
     const tone: Rgb = [0, 0, 0];
     const css = (c: Rgb | number[], a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
@@ -132,7 +135,7 @@ export function TruchetSplash({ color = "#5dd6ff" }: { color?: string }) {
         ctx.globalCompositeOperation = "source-over";
         ctx.fillStyle = wash;
         ctx.fillRect(0, 0, w, h);
-        ctx.globalCompositeOperation = "lighter";
+        ctx.globalCompositeOperation = light ? "source-over" : "lighter";
         const ox = time * DRIFT;
         const oy = time * DRIFT * 0.55;
         const i0 = Math.floor(ox / base) - 1;

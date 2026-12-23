@@ -5,7 +5,7 @@ import * as React from "react";
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp, seededRandom } from "./lib/math";
-import { makeRing, parseRgb, ringColor, type Rgb } from "./lib/palette-ring";
+import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
 
 /**
  * Turing: a live reaction–diffusion simulation (Gray–Scott). Two chemicals diffuse and react; depending on the feed
@@ -32,10 +32,12 @@ export function TuringSplash({ color = "#5dd6ff" }: { color?: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const deep = parseRgb(palette.deep);
-    const shadow = parseRgb(palette.shadow);
-    const hi = parseRgb(palette.highlight);
-    const ring = makeRing(palette);
+    const ground0 = readGround();
+    const deep = ground0.rgb;
+    const shadow = ground0.rgb;
+    const hi: Rgb = ground0.light ? [0, 0, 0] : parseRgb(palette.highlight);
+    const ground = readGround();
+    const ring = makeRing(palette).map((c) => ground.tone(c, [0, 0, 0]));
     const tone: Rgb = [0, 0, 0];
     const random = seededRandom(1618);
 
@@ -178,9 +180,9 @@ export function TuringSplash({ color = "#5dd6ff" }: { color?: string }) {
             ringColor(ring, V * 7 + (x / cols + y / rows) * 1.8 + t * 0.04, tone);
             const o = i * 4;
             // background (where V is ~0): the dark ground, tinted faintly by U
-            const gr = shadow[0] + (deep[0] - shadow[0]) * (1 - u[i]) * 3;
-            const gg = shadow[1] + (deep[1] - shadow[1]) * (1 - u[i]) * 3;
-            const gb = shadow[2] + (deep[2] - shadow[2]) * (1 - u[i]) * 3;
+            const gr = shadow[0] + (deep[0] - shadow[0]) * (1 - u[i]) * 0.6;
+            const gg = shadow[1] + (deep[1] - shadow[1]) * (1 - u[i]) * 0.6;
+            const gb = shadow[2] + (deep[2] - shadow[2]) * (1 - u[i]) * 0.6;
             const spec = Math.max(0, lit - 1.0) * 0.5 * body;
             const r = gr + (tone[0] * lit - gr) * body + hi[0] * spec;
             const g = gg + (tone[1] * lit - gg) * body + hi[1] * spec;
