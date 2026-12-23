@@ -243,18 +243,50 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
       const alpha = body * (opacityBase + field * 0.16) * (0.72 + 0.28 * strand) * (0.82 + 0.18 * bellShape) * gain;
       if (alpha <= 0.008) continue;
 
-      // Multicoloured: two crossing waves make a moire; where it peaks or cancels picks the colour from the
-      // palette ring, so every body is patterned in several colours that shift as it moves.
-      const moire = Math.sin(dx * 0.09 + yAbs * 0.045 + t * 1.1 + field * 1.6) * Math.sin(dx * 0.047 - yAbs * 0.083 - t * 0.8 + u * 3);
+      // The body is a volume: a dome for the bell, a round cord for each tentacle. Work out the surface normal
+      // at this pixel, wrap the texture around it (so the moire foreshortens toward the edges instead of lying
+      // flat), and light it from the top right with a denser, brighter limb where we look through more jelly.
+      const fromBell = bell * (0.95 - u * 0.15) >= tentacle * tail * (0.7 + 0.3 * strand);
+      let nx: number;
+      let ny: number;
+      let texX: number;
+      let texY: number;
+      if (fromBell) {
+        let bx = dxBell * 0.96;
+        let by = yTerm;
+        const rr = Math.hypot(bx, by);
+        if (rr > 0.98) {
+          bx *= 0.98 / rr;
+          by *= 0.98 / rr;
+        }
+        nx = bx;
+        ny = by;
+        const nzb = Math.sqrt(Math.max(0.0001, 1 - nx * nx - ny * ny));
+        const rad = bellWidth * 0.95;
+        texX = Math.atan2(nx, nzb) * rad;
+        texY = bellCenterY + Math.asin(ny) * rad;
+      } else {
+        nx = Math.max(-0.98, Math.min(0.98, dx / tentWidth));
+        ny = 0;
+        texX = Math.asin(nx) * tentWidth;
+        texY = yAbs;
+      }
+      const nz = Math.sqrt(Math.max(0.0001, 1 - nx * nx - ny * ny));
+      const lit = 0.4 + 0.95 * Math.max(0, 0.45 * nx - 0.55 * ny + 0.7 * nz);
+      const limb = 1 + 1.0 * (1 - nz) * (1 - nz);
+
+      // Multicoloured: two crossing waves (on the wrapped surface) make a moire; where it peaks or cancels picks
+      // the colour from the palette ring, so every body is patterned in several colours that shift as it moves.
+      const moire = Math.sin(texX * 0.09 + texY * 0.045 + t * 1.1 + field * 1.6) * Math.sin(texX * 0.047 - texY * 0.083 - t * 0.8 + u * 3);
       const pos = at + moire * 2.3 + u * 1.6 + field * 1.4;
       ringColor(ring, pos, parsed.primary);
       ringColor(ring, pos + 1.3, parsed.secondary);
       const c = computeTone(parsed, field, 0.32 + 0.68 * Math.max(strand, field), u);
       const idx = (y * w + x) * 4;
-      data[idx] = c.r;
-      data[idx + 1] = c.g;
-      data[idx + 2] = c.b;
-      data[idx + 3] = Math.min(255, Math.round(alpha * 255));
+      data[idx] = Math.min(255, c.r * lit);
+      data[idx + 1] = Math.min(255, c.g * lit);
+      data[idx + 2] = Math.min(255, c.b * lit);
+      data[idx + 3] = Math.min(255, Math.round(alpha * limb * 255));
     }
   }
   j.ctx.putImageData(j.image, 0, 0);
