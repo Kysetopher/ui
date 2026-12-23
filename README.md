@@ -95,7 +95,9 @@ assistant. A drag carries **refs** (`lib/drag-ref`) in two forms at once:
 upcoming) and `EventCard` are too; `CalendarDragProvider eventRef={…}` says what an app's event really is (a task's
 deadline → `task:<id>`, or `null`: not draggable). Anything else: spread `dragRefProps({ kind, id, title })` on it.
 A drop target uses `useRefDrop({ onDrop })` (`over` for its highlight). `ChatComposer` is one: a ref dropped on the
-field goes in where it lands, beside it at the end; `onDropRefs` takes them instead (as attachments).
+field goes in at the caret, beside it at the end; `onDropRefs` takes them instead (as attachments). With `passThrough`
+`useRefDrop` types the text into the field itself (2026-12-22: WebKitGTK, the desktop's apps, inserts nothing from another
+window once a drag-over was accepted, so a drop into the assistant's input did nothing).
 
 ### Kinds: one look per thing, everywhere
 Every ref has a **kind** (`src/refs/kinds.tsx`) that says how it looks: a chip inline, a small card on hovering it,

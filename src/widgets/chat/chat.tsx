@@ -264,12 +264,12 @@ export function ChatComposer({ onSend, busy, placeholder = "Message…", maxLeng
 
   // what dropped refs carried (a task's status, a model's windows), so their chips show it: the text only has ids
   const [dropped, setDropped] = useState<Record<string, DragRef>>({});
-  // a drop on the field itself inserts the text where it lands (the browser does that); one beside it goes at the end
+  // a drop on the field itself inserts the text at the caret (useRefDrop does that); one beside it goes at the end
   const drop = useRefDrop({
-    passThrough: true,
+    passThrough: !onDropRefs, // the hook puts the text in the field it lands on
     onDrop: (refs, event) => {
       setDropped((d) => ({ ...d, ...Object.fromEntries(refs.filter((r) => r.data).map((r) => [`${r.kind}:${r.id}`, r])) }));
-      if (onDropRefs) return event.preventDefault(), onDropRefs(refs);
+      if (onDropRefs) return onDropRefs(refs);
       if (event.target instanceof HTMLTextAreaElement) return;
       event.preventDefault();
       setText(`${text}${text && !/\s$/.test(text) ? " " : ""}${refs.map(refText).join(" ")} `);
