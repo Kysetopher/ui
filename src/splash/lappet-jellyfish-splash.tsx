@@ -16,6 +16,8 @@ type Palette = ReturnType<typeof createSplashPalette>;
 type Rgb = { r: number; g: number; b: number };
 type ParsedPalette = { primary: Rgb; secondary: Rgb; highlight: Rgb; deep: Rgb };
 
+const COLOR_CYCLE = 0.045; // palette steps per second: each jellyfish slowly drifts through the palette's colours
+
 type Jelly = {
   x: number;
   y: number;
@@ -154,6 +156,24 @@ function computeTone(p: ParsedPalette, field: number, density: number, t: number
   return tone;
 }
 
+/** The palette's colours, in a ring, that every jellyfish drifts around (each starts at its own place). */
+function buildRing(palette: Palette): Rgb[] {
+  return [palette.primary, palette.secondary, palette.tertiary, palette.quaternary, palette.accent, palette.secondary].map(parseRgb);
+}
+
+function ringColor(ring: Rgb[], pos: number, out: Rgb) {
+  const n = ring.length;
+  const f = ((pos % n) + n) % n;
+  const i = Math.floor(f);
+  const a = ring[i];
+  const b = ring[(i + 1) % n];
+  const m = f - i;
+  const e = m * m * (3 - 2 * m);
+  out.r = a.r + (b.r - a.r) * e;
+  out.g = a.g + (b.g - a.g) * e;
+  out.b = a.b + (b.b - a.b) * e;
+}
+
 /** Renders one jellyfish body into its own offscreen canvas (local space), exactly the study's per-pixel effect. */
 function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette, gain: number) {
   const data = j.image.data;
@@ -256,7 +276,7 @@ function buildJellies(width: number, height: number, paletteSize: number) {
     const scale = 1 - depth * 0.55;
     const bw = base * (0.075 + random() * 0.045) * scale;
     const study = bw * 1.35;
-    const tentacleLength = study * (1.7 + random() * 0.9);
+    const tentacleLength = study * (3.1 + random() * 1.4);
     const tilt = 0.55 + (random() - 0.5) * 0.2;
     // The anchor is the bell; the body hangs down the tilted axis, so place the anchor so the BODY's middle sits on the cell.
     const hang = tentacleLength * 0.42;
@@ -286,7 +306,7 @@ function buildJellies(width: number, height: number, paletteSize: number) {
       speed: 0.6 + random() * 0.5,
       rise: height * (0.04 + random() * 0.05) * scale,
       drift: 0.05 + random() * 0.07,
-      colorIndex: Math.floor(random() * paletteSize),
+      colorIndex: random() * paletteSize,
       tilt,
       boxW,
       boxH,
@@ -317,9 +337,12 @@ function renderBackdrop(width: number, height: number, palette: Palette) {
   return canvas;
 }
 
+const jellyColors: ParsedPalette = { primary: { r: 0, g: 0, b: 0 }, secondary: { r: 0, g: 0, b: 0 }, highlight: { r: 0, g: 0, b: 0 }, deep: { r: 0, g: 0, b: 0 } };
+
 export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const palette = React.useMemo(() => createSplashPalette(color), [color]);
+  const ring = React.useMemo(() => buildRing(palette), [palette]);
   const parsed = React.useMemo<ParsedPalette>(
     () => ({ primary: parseRgb(palette.primary), secondary: parseRgb(palette.secondary), highlight: parseRgb(palette.highlight), deep: parseRgb(palette.deep) }),
     [palette],
@@ -404,7 +427,16 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
           const dragLocal = j.vx * cosT + j.vy * sinT;
           j.drag += (dragLocal - j.drag) * Math.min(1, dt * 1.2);
 
-          renderBody(j, time * 0.5, c, parsed, gain);
+          // multicoloured: this jellyfish's own place on the palette ring, drifting with time
+          const at = j.colorIndex + time * COLOR_CYCLE * (0.7 + (j.phase % 1) * 0.6);
+          ringColor(ring, at, jellyColors.primary);
+          ringColor(ring, at + 1.4, jellyColors.secondary);
+          ringColor(ring, at + 2.8, jellyColors.highlight);
+          jellyColors.highlight.r += (parsed.highlight.r - jellyColors.highlight.r) * 0.45;
+          jellyColors.highlight.g += (parsed.highlight.g - jellyColors.highlight.g) * 0.45;
+          jellyColors.highlight.b += (parsed.highlight.b - jellyColors.highlight.b) * 0.45;
+          jellyColors.deep = parsed.deep;
+          renderBody(j, time * 0.5, c, jellyColors, gain);
           // The camera looks diagonally down from the top right: the body's axis is tilted and foreshortened.
           const lean = clamp(j.flow[0] / (strength * 0.02), -1, 1) * 0.12;
           ctx.save();
@@ -426,7 +458,7 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
       observer.disconnect();
       window.removeEventListener("resize", resize);
     };
-  }, [palette, parsed]);
+  }, [palette, parsed, ring]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full select-none pointer-events-none overflow-hidden" />;
 }
