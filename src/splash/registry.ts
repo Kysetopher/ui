@@ -9,7 +9,6 @@ import { HexMoireGridSplash } from "./hex-moire-grid-splash";
 import { IridescenceSplash } from "./iridescence-splash";
 import { LacroixSplash } from "./lacroix-splash";
 import { LappetJellyfishSplash } from "./lappet-jellyfish-splash";
-import { LappetsSplash } from "./lappets-splash";
 import { MercurySplash } from "./mercury-splash";
 import { NebulaSplash } from "./nebula-splash";
 import { PosturizeSplash } from "./posturize-splash";
@@ -33,7 +32,6 @@ export const SPLASHES: SplashEntry[] = [
   { id: "iridescence", label: "Iridescence", Component: IridescenceSplash },
   { id: "lacroix", label: "Lacroix", Component: LacroixSplash },
   { id: "lappet-jellyfish", label: "Lappet Jellyfish", Component: LappetJellyfishSplash },
-  { id: "lappets", label: "Lappets", Component: LappetsSplash },
   { id: "mercury", label: "Mercury", Component: MercurySplash },
   { id: "nebula", label: "Nebula", Component: NebulaSplash },
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
