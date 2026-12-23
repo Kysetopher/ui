@@ -54,6 +54,11 @@ export function BathymetrySplash({ color = "#5dd6ff" }: { color?: string }) {
     let logicalHeight = 0;
     let logicalDpr = 1;
     let bands = buildCubeMoireBands(1, 1);
+    const parse = (c: string) => c.split(",").map((v) => Number.parseFloat(v));
+    const tones = [parse(palette.primary), parse(palette.secondary), parse(palette.tertiary)];
+    let cellCanvas: HTMLCanvasElement | null = null;
+    let cellCtx: CanvasRenderingContext2D | null = null;
+    let cellImage: ImageData | null = null;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -84,7 +89,7 @@ export function BathymetrySplash({ color = "#5dd6ff" }: { color?: string }) {
         ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
         const contourCount = 11;
-        const step = Math.max(8, Math.min(logicalWidth, logicalHeight) / 58);
+        const step = Math.max(3, Math.min(logicalWidth, logicalHeight) / 170);
         const cols = Math.max(2, Math.ceil(logicalWidth / step) + 1);
         const rows = Math.max(2, Math.ceil(logicalHeight / step) + 1);
         const field = buffers.allocScratchF32(cols * rows);
@@ -109,23 +114,39 @@ export function BathymetrySplash({ color = "#5dd6ff" }: { color?: string }) {
           field[i] = (field[i] - min) / range;
         }
 
+        // The cells go into a small image (one pixel per cell) that is scaled up with hard edges: fine pixels
+        // without a draw call per cell.
         ctx.globalCompositeOperation = "source-over";
-        for (let row = 0; row < rows - 1; row += 1) {
-          for (let col = 0; col < cols - 1; col += 1) {
-            const index = row * cols + col;
-            const value = field[index];
-            const band = Math.min(contourCount - 1, Math.floor(value * contourCount));
-            const tone = band % 3 === 0 ? palette.primary : band % 3 === 1 ? palette.secondary : palette.tertiary;
-            const alpha = 0.035 + value * 0.1;
-
-            ctx.beginPath();
-            ctx.rect(col * step, row * step, step, step);
-            ctx.fillStyle = rgba(tone, alpha);
-            ctx.fill();
+        const cw = cols - 1;
+        const ch = rows - 1;
+        if (!cellCanvas || cellCanvas.width !== cw || cellCanvas.height !== ch) {
+          cellCanvas = document.createElement("canvas");
+          cellCanvas.width = cw;
+          cellCanvas.height = ch;
+          cellCtx = cellCanvas.getContext("2d");
+          cellImage = cellCtx ? cellCtx.createImageData(cw, ch) : null;
+        }
+        if (cellCtx && cellImage && cellCanvas) {
+          const px = cellImage.data;
+          for (let row = 0; row < ch; row += 1) {
+            for (let col = 0; col < cw; col += 1) {
+              const value = field[row * cols + col];
+              const band = Math.min(contourCount - 1, Math.floor(value * contourCount));
+              const tone = tones[band >= 0 ? band % 3 : 2];
+              const o = (row * cw + col) * 4;
+              px[o] = tone[0];
+              px[o + 1] = tone[1];
+              px[o + 2] = tone[2];
+              px[o + 3] = (0.035 + value * 0.1) * 255;
+            }
           }
+          cellCtx.putImageData(cellImage, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(cellCanvas, 0, 0, cw * step, ch * step);
         }
 
         ctx.globalCompositeOperation = "lighter";
+        const lineStride = Math.max(1, Math.round(Math.max(8, Math.min(logicalWidth, logicalHeight) / 58) / step)); // lines keep their old spacing
         const levels = [0.14, 0.24, 0.34, 0.46, 0.58, 0.7, 0.82];
         for (let levelIndex = 0; levelIndex < levels.length; levelIndex += 1) {
           const level = levels[levelIndex];
@@ -133,10 +154,10 @@ export function BathymetrySplash({ color = "#5dd6ff" }: { color?: string }) {
           ctx.strokeStyle = rgba(rgb, 0.08 + levelIndex * 0.02);
           ctx.lineWidth = 1 + levelIndex * 0.08;
           ctx.beginPath();
-          for (let row = 0; row < rows; row += 1) {
+          for (let row = 0; row < rows; row += lineStride) {
             const y = row * step;
             let started = false;
-            for (let col = 0; col < cols; col += 1) {
+            for (let col = 0; col < cols; col += lineStride) {
               const x = col * step;
               const value = field[row * cols + col];
               if (Math.abs(value - level) < 0.06) {
