@@ -5,7 +5,7 @@ import * as React from "react";
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { fcos, fsin } from "./lib/lappet-field";
-import { clamp, seededRandom } from "./lib/math";
+import { clamp, fastAtan2, seededRandom } from "./lib/math";
 import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
 
 /**
@@ -26,6 +26,12 @@ const STEPS = 64; // iterations per orbit per frame
 const FADE = 0.93; // density kept per frame (lower = shorter trails)
 const GAIN = 0.5; // brightness
 const MORPH_SECONDS = 17; // time to glide to the next parameter set
+
+/** Brightness 1 - e^(-n·GAIN) as a table over n (1/LUM_SCALE steps; saturates well before the last entry). */
+const LUM_SCALE = 256;
+const LUM_LAST = 4095;
+const LUM = new Float32Array(LUM_LAST + 1);
+for (let i = 0; i <= LUM_LAST; i += 1) LUM[i] = 1 - Math.exp(-(i / LUM_SCALE) * GAIN);
 
 // well-known Clifford attractor settings (a, b, c, d)
 const SETS: [number, number, number, number][] = [
@@ -144,7 +150,7 @@ export function AttractorSplash({ color = "#5dd6ff" }: { color?: string }) {
             const gi = gy * gw + gx;
             dens[gi] += 1;
             // direction of travel → colour (smooth along a filament)
-            hue[gi] += (Math.atan2(ny - y, nx - x) / (Math.PI * 2) + 0.5) % 1;
+            hue[gi] += (fastAtan2(ny - y, nx - x) / (Math.PI * 2) + 0.5) % 1;
           }
           x = nx;
           y = ny;
@@ -182,7 +188,7 @@ export function AttractorSplash({ color = "#5dd6ff" }: { color?: string }) {
             d[o + 3] = 255;
             continue;
           }
-          const lum = 1 - Math.exp(-n * GAIN);
+          const lum = LUM[n * LUM_SCALE < LUM_LAST ? (n * LUM_SCALE) | 0 : LUM_LAST];
           ringColor(ring, (hue[i] / n) * 5 + t * 0.05, tone);
           const core = lum * lum;
           const r = shadow[0] + (deep[0] - shadow[0]) * 0.6 + (tone[0] - deep[0]) * lum * 1.15 + hi[0] * core * 0.5;

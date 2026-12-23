@@ -12,6 +12,7 @@ import {
   type CubeMoireBand,
 } from "./lib/cube-moire-texture";
 import { rgba } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -33,9 +34,9 @@ function sampleDepthField(
   }
 
   const sweep =
-    0.12 * Math.sin((x + y) * 0.0038 + timeSeconds * 0.32) +
-    0.08 * Math.cos((x - y) * 0.0029 - timeSeconds * 0.24) +
-    0.04 * Math.sin(x * 0.0018 + y * 0.0023 + timeSeconds * 0.18);
+    0.12 * fsin((x + y) * 0.0038 + timeSeconds * 0.32) +
+    0.08 * fcos((x - y) * 0.0029 - timeSeconds * 0.24) +
+    0.04 * fsin(x * 0.0018 + y * 0.0023 + timeSeconds * 0.18);
   return value + sweep;
 }
 
@@ -161,8 +162,8 @@ export function BathymetrySplash({ color = "#5dd6ff" }: { color?: string }) {
               const x = col * step;
               const value = field[row * cols + col];
               if (Math.abs(value - level) < 0.06) {
-                const mx = x + Math.sin((x + y) * 0.01 + timeSeconds * 0.9) * 1.4;
-                const my = y + Math.cos((x - y) * 0.01 - timeSeconds * 0.7) * 1.2;
+                const mx = x + fsin((x + y) * 0.01 + timeSeconds * 0.9) * 1.4;
+                const my = y + fcos((x - y) * 0.01 - timeSeconds * 0.7) * 1.2;
                 if (!started) {
                   ctx.moveTo(mx, my);
                   started = true;

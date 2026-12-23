@@ -5,6 +5,7 @@ import * as React from "react";
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp, seededRandom } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 /**
  * Nebula: Atlas Drift's mechanism (a 3D scene seen through a slowly orbiting perspective camera, additive light) used
@@ -233,14 +234,14 @@ export function NebulaSplash({ color = "#5dd6ff" }: { color?: string }) {
         const time = nowMs * 0.001 * DRIFT;
 
         // camera: slow yaw/pitch around the cloud plus a drifting pan (Atlas Drift's orbit)
-        const yaw = time * 0.03 + Math.sin(time * 0.017) * 0.35;
-        const pitch = Math.sin(time * 0.021) * 0.14;
-        const cy = Math.cos(yaw);
-        const sy = Math.sin(yaw);
-        const cp = Math.cos(pitch);
-        const sp = Math.sin(pitch);
-        const panX = Math.sin(time * 0.026) * w * 0.05;
-        const panY = Math.cos(time * 0.019) * h * 0.04;
+        const yaw = time * 0.03 + fsin(time * 0.017) * 0.35;
+        const pitch = fsin(time * 0.021) * 0.14;
+        const cy = fcos(yaw);
+        const sy = fsin(yaw);
+        const cp = fcos(pitch);
+        const sp = fsin(pitch);
+        const panX = fsin(time * 0.026) * w * 0.05;
+        const panY = fcos(time * 0.019) * h * 0.04;
         const camD = S * 2.7;
         const focal = S * 2.7;
         const cx = w * 0.5 + panX;
@@ -250,8 +251,8 @@ export function NebulaSplash({ color = "#5dd6ff" }: { color?: string }) {
         for (let i = 0; i < puffs.length; i += 1) {
           const p = puffs[i];
           // the gas churns slowly in place
-          const ox = Math.sin(time * 0.35 + p.phase) * S * 0.035;
-          const oy = Math.cos(time * 0.29 + p.phase * 1.3) * S * 0.03;
+          const ox = fsin(time * 0.35 + p.phase) * S * 0.035;
+          const oy = fcos(time * 0.29 + p.phase * 1.3) * S * 0.03;
           const px = p.x + ox;
           const py = p.y + oy;
           const x1 = px * cy - p.z * sy;
@@ -288,9 +289,9 @@ export function NebulaSplash({ color = "#5dd6ff" }: { color?: string }) {
           const x = projected[i * 4];
           const y = projected[i * 4 + 1];
           if (x < -r * 1.6 || x > w + r * 1.6 || y < -r * 1.6 || y > h + r * 1.6) continue;
-          const breathe = 0.78 + 0.22 * Math.sin(time * 0.9 + p.phase);
+          const breathe = 0.78 + 0.22 * fsin(time * 0.9 + p.phase);
           const rot = p.rot + yaw * 0.6;
-          g.setTransform(Math.cos(rot) * r * sc / 64, Math.sin(rot) * r * sc / 64, -Math.sin(rot) * r * p.squash * sc / 64, Math.cos(rot) * r * p.squash * sc / 64, x * sc, y * sc);
+          g.setTransform(fcos(rot) * r * sc / 64, fsin(rot) * r * sc / 64, -fsin(rot) * r * p.squash * sc / 64, fcos(rot) * r * p.squash * sc / 64, x * sc, y * sc);
           if (p.dust) {
             g.globalCompositeOperation = "source-over";
             g.globalAlpha = Math.min(0.9, p.alpha * breathe * 1.6);
@@ -302,7 +303,7 @@ export function NebulaSplash({ color = "#5dd6ff" }: { color?: string }) {
             g.drawImage(sprites[p.tone], -64, -64);
             if (p.core) {
               g.globalAlpha = Math.min(1, p.alpha * 0.9 * breathe * nearFade);
-              g.setTransform(Math.cos(rot) * r * 0.45 * sc / 64, Math.sin(rot) * r * 0.45 * sc / 64, -Math.sin(rot) * r * 0.45 * p.squash * sc / 64, Math.cos(rot) * r * 0.45 * p.squash * sc / 64, x * sc, y * sc);
+              g.setTransform(fcos(rot) * r * 0.45 * sc / 64, fsin(rot) * r * 0.45 * sc / 64, -fsin(rot) * r * 0.45 * p.squash * sc / 64, fcos(rot) * r * 0.45 * p.squash * sc / 64, x * sc, y * sc);
               g.drawImage(hotSprite, -64, -64);
             }
           }
@@ -332,7 +333,7 @@ export function NebulaSplash({ color = "#5dd6ff" }: { color?: string }) {
           const x = cx + x1 * k;
           const y = cyy + y1 * k;
           if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
-          const twinkle = 0.7 + 0.3 * Math.sin(time * 2.2 + s.phase);
+          const twinkle = 0.7 + 0.3 * fsin(time * 2.2 + s.phase);
           const c = starColors[s.tone];
           const rad = s.size * Math.min(1.6, k);
           const bright = i < BRIGHT_STARS;

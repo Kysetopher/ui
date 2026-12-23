@@ -5,6 +5,7 @@ import * as React from "react";
 import { createAnimationBuffers, startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { rgba } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -25,13 +26,13 @@ function sampleWaterField(x: number, y: number, width: number, height: number, t
   const perspective = 1 - clamp01(depth * 0.92);
   const stretch = 0.78 + depth * 1.7;
 
-  const waveA = Math.sin((nx * 13.8 + ny * 4.1) * stretch + time * 0.94);
-  const waveB = Math.sin((nx * 14.25 - ny * 3.85) * stretch - time * 0.91 + 1.4);
-  const waveC = Math.sin((nx * 7.3 + ny * 11.6) + time * 0.43);
-  const waveD = Math.cos((nx * 9.4 - ny * 8.8) - time * 0.36 + waveC * 0.7);
+  const waveA = fsin((nx * 13.8 + ny * 4.1) * stretch + time * 0.94);
+  const waveB = fsin((nx * 14.25 - ny * 3.85) * stretch - time * 0.91 + 1.4);
+  const waveC = fsin((nx * 7.3 + ny * 11.6) + time * 0.43);
+  const waveD = fcos((nx * 9.4 - ny * 8.8) - time * 0.36 + waveC * 0.7);
 
   const interference = waveA * waveB;
-  const moire = Math.sin((waveA + waveB) * 1.8 + waveC * 1.15 + waveD * 0.65);
+  const moire = fsin((waveA + waveB) * 1.8 + waveC * 1.15 + waveD * 0.65);
   const crest = 0.5 + 0.5 * interference;
   const shimmer = 0.5 + 0.5 * moire;
   const horizon = 1 - clamp01(Math.abs(depth - 0.46) / 0.56);
@@ -75,6 +76,7 @@ export function LacroixSplash({ color = "#5dd6ff" }: { color?: string }) {
     if (!ctx) return;
 
     const buffers = createAnimationBuffers(4096);
+    const styleCache = new Map<string, string>();
     let logicalWidth = 0;
     let logicalHeight = 0;
     let logicalDpr = 1;
@@ -127,7 +129,7 @@ export function LacroixSplash({ color = "#5dd6ff" }: { color?: string }) {
 
             const crest = smoothstep(0.48, 0.82, value);
             const gloss = smoothstep(0.18, 0.02, Math.abs(slopeX) * 0.68 + Math.abs(slopeY) * 0.32);
-            const bandPulse = 0.5 + 0.5 * Math.sin((sampleY / logicalHeight) * 9.5 - time * 0.82);
+            const bandPulse = 0.5 + 0.5 * fsin((sampleY / logicalHeight) * 9.5 - time * 0.82);
             const light = clamp01(
               value * 0.42 +
                 crest * 0.3 +
@@ -137,7 +139,15 @@ export function LacroixSplash({ color = "#5dd6ff" }: { color?: string }) {
             const poster = Math.round(light * 6) / 6;
             const tone = toneForIntensity(palette, poster);
 
-            ctx.fillStyle = rgba(tone, 0.07 + light * 0.11);
+            // the fill string is cached per (tone, alpha step): building it per cell was most of the cost
+            const q = Math.round(light * 128);
+            const key = tone + q;
+            let style = styleCache.get(key);
+            if (style === undefined) {
+              style = rgba(tone, 0.07 + (q / 128) * 0.11);
+              styleCache.set(key, style);
+            }
+            ctx.fillStyle = style;
             ctx.fillRect(x, y, cellWidth, rowHeight);
           }
         }

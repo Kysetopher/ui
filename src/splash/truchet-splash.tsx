@@ -6,6 +6,7 @@ import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp } from "./lib/math";
 import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
+import { fsin } from "./lib/trig";
 
 /**
  * Truchet: a multi-scale Truchet weave. Every tile holds two quarter-circle arcs on opposite corners; wherever two
@@ -28,7 +29,7 @@ const DRIFT = 8; // px per second the whole weave slides
 const COLOR_SPIN = 0.035; // palette cycles per second
 
 function hash(a: number, b: number, c = 0, d = 0) {
-  const n = Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + d * 191.3) * 43758.5453123;
+  const n = fsin(a * 127.1 + b * 311.7 + c * 74.7 + d * 191.3) * 43758.5453123;
   return n - Math.floor(n);
 }
 function ease(x: number) {

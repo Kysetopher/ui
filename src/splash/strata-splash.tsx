@@ -46,8 +46,8 @@ function splatBands(bands: CubeMoireBand[], field: Float32Array, cols: number, r
     const crossDenom = Math.max(1, band.radius * band.stretch);
     const cx = band.baseX + fsin(t * 0.08 + band.phase) * band.radius * 0.14;
     const cy = band.baseY + fcos(t * 0.06 + band.phase * 0.83) * band.radius * 0.1;
-    const cosS = Math.cos(band.skew);
-    const sinS = Math.sin(band.skew);
+    const cosS = fcos(band.skew);
+    const sinS = fsin(band.skew);
     const invR = 1 / band.radius;
     const invC = 1 / crossDenom;
     // bounding box of the band's reach (a rotated ellipse-ish rectangle)

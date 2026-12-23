@@ -1,3 +1,4 @@
+import { fcos, fsin } from "./trig";
 export type CubeFace = {
   points: Array<[number, number]>;
   fill: string;
@@ -53,12 +54,12 @@ export function buildCubeFrame({
   const centerX = width * 0.5;
   const centerY = height * 0.5;
   const baseSize = Math.min(width, height) * (quiet ? 0.24 : 0.27);
-  const size = baseSize * (0.96 + Math.sin(timeSeconds * 0.17) * (quiet ? 0.008 : 0.02));
-  const dx = 0.72 + Math.sin(timeSeconds * 0.11) * (quiet ? 0.01 : 0.03);
-  const dy = 0.42 + Math.cos(timeSeconds * 0.09) * (quiet ? 0.008 : 0.02);
-  const scale = 0.92 + Math.sin(timeSeconds * 0.13 + progress * 3.1) * (quiet ? 0.01 : 0.04);
+  const size = baseSize * (0.96 + fsin(timeSeconds * 0.17) * (quiet ? 0.008 : 0.02));
+  const dx = 0.72 + fsin(timeSeconds * 0.11) * (quiet ? 0.01 : 0.03);
+  const dy = 0.42 + fcos(timeSeconds * 0.09) * (quiet ? 0.008 : 0.02);
+  const scale = 0.92 + fsin(timeSeconds * 0.13 + progress * 3.1) * (quiet ? 0.01 : 0.04);
   const wobble = quiet ? 0.015 : 0.06;
-  const bandShift = Math.sin(timeSeconds * (quiet ? 0.18 : 0.28) + progress * 4.5) * size * wobble;
+  const bandShift = fsin(timeSeconds * (quiet ? 0.18 : 0.28) + progress * 4.5) * size * wobble;
 
   const top = {
     points: [

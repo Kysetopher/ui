@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { createSplashPalette } from "./lib/color";
 import { fsin, startLappetField, type LappetFieldHooks } from "./lib/lappet-field";
+import { fcos } from "./lib/trig";
 
 /** Vortex controls. */
 const SPIN = 0.35; // rad/s the whole field turns (clockwise)
@@ -38,7 +39,7 @@ function vortexHooks(): LappetFieldHooks {
         const ref = Math.min(w, h);
         const dx = x - w * 0.5;
         const dy = y - h * 0.5;
-        const r = Math.hypot(dx, dy) + 0.001;
+        const r = Math.sqrt(dx * dx + dy * dy) + 0.001;
         const theta = Math.atan2(dy, dx);
         cache[o] = ARMS * theta + WIND * 2.302585 * Math.log(r / ref) * ARMS * 0.5; // arm phase (log spiral)
         cache[o + 1] = r * 0.045; // filament phase
@@ -61,14 +62,14 @@ function vortexHooks(): LappetFieldHooks {
       const { cx, cy, reach } = centre(w, h);
       const dx = x - cx;
       const dy = y - cy;
-      const r = Math.hypot(dx, dy) + 0.001;
+      const r = Math.sqrt(dx * dx + dy * dy) + 0.001;
       const inner = Math.exp(-r / reach);
       // rings drift inward; the centre turns faster than the rim
-      const rr = r * (1 + PULL * Math.sin(r * 0.012 + time * 1.6));
+      const rr = r * (1 + PULL * fsin(r * 0.012 + time * 1.6));
       const k = rr / r;
       const a = time * SPIN + inner * TWIST;
-      const c = Math.cos(a);
-      const s = Math.sin(a);
+      const c = fcos(a);
+      const s = fsin(a);
       out.x = cx + (dx * k * c + dy * k * s);
       out.y = cy + (-dx * k * s + dy * k * c);
     },
@@ -76,11 +77,11 @@ function vortexHooks(): LappetFieldHooks {
       const { cx, cy, reach } = centre(w, h);
       const dx = x - cx;
       const dy = y - cy;
-      const r = Math.hypot(dx, dy) + 0.001;
+      const r = Math.sqrt(dx * dx + dy * dy) + 0.001;
       const inner = Math.exp(-r / reach);
       const omega = SPIN * (1 + 2.2 * inner); // rad/s, the same turn the field has
       const inward = Math.min(w, h) * INFLOW * (0.35 + inner);
-      const mag = Math.hypot(gx, gy) + 0.02;
+      const mag = Math.sqrt(gx * gx + gy * gy) + 0.02;
       const along = Math.min(w, h) * 0.012; // a little drift along the field's contours
       out.x = (-dy / r) * omega * r - (dx / r) * inward + (-gy / mag) * along;
       out.y = (dx / r) * omega * r - (dy / r) * inward + (gx / mag) * along;
@@ -88,11 +89,11 @@ function vortexHooks(): LappetFieldHooks {
     },
     spawn(random, w, h, out) {
       const { cx, cy } = centre(w, h);
-      const rmax = Math.hypot(w, h) * 0.5;
+      const rmax = Math.sqrt(w * w + h * h) * 0.5;
       const a = random() * Math.PI * 2;
       const r = rmax * (0.3 + 0.7 * random());
-      out.x = cx + Math.cos(a) * r;
-      out.y = cy + Math.sin(a) * r;
+      out.x = cx + fcos(a) * r;
+      out.y = cy + fsin(a) * r;
     },
   };
 }

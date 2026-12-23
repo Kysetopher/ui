@@ -5,6 +5,7 @@ import * as React from "react";
 import { createAnimationBuffers, startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { rgba } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -93,9 +94,9 @@ function projectPoint(
 }
 
 function sampleFieldLift(band: OrbitBand, time: number, angle: number) {
-  const slowWave = Math.sin(time * 0.45 + band.phase * 1.4) * band.radiusY * 0.09;
-  const fastWave = Math.sin(angle * 2.4 + time * 1.15 + band.phase) * band.radiusY * 0.05;
-  const driftWave = Math.cos(angle * 3.2 - time * 0.72 + band.phase * 0.6) * band.radiusY * 0.025;
+  const slowWave = fsin(time * 0.45 + band.phase * 1.4) * band.radiusY * 0.09;
+  const fastWave = fsin(angle * 2.4 + time * 1.15 + band.phase) * band.radiusY * 0.05;
+  const driftWave = fcos(angle * 3.2 - time * 0.72 + band.phase * 0.6) * band.radiusY * 0.025;
   return slowWave + fastWave + driftWave;
 }
 
@@ -118,24 +119,24 @@ function buildOrbitPath(
   for (let i = 0; i < sampleCount * 3; i += 1) {
     const t = i / Math.max(1, sampleCount * 3 - 1);
     const angle = startAngle + t * span;
-    const wobble = Math.sin(angle * 2.2 + time * 0.56 + band.phase) * 0.065 + Math.cos(angle * 4.4 - time * 0.08) * 0.025;
+    const wobble = fsin(angle * 2.2 + time * 0.56 + band.phase) * 0.065 + fcos(angle * 4.4 - time * 0.08) * 0.025;
     const spread = 1 + wobble;
-    const fieldLift = Math.sin(time * 0.14 + band.phase * 1.2) * band.radiusY * 0.08;
-    const x = Math.cos(angle) * band.radiusX * spread;
+    const fieldLift = fsin(time * 0.14 + band.phase * 1.2) * band.radiusY * 0.08;
+    const x = fcos(angle) * band.radiusX * spread;
     const y =
-      Math.sin(angle) * band.radiusY * (1 + Math.sin(angle * 2 + band.phase) * 0.03) +
+      fsin(angle) * band.radiusY * (1 + fsin(angle * 2 + band.phase) * 0.03) +
       fieldLift +
-      Math.sin(angle * 3 + time * 0.3 + band.phase) * band.radiusY * 0.04;
+      fsin(angle * 3 + time * 0.3 + band.phase) * band.radiusY * 0.04;
     const z =
-      Math.sin(angle + band.phase) * band.radiusX * 0.18 +
-      Math.cos(angle * 2.2 - band.phase) * band.radiusY * 0.16 +
+      fsin(angle + band.phase) * band.radiusX * 0.18 +
+      fcos(angle * 2.2 - band.phase) * band.radiusY * 0.16 +
       band.depth * 42 +
-      Math.sin(time * 0.25 + band.phase) * 16;
+      fsin(time * 0.25 + band.phase) * 16;
 
-    const rotatedX = x * Math.cos(ringLean) - z * Math.sin(ringLean);
-    const rotatedZ = x * Math.sin(ringLean) + z * Math.cos(ringLean);
-    const rotatedY = y * Math.cos(ringTilt) - rotatedZ * Math.sin(ringTilt);
-    const finalZ = y * Math.sin(ringTilt) + rotatedZ * Math.cos(ringTilt);
+    const rotatedX = x * fcos(ringLean) - z * fsin(ringLean);
+    const rotatedZ = x * fsin(ringLean) + z * fcos(ringLean);
+    const rotatedY = y * fcos(ringTilt) - rotatedZ * fsin(ringTilt);
+    const finalZ = y * fsin(ringTilt) + rotatedZ * fcos(ringTilt);
     const projected = projectPoint(rotatedX, rotatedY, finalZ, centerX, centerY, cameraDistance, zoom);
 
     const offset = i * 2;
@@ -222,13 +223,13 @@ export function AtlasDriftSplash({ color = "#38bdf8" }: { color?: string }) {
 
         const time = nowMs * 0.001 * MOTION_SCALE;
         const cameraOrbitX =
-          Math.sin(time * 0.018) * logicalWidth * 0.15 +
-          Math.cos(time * 0.006) * logicalWidth * 0.06 +
-          Math.sin(time * 0.041) * logicalWidth * 0.025;
+          fsin(time * 0.018) * logicalWidth * 0.15 +
+          fcos(time * 0.006) * logicalWidth * 0.06 +
+          fsin(time * 0.041) * logicalWidth * 0.025;
         const cameraOrbitY =
-          Math.cos(time * 0.016) * logicalHeight * 0.13 +
-          Math.sin(time * 0.009) * logicalHeight * 0.05 +
-          Math.cos(time * 0.038) * logicalHeight * 0.02;
+          fcos(time * 0.016) * logicalHeight * 0.13 +
+          fsin(time * 0.009) * logicalHeight * 0.05 +
+          fcos(time * 0.038) * logicalHeight * 0.02;
         const centerX = logicalWidth * 0.5 + cameraOrbitX;
         const centerY = logicalHeight * 0.5 + cameraOrbitY;
         const cameraDistance = Math.max(logicalWidth, logicalHeight) * 2.8;
@@ -261,8 +262,8 @@ export function AtlasDriftSplash({ color = "#38bdf8" }: { color?: string }) {
 
         for (let i = 0; i < bands.length; i += 1) {
           const band = bands[i];
-          const ringTilt = band.tiltX + Math.sin(time * 0.024 + band.phase) * 0.11;
-          const ringLean = band.tiltY + Math.cos(time * 0.02 + band.phase) * 0.09;
+          const ringTilt = band.tiltX + fsin(time * 0.024 + band.phase) * 0.11;
+          const ringLean = band.tiltY + fcos(time * 0.02 + band.phase) * 0.09;
           const sampleCount = Math.max(48, Math.floor(72 * band.density));
           // Project directly into the frame scratch buffer — no per-band
           // allocation or copy.
@@ -297,16 +298,16 @@ export function AtlasDriftSplash({ color = "#38bdf8" }: { color?: string }) {
           const band = bands[dot.bandIndex];
           const orbitTime = time * (0.03 + dot.depth * 0.01);
           const angle = dot.angle + orbitTime + dot.phase * 0.22;
-          const ringRadiusX = band.radiusX * (0.98 + Math.sin(time * 0.02 + band.phase) * 0.02);
-          const ringRadiusY = band.radiusY * (0.98 + Math.cos(time * 0.018 + band.phase) * 0.015);
+          const ringRadiusX = band.radiusX * (0.98 + fsin(time * 0.02 + band.phase) * 0.02);
+          const ringRadiusY = band.radiusY * (0.98 + fcos(time * 0.018 + band.phase) * 0.015);
           const fieldLift = sampleFieldLift(band, time, angle);
-          const x = Math.cos(angle) * ringRadiusX * dot.radiusJitter;
-          const y = Math.sin(angle) * ringRadiusY * dot.radiusJitter + fieldLift;
+          const x = fcos(angle) * ringRadiusX * dot.radiusJitter;
+          const y = fsin(angle) * ringRadiusY * dot.radiusJitter + fieldLift;
           const z =
-            Math.sin(angle + band.phase) * ringRadiusX * 0.2 +
-            Math.cos(angle * 2 - band.phase) * ringRadiusY * 0.16 +
+            fsin(angle + band.phase) * ringRadiusX * 0.2 +
+            fcos(angle * 2 - band.phase) * ringRadiusY * 0.16 +
             dot.depth * 42 +
-            Math.sin(time * 0.08 + dot.phase) * 18;
+            fsin(time * 0.08 + dot.phase) * 18;
 
           const projected = projectPoint(
             x,
@@ -318,7 +319,7 @@ export function AtlasDriftSplash({ color = "#38bdf8" }: { color?: string }) {
             zoom,
           );
 
-          const alpha = 0.09 + (Math.sin(time * 0.68 + dot.phase) * 0.5 + 0.5) * (0.2 + dot.depth * 0.12);
+          const alpha = 0.09 + (fsin(time * 0.68 + dot.phase) * 0.5 + 0.5) * (0.2 + dot.depth * 0.12);
           const rgb = dot.tint > 0.45 ? palette.highlight : palette.soft;
           ctx.beginPath();
           ctx.arc(projected.x, projected.y, dot.size * projected.perspective, 0, Math.PI * 2);

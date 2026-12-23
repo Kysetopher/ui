@@ -24,13 +24,8 @@ const DEFAULT_SPEED = 0.55; // how fast the field evolves
 const RIPPLE_EVERY = 2.6; // seconds between self-made ripples while nobody is touching it
 const BAND_CUTOFF = 4.5; // a band is ignored where its falloff exceeds this (speed)
 
-// Sine table: the per-pixel shading would otherwise spend its whole frame in Math.sin.
-const LUT = 2048;
-const SIN = new Float32Array(LUT);
-for (let i = 0; i < LUT; i += 1) SIN[i] = Math.sin((i / LUT) * Math.PI * 2);
-const K = LUT / (Math.PI * 2);
-export const fsin = (x: number) => SIN[(x * K) & (LUT - 1)];
-export const fcos = (x: number) => SIN[(x * K + LUT / 4) & (LUT - 1)];
+export { fcos, fsin } from "./trig";
+import { fcos, fsin } from "./trig";
 
 type Rgb = [number, number, number];
 type Ripple = { x: number; y: number; t0: number; amp: number; speed: number; width: number; life: number };
@@ -386,7 +381,7 @@ export function startLappetField(canvas: HTMLCanvasElement, palette: Palette, ho
         const gi = gy * gw + gx;
         const dFx = F[gi + 1] - F[gi - 1];
         const dFy = F[gi + gw] - F[gi - gw];
-        const mag = Math.hypot(dFx, dFy) + 0.02;
+        const mag = Math.sqrt(dFx * dFx + dFy * dFy) + 0.02;
         if (hooks.velocity) {
           vel.respawn = false;
           hooks.velocity(p.x, p.y, nowMs * 0.001, dFx, dFy, F[gi], w, h, vel);
@@ -407,7 +402,7 @@ export function startLappetField(canvas: HTMLCanvasElement, palette: Palette, ho
           const age = t - rp.t0;
           const dx = p.x - rp.x;
           const dy = p.y - rp.y;
-          const d = Math.hypot(dx, dy) + 0.001;
+          const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
           const u = (d - rp.speed * age) / rp.width;
           if (u > 2.5 || u < -2.5) continue;
           const kick = Math.exp(-u * u) * (1 - age / rp.life) * rp.amp * 2.2 * dt;

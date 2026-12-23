@@ -5,6 +5,7 @@ import * as React from "react";
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp, rgba, seededRandom } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -29,7 +30,7 @@ function flow(x: number, y: number, t: number, out: { x: number; y: number }) {
   let vx = 0;
   let vy = 0;
   for (const wv of WAVES) {
-    const c = Math.cos(wv.kx * x + wv.ky * y + wv.w * t + wv.p) * wv.a;
+    const c = fcos(wv.kx * x + wv.ky * y + wv.w * t + wv.p) * wv.a;
     vx += wv.ky * c;
     vy -= wv.kx * c;
   }
@@ -115,7 +116,7 @@ export function FloatstarSplash({ color = "#38bdf8" }: { color?: string }) {
           if (d.y < -4) d.y += h + 8;
           else if (d.y > h + 4) d.y -= h + 8;
 
-          const tw = 0.5 + 0.5 * Math.sin((nowMs * 0.001 / d.period) * Math.PI * 2 + d.phase);
+          const tw = 0.5 + 0.5 * fsin((nowMs * 0.001 / d.period) * Math.PI * 2 + d.phase);
           ctx.globalAlpha = d.peak * (0.25 + 0.75 * tw * tw) * (1 - d.depth * 0.5);
           ctx.beginPath();
           ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);

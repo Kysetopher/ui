@@ -6,6 +6,7 @@ import { createAnimationBuffers, startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { drawSpline } from "./lib/geometry";
 import { clamp, rgba, seededRandom } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -127,16 +128,16 @@ function projectLappetStrand({
   const right = buffers.allocScratchF32(strand.pointCount * 2);
   const yStart = -height * (0.4 + strand.layerIndex * 0.08);
   const yEnd = height * (1.36 + strand.layerIndex * 0.12);
-  const orbit = Math.sin(timeSeconds * 0.16 + strand.phase + strand.layerIndex * 0.3);
+  const orbit = fsin(timeSeconds * 0.16 + strand.phase + strand.layerIndex * 0.3);
   let depthSum = 0;
 
   for (let point = 0; point < strand.pointCount; point += 1) {
     const t = strand.pointCount === 1 ? 0 : point / (strand.pointCount - 1);
-    const curve = Math.sin(t * Math.PI);
+    const curve = fsin(t * Math.PI);
     const y = yStart + t * (yEnd - yStart);
-    const ribbonWaveA = Math.sin(t * Math.PI * strand.twist * 2 + timeSeconds * strand.speed * 1.28 + strand.phase);
-    const ribbonWaveB = Math.cos(t * Math.PI * (strand.twist * 1.6 + 0.7) - timeSeconds * (strand.speed * 1.08) + strand.phase * 0.8);
-    const ribbonWaveC = Math.sin((t * 6.2 + strand.layerIndex * 0.17) * Math.PI + timeSeconds * 0.7 + strand.phase * 0.33);
+    const ribbonWaveA = fsin(t * Math.PI * strand.twist * 2 + timeSeconds * strand.speed * 1.28 + strand.phase);
+    const ribbonWaveB = fcos(t * Math.PI * (strand.twist * 1.6 + 0.7) - timeSeconds * (strand.speed * 1.08) + strand.phase * 0.8);
+    const ribbonWaveC = fsin((t * 6.2 + strand.layerIndex * 0.17) * Math.PI + timeSeconds * 0.7 + strand.phase * 0.33);
 
     const centerX =
       strand.baseX +
@@ -148,7 +149,7 @@ function projectLappetStrand({
       strand.baseZ +
       ribbonWaveA * strand.amplitudeZ * 0.28 +
       ribbonWaveB * strand.secondaryAmplitudeZ * 0.24 +
-      Math.cos((t - 0.5) * Math.PI * 2.1 + timeSeconds * 0.52 + strand.phase * 0.42) * 18 +
+      fcos((t - 0.5) * Math.PI * 2.1 + timeSeconds * 0.52 + strand.phase * 0.42) * 18 +
       strand.depthBias * 0.22;
 
     const perspective = FOCAL_LENGTH / (FOCAL_LENGTH + centerZ);
@@ -159,13 +160,13 @@ function projectLappetStrand({
     center[offset + 1] = screenY;
     depthSum += centerZ;
 
-    const foldA = 0.5 + 0.5 * Math.sin(t * Math.PI * (2.6 + strand.twist * 0.45) + timeSeconds * 1.34 + strand.phase);
-    const foldB = 0.5 + 0.5 * Math.cos((t * 5.2 + strand.layerIndex * 0.22) * Math.PI - timeSeconds * 1.0 + strand.phase * 0.7);
-    const vein = Math.abs(Math.sin(t * Math.PI * 8.2 + timeSeconds * 1.8 + strand.phase * 1.4));
+    const foldA = 0.5 + 0.5 * fsin(t * Math.PI * (2.6 + strand.twist * 0.45) + timeSeconds * 1.34 + strand.phase);
+    const foldB = 0.5 + 0.5 * fcos((t * 5.2 + strand.layerIndex * 0.22) * Math.PI - timeSeconds * 1.0 + strand.phase * 0.7);
+    const vein = Math.abs(fsin(t * Math.PI * 8.2 + timeSeconds * 1.8 + strand.phase * 1.4));
     const volume = 0.22 + smoothstep(0.05, 0.95, foldA) * 0.64 + foldB * 0.42 + vein * 0.2;
     const shellRadius = (strand.radius * volume * (0.82 + curve * 0.24)) * perspective;
-    const curl = Math.sin(timeSeconds * 0.84 + t * 9.2 + strand.phase) * strand.curl * shellRadius * 0.24;
-    const asym = Math.sin(timeSeconds * 0.56 + t * 5.7 + strand.phase * 1.3) * shellRadius * 0.14;
+    const curl = fsin(timeSeconds * 0.84 + t * 9.2 + strand.phase) * strand.curl * shellRadius * 0.24;
+    const asym = fsin(timeSeconds * 0.56 + t * 5.7 + strand.phase * 1.3) * shellRadius * 0.14;
 
     left[offset] = screenX - shellRadius - curl - asym;
     left[offset + 1] = screenY;
@@ -270,8 +271,8 @@ function paintBackdrop(
 
   // Only the slow color shift is time-varying — paint it live.
   const shift = ctx.createLinearGradient(0, 0, width, 0);
-  shift.addColorStop(0, rgba(palette.primary, 0.025 + Math.sin(timeSeconds * 0.16) * 0.01));
-  shift.addColorStop(0.5, rgba(palette.highlight, 0.038 + Math.cos(timeSeconds * 0.12) * 0.01));
+  shift.addColorStop(0, rgba(palette.primary, 0.025 + fsin(timeSeconds * 0.16) * 0.01));
+  shift.addColorStop(0.5, rgba(palette.highlight, 0.038 + fcos(timeSeconds * 0.12) * 0.01));
   shift.addColorStop(1, rgba(palette.secondary, 0.022));
   ctx.fillStyle = shift;
   ctx.fillRect(0, 0, width, height);
@@ -354,8 +355,8 @@ export function VerticalLappetTornadoSplash({ color = "#38bdf8" }: { color?: str
         if (!logicalWidth || !logicalHeight || strands.length === 0 || !staticBackdrop) return;
         buffers.beginFrame();
         const timeSeconds = nowMs * 0.001 * 0.32;
-        const cameraX = logicalWidth * 0.5 + Math.sin(timeSeconds * 0.62) * logicalWidth * 0.04;
-        const cameraY = logicalHeight * 0.44 + Math.cos(timeSeconds * 0.46) * logicalHeight * 0.028;
+        const cameraX = logicalWidth * 0.5 + fsin(timeSeconds * 0.62) * logicalWidth * 0.04;
+        const cameraY = logicalHeight * 0.44 + fcos(timeSeconds * 0.46) * logicalHeight * 0.028;
 
         paintBackdrop(ctx, logicalWidth, logicalHeight, palette, timeSeconds, staticBackdrop);
 

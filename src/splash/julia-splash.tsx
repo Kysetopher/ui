@@ -6,6 +6,7 @@ import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp } from "./lib/math";
 import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
+import { fcos, fsin } from "./lib/trig";
 
 /**
  * Julia: the filled Julia set z → z² + c, drawn per pixel. The constant c slides slowly along the edge of the
@@ -82,16 +83,16 @@ export function JuliaSplash({ color = "#5dd6ff" }: { color?: string }) {
 
         // c rides the cardioid boundary (slightly inside / outside it), so the set keeps changing character
         const th = t * 0.05 * SPEED + 0.9;
-        const rr = 1 + 0.012 * Math.sin(t * 0.31);
-        const cr = (0.5 * Math.cos(th) - 0.25 * Math.cos(2 * th)) * rr;
-        const ci = (0.5 * Math.sin(th) - 0.25 * Math.sin(2 * th)) * rr;
+        const rr = 1 + 0.012 * fsin(t * 0.31);
+        const cr = (0.5 * fcos(th) - 0.25 * fcos(2 * th)) * rr;
+        const ci = (0.5 * fsin(th) - 0.25 * fsin(2 * th)) * rr;
 
         // the view slowly breathes and turns
-        const zoom = 1.15 + 0.3 * Math.sin(t * 0.06);
+        const zoom = 1.15 + 0.3 * fsin(t * 0.06);
         const rot = t * 0.025;
         const unit = 2.6 / (Math.min(pw, ph) * zoom);
-        const cs = Math.cos(rot) * unit;
-        const sn = Math.sin(rot) * unit;
+        const cs = fcos(rot) * unit;
+        const sn = fsin(rot) * unit;
         const mid = t * COLOR_SPIN;
 
         for (let py = 0; py < ph; py += 1) {

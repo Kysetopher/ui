@@ -6,6 +6,7 @@ import { drawSpline } from "./lib/geometry";
 import { rgba } from "./lib/math";
 import { createSplashPalette } from "./lib/color";
 import { buildWaveFrame, buildWaveStrands, type WaveStrand } from "./lib/waveform";
+import { fsin } from "./lib/trig";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -81,22 +82,22 @@ export function WaveformSilkSplash({ color = "#38bdf8" }: { color?: string }) {
             const dx = x - anchorX;
             const dy = strand.baseY - anchorY;
             const radial = Math.hypot(dx, dy);
-            const carrierA = Math.sin((x / 720) * Math.PI * 2 - timeSeconds * (0.12 * speedBoost) + strand.phase * 0.18);
-            const carrierB = Math.sin((x / 1120) * Math.PI * 2 + timeSeconds * (0.08 * speedBoost) - strand.phase * 0.12);
-            const carrierC = Math.sin((radial / 860) * Math.PI * 2 - timeSeconds * (0.14 * speedBoost) + strand.phase * 0.22);
+            const carrierA = fsin((x / 720) * Math.PI * 2 - timeSeconds * (0.12 * speedBoost) + strand.phase * 0.18);
+            const carrierB = fsin((x / 1120) * Math.PI * 2 + timeSeconds * (0.08 * speedBoost) - strand.phase * 0.12);
+            const carrierC = fsin((radial / 860) * Math.PI * 2 - timeSeconds * (0.14 * speedBoost) + strand.phase * 0.22);
             const carrierOffset =
               (carrierA * 1.25 + carrierB * 0.95 + carrierC * 0.65) * size * 1.65 * strand.curveInfluence;
 
-            const localA = Math.sin((x / strand.wavelength) * Math.PI * 2 - timeSeconds * strand.speed * speedBoost + strand.phase + s * 0.24);
-            const localB = Math.sin((x / (strand.wavelength * 1.7)) * Math.PI * 2 + timeSeconds * (strand.speed * 0.62 * speedBoost) - strand.phase * 0.9 + s * 0.16);
+            const localA = fsin((x / strand.wavelength) * Math.PI * 2 - timeSeconds * strand.speed * speedBoost + strand.phase + s * 0.24);
+            const localB = fsin((x / (strand.wavelength * 1.7)) * Math.PI * 2 + timeSeconds * (strand.speed * 0.62 * speedBoost) - strand.phase * 0.9 + s * 0.16);
             const localOffset = (localA * 0.72 + localB * 0.38) * strand.amplitude * strand.localInfluence;
             const detail =
-              Math.sin(x * 0.0042 - timeSeconds * 0.46 + s * 0.33) *
-              Math.sin(x * 0.0023 + timeSeconds * 0.21 - s * 0.14) *
+              fsin(x * 0.0042 - timeSeconds * 0.46 + s * 0.33) *
+              fsin(x * 0.0023 + timeSeconds * 0.21 - s * 0.14) *
               size *
               0.18 *
               strand.detailInfluence;
-            const compressionWave = Math.sin((x / 820) * Math.PI * 2 - timeSeconds * 0.11 + s * 0.09);
+            const compressionWave = fsin((x / 820) * Math.PI * 2 - timeSeconds * 0.11 + s * 0.09);
             const compressionFactor = 1 - Math.abs(compressionWave) * 0.18;
 
             const offset = i * 2;
@@ -104,9 +105,9 @@ export function WaveformSilkSplash({ color = "#38bdf8" }: { color?: string }) {
             animatedXY[offset + 1] = strand.baseY + carrierOffset + localOffset * compressionFactor + detail * compressionFactor;
           }
 
-          const opacityWaveA = Math.sin(timeSeconds * 0.22 + strand.opacityPhase + s * 0.15);
-          const opacityWaveB = Math.sin(normalizedBand * Math.PI * 2 * 1.4 - timeSeconds * 0.1);
-          const opacityWaveC = Math.sin(timeSeconds * 0.08 + s * 0.32);
+          const opacityWaveA = fsin(timeSeconds * 0.22 + strand.opacityPhase + s * 0.15);
+          const opacityWaveB = fsin(normalizedBand * Math.PI * 2 * 1.4 - timeSeconds * 0.1);
+          const opacityWaveC = fsin(timeSeconds * 0.08 + s * 0.32);
           const opacityMix = (opacityWaveA * 0.5 + opacityWaveB * 0.3 + opacityWaveC * 0.2 + 1) / 2;
           const glowOpacity = 0.08 + opacityMix * 0.24;
           const lineOpacity = 0.18 + opacityMix * 0.42;

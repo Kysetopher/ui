@@ -1,6 +1,7 @@
 import { createAnimationBuffers } from "./animation";
 import { rgba, stableIndexFromNumber } from "./math";
 import type { SplashPalette } from "./color";
+import { fcos, fsin } from "./trig";
 
 export type WaveStrand = {
   baseY: number;
@@ -88,10 +89,10 @@ export function buildWaveFrame({
   palette: SplashPalette;
 }) {
   buffers.beginFrame();
-  const pulse = 0.5 + 0.5 * Math.sin(timeSeconds * 0.82);
-  const slowPulse = 0.5 + 0.5 * Math.sin(timeSeconds * 0.19 + 1.1);
-  const anchorX = width * (0.5 + Math.sin(timeSeconds * 0.07) * 0.08);
-  const anchorY = height * (0.5 + Math.cos(timeSeconds * 0.05) * 0.08);
+  const pulse = 0.5 + 0.5 * fsin(timeSeconds * 0.82);
+  const slowPulse = 0.5 + 0.5 * fsin(timeSeconds * 0.19 + 1.1);
+  const anchorX = width * (0.5 + fsin(timeSeconds * 0.07) * 0.08);
+  const anchorY = height * (0.5 + fcos(timeSeconds * 0.05) * 0.08);
 
   ctx.clearRect(0, 0, width, height);
   const sky = ctx.createLinearGradient(0, 0, width, height);

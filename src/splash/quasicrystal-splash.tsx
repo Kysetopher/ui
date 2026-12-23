@@ -6,6 +6,7 @@ import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { fcos } from "./lib/lappet-field";
 import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
+import { fsin } from "./lib/trig";
 
 /**
  * Quasicrystal: seven plane waves at equal angles added together. Their interference is a quasi-periodic pattern:
@@ -83,11 +84,11 @@ export function QuasicrystalSplash({ color = "#5dd6ff" }: { color?: string }) {
         const d = image.data;
 
         const turn = t * 0.02;
-        const k = ((Math.PI * 2 * SCALE) / Math.min(pw, ph)) * (1 + 0.22 * Math.sin(t * 0.05));
+        const k = ((Math.PI * 2 * SCALE) / Math.min(pw, ph)) * (1 + 0.22 * fsin(t * 0.05));
         for (let i = 0; i < WAVES; i += 1) {
           const a = turn + (i * Math.PI) / WAVES;
-          kx[i] = Math.cos(a) * k;
-          ky[i] = Math.sin(a) * k;
+          kx[i] = fcos(a) * k;
+          ky[i] = fsin(a) * k;
           phase[i] = t * DRIFT * (0.35 + 0.17 * i) * (i % 2 ? 1 : -1) + i * 1.9;
         }
         const spin = t * 0.04;

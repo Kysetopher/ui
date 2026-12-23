@@ -6,6 +6,7 @@ import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { buildCubeMoireBands, type CubeMoireBand } from "./lib/cube-moire-texture";
 import { clamp, rgba, seededRandom } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -76,7 +77,7 @@ function sampleFlow(x: number, y: number, t: number, strength: number) {
   let vx = 0;
   let vy = 0;
   for (const wv of WAVES) {
-    const c = Math.cos(wv.kx * x + wv.ky * y + wv.w * t * 6 + wv.p) * wv.a;
+    const c = fcos(wv.kx * x + wv.ky * y + wv.w * t * 6 + wv.p) * wv.a;
     vx += wv.ky * c;
     vy -= wv.kx * c;
   }
@@ -91,23 +92,23 @@ function sampleLappetField(bands: CubeMoireBand[], x: number, y: number, t: numb
   let value = 0;
   for (let i = 0; i < bands.length; i += 1) {
     const band = bands[i];
-    const cx = band.baseX + Math.sin(t * 0.1 + band.phase * 0.8) * band.radius * 0.16;
-    const cy = band.baseY + Math.cos(t * 0.08 + band.phase * 0.55) * band.radius * 0.12;
+    const cx = band.baseX + fsin(t * 0.1 + band.phase * 0.8) * band.radius * 0.16;
+    const cy = band.baseY + fcos(t * 0.08 + band.phase * 0.55) * band.radius * 0.12;
     const dx = x - cx;
     const dy = y - cy;
-    const cosS = Math.cos(band.skew * 0.82);
-    const sinS = Math.sin(band.skew * 0.82);
+    const cosS = fcos(band.skew * 0.82);
+    const sinS = fsin(band.skew * 0.82);
     const local = (dx * cosS - dy * sinS) / band.radius;
     const cross = (dx * sinS + dy * cosS) / Math.max(1, band.radius * band.stretch);
     const fieldRadius = Math.hypot(local * 0.72, cross * 1.24);
     const field = Math.exp(-(fieldRadius * fieldRadius) * 0.82);
-    const fold = 0.5 + 0.5 * Math.sin(local * 4.8 + t * 0.28 + band.phase * 1.1);
-    const flare = 0.5 + 0.5 * Math.cos(cross * 7.2 - t * 0.16 - band.phase * 0.6);
-    const vein = Math.sin((local + cross) * Math.PI * 1.3 + t * 0.14 + band.phase);
+    const fold = 0.5 + 0.5 * fsin(local * 4.8 + t * 0.28 + band.phase * 1.1);
+    const flare = 0.5 + 0.5 * fcos(cross * 7.2 - t * 0.16 - band.phase * 0.6);
+    const vein = fsin((local + cross) * Math.PI * 1.3 + t * 0.14 + band.phase);
     value += (fold * 0.42 + flare * 0.34 + Math.abs(vein) * 0.24) * field * band.boost;
   }
   const sweep =
-    0.06 * Math.sin(x * 0.0021 + t * 0.2) + 0.05 * Math.cos(y * 0.002 + t * 0.15) + 0.04 * Math.sin((x - y) * 0.0016 + t * 0.1);
+    0.06 * fsin(x * 0.0021 + t * 0.2) + 0.05 * fcos(y * 0.002 + t * 0.15) + 0.04 * fsin((x - y) * 0.0016 + t * 0.1);
   return value + sweep;
 }
 
@@ -120,10 +121,10 @@ function buildSpine(centerX: number, originY: number, length: number, sway: numb
   for (let i = 0; i <= SPINE_SEGMENTS; i += 1) {
     const u = i / SPINE_SEGMENTS;
     const taper = 1 - u * 0.92;
-    const curlA = Math.sin(u * Math.PI * 2.35 + t * 0.78 + seed * 1.25) * sway * taper;
-    const curlB = Math.cos(u * Math.PI * 5.4 + t * 0.62 + seed * 1.9) * frill * taper;
-    const curlC = Math.sin(u * Math.PI * 8.8 + t * 0.29 + seed * 0.8) * frill * 0.35 * taper;
-    const drift = Math.cos(u * Math.PI * 1.05 + t * 0.4 + seed) * sway * 0.22;
+    const curlA = fsin(u * Math.PI * 2.35 + t * 0.78 + seed * 1.25) * sway * taper;
+    const curlB = fcos(u * Math.PI * 5.4 + t * 0.62 + seed * 1.9) * frill * taper;
+    const curlC = fsin(u * Math.PI * 8.8 + t * 0.29 + seed * 0.8) * frill * 0.35 * taper;
+    const drift = fcos(u * Math.PI * 1.05 + t * 0.4 + seed) * sway * 0.22;
     spineX[i] = centerX + curlA + curlB * 0.45 + curlC * 0.3 + drift;
     spineY[i] = originY + length * u;
   }
@@ -218,7 +219,7 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
     const field = sampleLappetField(bands, midX, yAbs, t);
 
     const bellT = clamp01((yAbs - (centerY - bellHeight * 1.1)) / (bellHeight * 1.7));
-    const bellWidthAtY = bellWidth * (0.28 + 0.82 * Math.sin(bellT * Math.PI * 0.5)) * (1 + field * 0.12);
+    const bellWidthAtY = bellWidth * (0.28 + 0.82 * fsin(bellT * Math.PI * 0.5)) * (1 + field * 0.12);
     const bellShape = 1 - smoothstep(0.45, 1.1, Math.abs((yAbs - bellCenterY) / Math.max(1, bellHeight)));
     const yTerm = (yAbs - bellCenterY) / Math.max(1, bellHeight * 0.92);
     const tail = 1 - smoothstep(0.55, 1.0, (yAbs - centerY) / (tentacleLength * 1.05));
@@ -232,10 +233,10 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
       const tentacle = u > 0.18 ? 1 - smoothstep(0.38, 1.0, Math.abs(dx) / tentWidth) : 0;
       if (bell <= 0 && tentacle <= 0) continue;
 
-      const flowA = Math.sin(dx * 0.1 - t * 2.2 + u * 6.2 + field * 2.1);
-      const flowB = Math.cos((dx + yAbs) * 0.055 + t * 1.3 - u * 8.4);
-      const flowC = Math.sin(dx * 0.07 + yAbs * 0.03 + t * 0.9 + field);
-      const strand = 0.5 + 0.5 * Math.sin(flowA * 1.35 + flowB * 0.9 + flowC * 1.1);
+      const flowA = fsin(dx * 0.1 - t * 2.2 + u * 6.2 + field * 2.1);
+      const flowB = fcos((dx + yAbs) * 0.055 + t * 1.3 - u * 8.4);
+      const flowC = fsin(dx * 0.07 + yAbs * 0.03 + t * 0.9 + field);
+      const strand = 0.5 + 0.5 * fsin(flowA * 1.35 + flowB * 0.9 + flowC * 1.1);
       const body = Math.max(bell * (0.95 - u * 0.15), tentacle * tail * (0.7 + 0.3 * strand));
       if (body <= 0.01) continue;
 
@@ -254,7 +255,7 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
       if (fromBell) {
         let bx = dxBell * 0.96;
         let by = yTerm;
-        const rr = Math.hypot(bx, by);
+        const rr = Math.sqrt(bx * bx + by * by);
         if (rr > 0.98) {
           bx *= 0.98 / rr;
           by *= 0.98 / rr;
@@ -277,7 +278,7 @@ function renderBody(j: Jelly, time: number, pulse: number, parsed: ParsedPalette
 
       // Multicoloured: two crossing waves (on the wrapped surface) make a moire; where it peaks or cancels picks
       // the colour from the palette ring, so every body is patterned in several colours that shift as it moves.
-      const moire = Math.sin(texX * 0.09 + texY * 0.045 + t * 1.1 + field * 1.6) * Math.sin(texX * 0.047 - texY * 0.083 - t * 0.8 + u * 3);
+      const moire = fsin(texX * 0.09 + texY * 0.045 + t * 1.1 + field * 1.6) * fsin(texX * 0.047 - texY * 0.083 - t * 0.8 + u * 3);
       const pos = at + moire * 2.3 + u * 1.6 + field * 1.4;
       ringColor(ring, pos, parsed.primary);
       ringColor(ring, pos + 1.3, parsed.secondary);
@@ -318,8 +319,8 @@ function buildJellies(width: number, height: number, paletteSize: number) {
     const tilt = 0.55 + (random() - 0.5) * 0.2;
     // The anchor is the bell; the body hangs down the tilted axis, so place the anchor so the BODY's middle sits on the cell.
     const hang = tentacleLength * 0.42;
-    const px = bodyX + Math.sin(tilt) * hang;
-    const py = bodyY - Math.cos(tilt) * hang;
+    const px = bodyX + fsin(tilt) * hang;
+    const py = bodyY - fcos(tilt) * hang;
     const boxW = Math.ceil(study * 4.4);
     const boxTop = study * 0.69 * 1.6;
     const boxH = Math.ceil(boxTop + tentacleLength * 1.05);
@@ -430,13 +431,13 @@ export function LappetJellyfishSplash({ color = "#38bdf8" }: { color?: string })
         for (const j of jellies) {
           const p = time * j.speed + j.phase;
           // Pulse: the bell squeezes (c→1) and thrusts along its axis, then relaxes and sinks.
-          const c = Math.pow(Math.max(0, Math.sin(p)), 1.4);
+          const c = Math.pow(Math.max(0, fsin(p)), 1.4);
           const gain = 1.7 * clamp(1 - j.depth * 0.55, 0.35, 1);
-          const cosT = Math.cos(j.tilt);
-          const sinT = Math.sin(j.tilt);
-          const axisX = Math.sin(j.tilt); // "up the body" in screen space
-          const axisY = -Math.cos(j.tilt);
-          const thrust = (Math.sin(p - 0.9) * 0.5 + 0.5) * j.rise * 0.9;
+          const cosT = fcos(j.tilt);
+          const sinT = fsin(j.tilt);
+          const axisX = fsin(j.tilt); // "up the body" in screen space
+          const axisY = -fcos(j.tilt);
+          const thrust = (fsin(p - 0.9) * 0.5 + 0.5) * j.rise * 0.9;
 
           // The water carries it: advect through the current (+ the pulse's own thrust, + a weak pull home).
           const cur = sampleFlow(j.x, j.y, time, strength);

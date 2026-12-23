@@ -1,4 +1,5 @@
 import { seededRandom } from "./math";
+import { fcos, fsin } from "./trig";
 
 export function drawSpline(
   ctx: CanvasRenderingContext2D,
@@ -31,7 +32,7 @@ export function drawSpline(
 export function hexPoints(cx: number, cy: number, r: number) {
   return Array.from({ length: 6 }, (_, index) => {
     const angle = (Math.PI / 180) * (60 * index + 30);
-    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)] as const;
+    return [cx + r * fcos(angle), cy + r * fsin(angle)] as const;
   });
 }
 

@@ -6,6 +6,7 @@ import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp, seededRandom } from "./lib/math";
 import { makeRing, parseRgb, readGround, ringColor, type Rgb } from "./lib/palette-ring";
+import { fcos, fsin } from "./lib/trig";
 
 /**
  * Turing: a live reaction–diffusion simulation (Gray–Scott). Two chemicals diffuse and react; depending on the feed
@@ -104,13 +105,13 @@ export function TuringSplash({ color = "#5dd6ff" }: { color?: string }) {
     const setRates = (t: number) => {
       for (let y = 0; y < rows; y += 1) {
         // 0 at the edges, 1 in the middle: the simulation wraps around, so the rates must match across the seam
-        const fy = 0.5 - 0.5 * Math.cos((y / rows) * Math.PI * 2);
+        const fy = 0.5 - 0.5 * fcos((y / rows) * Math.PI * 2);
         for (let x = 0; x < cols; x += 1) {
-          const fx = 0.5 - 0.5 * Math.cos((x / cols) * Math.PI * 2);
+          const fx = 0.5 - 0.5 * fcos((x / cols) * Math.PI * 2);
           const i = y * cols + x;
-          const f = 0.024 + 0.04 * fx + 0.0025 * Math.sin(t * 0.07 + fy * 3.1);
+          const f = 0.024 + 0.04 * fx + 0.0025 * fsin(t * 0.07 + fy * 3.1);
           feed[i] = f;
-          kill[i] = 0.061 + 0.15 * (f - 0.04) + 0.0026 * (fy * 2 - 1.1) + 0.0015 * Math.sin(t * 0.05 + fx * 2.7 + 1);
+          kill[i] = 0.061 + 0.15 * (f - 0.04) + 0.0026 * (fy * 2 - 1.1) + 0.0015 * fsin(t * 0.05 + fx * 2.7 + 1);
         }
       }
     };

@@ -4,12 +4,13 @@ import * as React from "react";
 import { createAnimationBuffers, startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { rgba } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 // Unit hexagon vertex directions, precomputed once (avoids per-cell array
 // allocations and degree→radian trig in the render loop).
 const HEX_UNIT = Array.from({ length: 6 }, (_, index) => {
   const angle = (Math.PI / 180) * (60 * index + 30);
-  return [Math.cos(angle), Math.sin(angle)] as const;
+  return [fcos(angle), fsin(angle)] as const;
 });
 
 function traceHexPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
@@ -116,8 +117,8 @@ export function HexMoireGridSplash({ color = "#38bdf8" }: { color?: string }) {
         ctx.clearRect(0, 0, logicalWidth, logicalHeight);
 
         const t = nowMs * 0.001;
-        const anchorX = logicalWidth * (0.5 + Math.sin(t * 0.11) * 0.18);
-        const anchorY = logicalHeight * (0.5 + Math.cos(t * 0.13) * 0.16);
+        const anchorX = logicalWidth * (0.5 + fsin(t * 0.11) * 0.18);
+        const anchorY = logicalHeight * (0.5 + fcos(t * 0.13) * 0.16);
         const shiftR = 0.5 * (anchorX + anchorY);
         const shiftD = anchorX - anchorY;
         const periodR = Math.max(80, logicalWidth * 0.22);
@@ -138,18 +139,18 @@ export function HexMoireGridSplash({ color = "#38bdf8" }: { color?: string }) {
           const dx = cell.x - anchorX;
           const dy = cell.y - anchorY;
 
-          const radial = Math.cos((Math.hypot(dx, dy) + shiftR * 0.06) / (periodR / 10));
-          const diagonal = Math.cos(((dx + dy) + shiftD * 0.04) / (periodD / 10));
+          const radial = fcos((Math.hypot(dx, dy) + shiftR * 0.06) / (periodR / 10));
+          const diagonal = fcos(((dx + dy) + shiftD * 0.04) / (periodD / 10));
           const moire = 0.5 * (radial + diagonal);
           const wave01 = (moire + 1) / 2;
 
           const angle = Math.atan2(dy, dx || 1);
           const localPush = (wave01 - 0.5) * cell.r * 0.95;
-          const driftA = Math.sin(t * 1.1 + cell.phase) * cell.r * 0.06;
-          const driftB = Math.cos(t * 0.8 + cell.phase * 1.3) * cell.r * 0.06;
+          const driftA = fsin(t * 1.1 + cell.phase) * cell.r * 0.06;
+          const driftB = fcos(t * 0.8 + cell.phase * 1.3) * cell.r * 0.06;
 
-          const cx = cell.x + Math.cos(angle) * localPush + driftA;
-          const cy = cell.y + Math.sin(angle) * localPush + driftB;
+          const cx = cell.x + fcos(angle) * localPush + driftA;
+          const cy = cell.y + fsin(angle) * localPush + driftB;
           const radius = cell.r * (0.92 + wave01 * 0.18);
           // Inset vertices sit along the same radial direction, so the inset
           // hexagon is just a smaller radius — no per-vertex work needed.
@@ -171,8 +172,8 @@ export function HexMoireGridSplash({ color = "#38bdf8" }: { color?: string }) {
           // The outer ring drift is uniform per cell — a translated hexagon.
           traceHexPath(
             ctx,
-            cx + Math.cos(cell.phase + t * 0.14) * cell.r * 0.03,
-            cy + Math.sin(cell.phase + t * 0.12) * cell.r * 0.03,
+            cx + fcos(cell.phase + t * 0.14) * cell.r * 0.03,
+            cy + fsin(cell.phase + t * 0.12) * cell.r * 0.03,
             radius,
           );
           ctx.strokeStyle = rgba(palette.highlight, glowAlpha);

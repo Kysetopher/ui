@@ -1,5 +1,6 @@
 import { clamp, rgba } from "./math";
 import type { SplashPalette } from "./color";
+import { fcos, fsin } from "./trig";
 
 export type MoireBand = {
   x: number;
@@ -42,10 +43,10 @@ function drawClosedShape(
   for (let i = 0; i <= pointCount; i += 1) {
     const t = (i / pointCount) * Math.PI * 2;
     const local = t + tilt;
-    const ripples = Math.sin(t * 3 + phase) * wobble + Math.cos(t * 5 - phase * 0.7) * wobble * 0.5;
-    const bloom = 1 + Math.sin(t * 2 + spin) * wobble * 0.34;
-    const x = cx + Math.cos(local) * radiusX * bloom + Math.sin(t * 7 + phase) * radiusX * wobble * 0.1;
-    const y = cy + Math.sin(local) * radiusY * (1 + ripples * 0.55) + Math.cos(t * 4 - phase) * radiusY * wobble * 0.1;
+    const ripples = fsin(t * 3 + phase) * wobble + fcos(t * 5 - phase * 0.7) * wobble * 0.5;
+    const bloom = 1 + fsin(t * 2 + spin) * wobble * 0.34;
+    const x = cx + fcos(local) * radiusX * bloom + fsin(t * 7 + phase) * radiusX * wobble * 0.1;
+    const y = cy + fsin(local) * radiusY * (1 + ripples * 0.55) + fcos(t * 4 - phase) * radiusY * wobble * 0.1;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
@@ -76,8 +77,8 @@ export function buildMoireBands(
       const j1 = seededValue(seed * 1.3) - 0.5;
       const j2 = seededValue(seed * 2.1 + 7.7) - 0.5;
       const j3 = seededValue(seed * 3.7 + 4.2) - 0.5;
-      const x = gx * width + j1 * xStep * 0.6 + Math.sin((gy + 0.2) * Math.PI * 2) * width * 0.018;
-      const y = gy * height + j2 * yStep * 0.5 + Math.cos((gx + 0.15) * Math.PI * 2) * height * 0.016;
+      const x = gx * width + j1 * xStep * 0.6 + fsin((gy + 0.2) * Math.PI * 2) * width * 0.018;
+      const y = gy * height + j2 * yStep * 0.5 + fcos((gx + 0.15) * Math.PI * 2) * height * 0.016;
 
       bands.push({
         x,
@@ -124,7 +125,7 @@ export function drawMoireField({
   ctx.globalCompositeOperation = "source-over";
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const blurPulse = Math.max(0, Math.sin(timeSeconds * 0.11 + 0.6) * 0.5 + 0.5);
+  const blurPulse = Math.max(0, fsin(timeSeconds * 0.11 + 0.6) * 0.5 + 0.5);
   const fieldBlur = blurPulse > 0.72 ? 1.25 + blurPulse * 1.25 : 0;
 
   const colors = [palette.primary, palette.secondary, palette.tertiary, palette.quaternary];
@@ -132,17 +133,17 @@ export function drawMoireField({
   for (let i = 0; i < bands.length; i += 1) {
     const band = bands[i];
     const cxDrift =
-      Math.cos(timeSeconds * 0.17 * band.drift + band.phase) * band.radius * 0.14 +
-      Math.sin(timeSeconds * 0.13 + band.phase * 0.7) * band.radius * 0.08;
+      fcos(timeSeconds * 0.17 * band.drift + band.phase) * band.radius * 0.14 +
+      fsin(timeSeconds * 0.13 + band.phase * 0.7) * band.radius * 0.08;
     const cyDrift =
-      Math.sin(timeSeconds * 0.15 * band.drift + band.phase * 0.8) * band.radius * 0.11 +
-      Math.cos(timeSeconds * 0.09 + band.phase * 0.5) * band.radius * 0.07;
+      fsin(timeSeconds * 0.15 * band.drift + band.phase * 0.8) * band.radius * 0.11 +
+      fcos(timeSeconds * 0.09 + band.phase * 0.5) * band.radius * 0.07;
     const cx = band.x + cxDrift;
     const cy = band.y + cyDrift;
 
-    const horizontal = Math.cos((cx / Math.max(1, width)) * Math.PI * 2 * 1.7 + timeSeconds * 0.36 + band.phase);
-    const vertical = Math.cos((cy / Math.max(1, height)) * Math.PI * 2 * 1.3 - timeSeconds * 0.28 + band.phase * 1.2);
-    const diagonal = Math.cos(((cx - cy) / Math.max(1, Math.min(width, height) * 0.42)) - timeSeconds * 0.2 + band.phase * 0.85);
+    const horizontal = fcos((cx / Math.max(1, width)) * Math.PI * 2 * 1.7 + timeSeconds * 0.36 + band.phase);
+    const vertical = fcos((cy / Math.max(1, height)) * Math.PI * 2 * 1.3 - timeSeconds * 0.28 + band.phase * 1.2);
+    const diagonal = fcos(((cx - cy) / Math.max(1, Math.min(width, height) * 0.42)) - timeSeconds * 0.2 + band.phase * 0.85);
     const moire = horizontal * 0.44 + vertical * 0.36 + diagonal * 0.2;
     const active = (moire + 1) * 0.5;
     const baseOpacity = clamp(band.opacity + accentBlend * 0.18 + active * 0.08, 0, 1);

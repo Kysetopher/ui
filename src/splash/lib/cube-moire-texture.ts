@@ -1,4 +1,5 @@
 import { clamp, rgba } from "./math";
+import { fcos, fsin } from "./trig";
 import type { SplashPalette } from "./color";
 
 export type CubeMoireBand = {
@@ -56,18 +57,18 @@ export function computeBandFrameCache(bands: CubeMoireBand[], timeSeconds: numbe
   for (let i = 0; i < bands.length; i += 1) {
     const band = bands[i];
     const driftX =
-      Math.cos(timeSeconds * 0.16 * band.drift + band.phase) * band.radius * 0.22 +
-      Math.sin(timeSeconds * 0.07 + band.phase * 0.41) * band.radius * 0.07;
+      fcos(timeSeconds * 0.16 * band.drift + band.phase) * band.radius * 0.22 +
+      fsin(timeSeconds * 0.07 + band.phase * 0.41) * band.radius * 0.07;
     const driftY =
-      Math.sin(timeSeconds * 0.12 * band.drift + band.phase * 0.73) * band.radius * 0.18 +
-      Math.cos(timeSeconds * 0.09 + band.phase * 0.57) * band.radius * 0.06;
+      fsin(timeSeconds * 0.12 * band.drift + band.phase * 0.73) * band.radius * 0.18 +
+      fcos(timeSeconds * 0.09 + band.phase * 0.57) * band.radius * 0.06;
     const crossDenom = Math.max(1, band.radius * band.stretch);
     const cutoff = 3.5 * Math.max(band.radius, crossDenom);
     const o = i * BAND_FRAME_STRIDE;
     out[o] = band.baseX + driftX;
     out[o + 1] = band.baseY + driftY;
-    out[o + 2] = Math.cos(band.skew);
-    out[o + 3] = Math.sin(band.skew);
+    out[o + 2] = fcos(band.skew);
+    out[o + 3] = fsin(band.skew);
     out[o + 4] = 1 / band.radius;
     out[o + 5] = 1 / crossDenom;
     out[o + 6] = cutoff * cutoff;
@@ -96,15 +97,15 @@ export function sampleBandValueCached(
   const cross = ry * frame[o + 5];
   const radialSq = local * local + cross * cross;
   const radial = Math.sqrt(radialSq);
-  const warp = Math.sin((x + y) * 0.0032 + timeSeconds * 0.18 + band.phase) * 0.15;
-  const warp2 = Math.cos((x - y) * 0.0026 - timeSeconds * 0.14 - band.phase * 0.7) * 0.12;
-  const w1 = Math.sin(local + warp + timeSeconds * 0.72 + band.phase) * Math.cos(cross - warp2 - timeSeconds * 0.41 - band.phase * 0.33);
+  const warp = fsin((x + y) * 0.0032 + timeSeconds * 0.18 + band.phase) * 0.15;
+  const warp2 = fcos((x - y) * 0.0026 - timeSeconds * 0.14 - band.phase * 0.7) * 0.12;
+  const w1 = fsin(local + warp + timeSeconds * 0.72 + band.phase) * fcos(cross - warp2 - timeSeconds * 0.41 - band.phase * 0.33);
   const w2 =
-    Math.sin((local * 0.78 + cross * 0.22) - timeSeconds * 0.28 + band.phase * 0.5) *
-    Math.cos((cross * 0.84 - local * 0.16) + timeSeconds * 0.53 - band.phase * 0.2);
-  const moire = Math.sin(w1 * Math.PI + w2 * Math.PI);
+    fsin((local * 0.78 + cross * 0.22) - timeSeconds * 0.28 + band.phase * 0.5) *
+    fcos((cross * 0.84 - local * 0.16) + timeSeconds * 0.53 - band.phase * 0.2);
+  const moire = fsin(w1 * Math.PI + w2 * Math.PI);
   const core = 0.5 + 0.5 * moire;
-  const ripple = 0.5 + 0.5 * Math.sin(radial * 8.2 + timeSeconds * 0.55 + band.phase);
+  const ripple = 0.5 + 0.5 * fsin(radial * 8.2 + timeSeconds * 0.55 + band.phase);
   const gate = Math.exp(-radialSq * 0.68);
   return (core * 0.82 + ripple * 0.18) * gate * band.boost;
 }
@@ -285,9 +286,9 @@ export function drawCubeMoireTexture({
       }
 
       const sweep =
-        0.12 * Math.sin((px + py) * 0.0038 + timeSeconds * 0.32) +
-        0.08 * Math.cos((px - py) * 0.0029 - timeSeconds * 0.24) +
-        0.04 * Math.sin(px * 0.0018 + py * 0.0023 + timeSeconds * 0.18);
+        0.12 * fsin((px + py) * 0.0038 + timeSeconds * 0.32) +
+        0.08 * fcos((px - py) * 0.0029 - timeSeconds * 0.24) +
+        0.04 * fsin(px * 0.0018 + py * 0.0023 + timeSeconds * 0.18);
       value += sweep;
 
       const index = row * cols + col;
@@ -393,9 +394,9 @@ export function drawCubeMoirePosterize({
       }
 
       const sweep =
-        0.12 * Math.sin((px + py) * 0.0038 + timeSeconds * 0.32) +
-        0.08 * Math.cos((px - py) * 0.0029 - timeSeconds * 0.24) +
-        0.04 * Math.sin(px * 0.0018 + py * 0.0023 + timeSeconds * 0.18);
+        0.12 * fsin((px + py) * 0.0038 + timeSeconds * 0.32) +
+        0.08 * fcos((px - py) * 0.0029 - timeSeconds * 0.24) +
+        0.04 * fsin(px * 0.0018 + py * 0.0023 + timeSeconds * 0.18);
       value += sweep;
 
       const index = row * cols + col;

@@ -5,6 +5,7 @@ import * as React from "react";
 import { startAnimationLoop } from "./lib/animation";
 import { createSplashPalette } from "./lib/color";
 import { clamp } from "./lib/math";
+import { fcos, fsin } from "./lib/trig";
 
 /**
  * Tessellate: the faceted moire texture of the portfolio's talking-agent mask, over the whole screen, with every
@@ -34,12 +35,12 @@ const VX = new Float32Array(6);
 const VY = new Float32Array(6);
 for (let k = 0; k < 6; k += 1) {
   const a = ((60 * k - 30) * Math.PI) / 180;
-  VX[k] = Math.cos(a);
-  VY[k] = Math.sin(a);
+  VX[k] = fcos(a);
+  VY[k] = fsin(a);
 }
 
 function hash(a: number, b = 0, c = 0) {
-  const n = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453123;
+  const n = fsin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453123;
   return n - Math.floor(n);
 }
 function smooth(e0: number, e1: number, x: number) {
@@ -135,26 +136,26 @@ export function TessellateSplash({ color = "#38bdf8" }: { color?: string }) {
     const moire = (nx: number, ny: number, t: number) => {
       const seed = 0.37;
       const waveAngle = seed * 6.28318 + t * 0.05;
-      const turn = waveAngle * 0.37 + Math.sin(t * 0.02 + seed * 2.1) * 0.82;
-      const dx = Math.cos(waveAngle);
-      const dy = Math.sin(waveAngle);
-      const cx = Math.cos(turn + 1.5707963);
-      const cy = Math.sin(turn + 1.5707963);
-      const x = nx + Math.sin(t * 0.04 + seed * 3.1) * 0.17;
-      const y = ny + Math.cos(t * 0.045 + seed * 2.7) * 0.17;
-      const rp = Math.sin((x * dx + y * dy) * K1 + seed * 5.6 + t * 0.1);
-      const breath = 0.5 + 0.5 * Math.sin(t * 0.03 + seed * 1.9);
+      const turn = waveAngle * 0.37 + fsin(t * 0.02 + seed * 2.1) * 0.82;
+      const dx = fcos(waveAngle);
+      const dy = fsin(waveAngle);
+      const cx = fcos(turn + 1.5707963);
+      const cy = fsin(turn + 1.5707963);
+      const x = nx + fsin(t * 0.04 + seed * 3.1) * 0.17;
+      const y = ny + fcos(t * 0.045 + seed * 2.7) * 0.17;
+      const rp = fsin((x * dx + y * dy) * K1 + seed * 5.6 + t * 0.1);
+      const breath = 0.5 + 0.5 * fsin(t * 0.03 + seed * 1.9);
       const radial = rp * (1 - 2 * breath);
-      const diagonal = Math.cos((x * cx + y * cy) * K2 + seed * 3.4 - t * 0.09);
+      const diagonal = fcos((x * cx + y * cy) * K2 + seed * 3.4 - t * 0.09);
       const m = Math.pow(Math.max(0, Math.min(1, 0.5 + 0.5 * (0.56 * radial + 0.44 * diagonal))), 0.86);
       return m;
     };
 
     /** The structure field: how finely this part of the surface is cut (0 = whole hexagons … 1 = all triangles). */
     const structure = (nx: number, ny: number, t: number, jitter: number) => {
-      const a = Math.sin((nx * 0.8 + ny * 0.6) * 6.2 + t * 0.7);
-      const b = Math.sin((nx * -0.5 + ny * 0.9) * 4.1 - t * 0.55 + 1.3);
-      const c = Math.sin(Math.hypot(nx - 0.9, ny - 0.5) * 7.5 - t * 0.6);
+      const a = fsin((nx * 0.8 + ny * 0.6) * 6.2 + t * 0.7);
+      const b = fsin((nx * -0.5 + ny * 0.9) * 4.1 - t * 0.55 + 1.3);
+      const c = fsin(Math.hypot(nx - 0.9, ny - 0.5) * 7.5 - t * 0.6);
       return clamp(0.5 + 0.28 * a + 0.22 * b + 0.2 * c + (jitter - 0.5) * 0.18, 0, 0.999);
     };
 
@@ -244,8 +245,8 @@ export function TessellateSplash({ color = "#38bdf8" }: { color?: string }) {
         if (!w || !h) return;
         const time = nowMs * 0.001;
         const t = time * FIELD_SPEED * 3; // field time
-        const ox = Math.sin(time * 0.05) * R * 0.9; // the whole lattice drifts a little
-        const oy = Math.cos(time * 0.043) * R * 0.7;
+        const ox = fsin(time * 0.05) * R * 0.9; // the whole lattice drifts a little
+        const oy = fcos(time * 0.043) * R * 0.7;
 
         const bg = ctx.createLinearGradient(0, 0, w, h);
         bg.addColorStop(0, `rgb(${deep[0] | 0},${deep[1] | 0},${deep[2] | 0})`);
