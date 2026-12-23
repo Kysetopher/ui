@@ -102,10 +102,10 @@ export function LacroixSplash({ color = "#5dd6ff" }: { color?: string }) {
         buffers.beginFrame();
 
         const time = nowMs * 0.001 * 0.28;
-        const step = Math.max(10, Math.min(logicalWidth, logicalHeight) * 0.024);
+        const step = Math.max(5, Math.min(logicalWidth, logicalHeight) * 0.012);
         const cols = Math.max(2, Math.ceil(logicalWidth / step) + 1);
         const rows = Math.max(2, Math.ceil(logicalHeight / step) + 1);
-        const delta = Math.max(3, step * 0.38);
+        const delta = Math.max(2, step * 0.38);
 
         for (let row = 0; row < rows - 1; row += 1) {
           const y = row * step;
