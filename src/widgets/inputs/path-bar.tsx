@@ -168,7 +168,10 @@ export function PathBar({
             className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           />
           {shown && (
-            <ScrollArea className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 rounded-md border border-border bg-card shadow-popup">
+            // SimpleBar's own CSS sets position: relative on its root (unlayered, so it beats `absolute`):
+            // the wrapper is what floats under the bar, or the list collapses into the row
+            <div className="absolute inset-x-0 top-full z-50 mt-1 rounded-md border border-border bg-card shadow-popup">
+            <ScrollArea className="max-h-72">
             <div ref={list} id={listId} role="listbox" className="p-1">
               {suggestions.map((s, i) => (
                 <div
@@ -193,6 +196,7 @@ export function PathBar({
               ))}
             </div>
             </ScrollArea>
+            </div>
           )}
         </>
       ) : display ? (
