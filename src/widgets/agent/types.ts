@@ -611,7 +611,7 @@ export type HandoffCard = {
   kind: "handoff";
   id: string;
   task: { id: string; title?: string };
-  /** The surface ("claude:cli:kyser", "gemini:gemini-3.8-flash"); null: none had room. */
+  /** The surface ("claude:cli:main", "gemini:gemini-3.8-flash"); null: none had room. */
   surface: string | null;
   /** How it was delivered: thread (typed into a Claude thread), desktop (a notification for that app), agent (a
    *  conversation or coding job here), none. */

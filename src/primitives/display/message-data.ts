@@ -17,7 +17,7 @@ export type MessageData = {
   state: MessageState;
   /** ISO time it was sent. */
   at?: string;
-  /** How it was delivered ("typed into thread:kyser", "read by session:abcd1234"). */
+  /** How it was delivered ("typed into thread:main", "read by session:abcd1234"). */
   how?: string | null;
   /** Why it is still waiting, or why it failed. */
   note?: string | null;

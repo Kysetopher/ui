@@ -103,7 +103,7 @@ const model: KindDef<ModelData> = {
   kind: "model",
   noun: "model",
   icon: "bot",
-  // its own data; else a usage surface read from the id ("claude:cli:kyser", "local:qwen3:8b"); else a model id
+  // its own data; else a usage surface read from the id ("claude:cli:main", "local:qwen3:8b"); else a model id
   data: (ref) => {
     if (ref.data) return ref.data as ModelData;
     const surface = /^(claude|local|groq|gemini|google|openrouter|cerebras|mistral):/.test(ref.id);

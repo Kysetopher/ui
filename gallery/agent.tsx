@@ -166,7 +166,7 @@ function App() {
           <ChatMessage role="user">Show me my usage</ChatMessage>
           <ChatMessage role="assistant">
             <AgentCards cards={cards.filter((c) => c.id === "ac-window" || c.id === "us-now")} onAction={onAction} />
-            NoCap has used 87% of its week; Kyser has nearly all of its left.
+            Work has used 87% of its week; Main has nearly all of its left.
           </ChatMessage>
           <ChatMessage role="user">Take a screenshot</ChatMessage>
           <ChatMessage role="assistant">

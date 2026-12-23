@@ -5,7 +5,7 @@ import type { DragRef } from "../../lib/drag-ref";
 import { modelName, type TaskActivity, type TaskRun } from "./task-data";
 
 export type SessionData = Omit<TaskRun, "session"> & {
-  /** Its id: a Claude transcript's uuid, "thread:nocap", a local conversation's id. */
+  /** Its id: a Claude transcript's uuid, "thread:work", a local conversation's id. */
   id: string;
   /** What it's about (its first message, or its task's title). */
   title?: string | null;

@@ -264,7 +264,7 @@ function Gallery() {
 
       <Section title="Markdown">
         <div className="max-w-xl">
-          <Markdown onApplyCode={() => {}} renderFilePath={(p) => <Kbd>{p}</Kbd>} onLinkClick={(_h, e) => e.preventDefault()}>{`# Heading\n\nSome **bold**, _italic_, \`inline code\` and a [link](https://example.com). Edit /home/chris/notes/todo.md now.\n\n- one\n- [x] done task\n\n> a quote\n\n\`\`\`ts\nconst x = 1;\n\`\`\`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n`}</Markdown>
+          <Markdown onApplyCode={() => {}} renderFilePath={(p) => <Kbd>{p}</Kbd>} onLinkClick={(_h, e) => e.preventDefault()}>{`# Heading\n\nSome **bold**, _italic_, \`inline code\` and a [link](https://example.com). Edit /home/alex/notes/todo.md now.\n\n- one\n- [x] done task\n\n> a quote\n\n\`\`\`ts\nconst x = 1;\n\`\`\`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n`}</Markdown>
         </div>
       </Section>
 
@@ -275,7 +275,7 @@ function Gallery() {
           <Field inline label="Sync every" hint="minutes"><Input type="number" defaultValue={15} /></Field>
           <div className="flex items-center gap-3"><Popover><PopoverTrigger asChild><Button variant="default">Popover</Button></PopoverTrigger><PopoverContent>Anchored panel</PopoverContent></Popover><Kbd>Ctrl K</Kbd><Spinner /></div>
           <Skeleton className="h-4 w-40" />
-          <Breadcrumb items={[{ id: "/", label: "/", icon: "hard-drive" }, { id: "home", label: "home" }, { id: "chris", label: "chris" }, { id: "GitHub", label: "GitHub" }]} />
+          <Breadcrumb items={[{ id: "/", label: "/", icon: "hard-drive" }, { id: "home", label: "home" }, { id: "alex", label: "alex" }, { id: "GitHub", label: "GitHub" }]} />
           <div className="flex gap-2"><Button onClick={() => confirm({ title: "Delete 3 files?", description: "They go to the trash.", confirmText: "Delete", danger: true })}>confirm()</Button><Button onClick={() => prompt({ title: "Rename", defaultValue: "notes.txt" })}>prompt()</Button></div>
           <DialogHost />
         </div>

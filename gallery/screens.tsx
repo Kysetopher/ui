@@ -50,12 +50,12 @@ function LoginDemo() {
           footerEnd={<PowerActions actions={["restart", "poweroff"]} onAction={(a) => setLog(`power: ${a}`)} />}
         >
           <PromptFlow
-            user="chris"
+            user="alex"
             prompt={prompt}
             busy={step === "checking"}
             messages={messages}
             onRespond={respond}
-            welcome={step === "welcome" ? <><Icon name="check" className="size-6" /><p className="text-lg">Welcome, chris</p><button className="text-xs text-muted-foreground underline" onClick={reset}>again</button></> : undefined}
+            welcome={step === "welcome" ? <><Icon name="check" className="size-6" /><p className="text-lg">Welcome, alex</p><button className="text-xs text-muted-foreground underline" onClick={reset}>again</button></> : undefined}
           />
         </ScreenShell>
       </div>

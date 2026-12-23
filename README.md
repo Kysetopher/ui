@@ -35,7 +35,7 @@ import { Button, Icon, Input, NavItem, Badge, Separator } from "@chris/ui";
   `TaskItemData` is plain JSON; `taskRollup` / `taskStatusOf` work on it. `PriorityBadge` / `PriorityMark`: a priority
   (0…1) as its tier's chevron stack.
   A task's `run` (TaskRun: model, account, working / waiting / idle, since, its latest steps) makes it live: TaskItem opens
-  `TaskRunPanel` under the title (`TaskAgentChip` "Opus 5.5 · Kyser", how long, the last three steps with the newest
+  `TaskRunPanel` under the title (`TaskAgentChip` "Opus 5.5 · Main", how long, the last three steps with the newest
   sliding in; a build's steps and `TaskBuildBar`, five parts filled by Nix's counts); the Gantt gives the row a two-line
   band (`TASK_RUN_BAND`) and moves the rows below down. `modelName("claude-opus-5-5")` → "Opus 5.5".
 - `@chris/ui/calendar`, `@chris/ui/markdown`: calendar views and pickers; the Markdown renderer. Their libraries are optional peers, so an app that uses one installs it: `date-fns` for calendar, `react-markdown` + `remark-gfm` for markdown.
@@ -115,8 +115,8 @@ status is read again the next time a chip shows) and `onOpen={(r) => <run `ref o
 |---|---|---|
 | `task` / `project` | planner id | `TaskItemData` (a project: with `children` or `rollup`) |
 | `event` | event id | `EventItemData` |
-| `model` | usage surface (`claude:cli:kyser`, `local:qwen3:8b`, `groq:openai/gpt-oss-120b`) or a model id | `ModelData`; `modelFromSurface` (usage now / Settings → Usage), `modelFromCloud` (the agent's cloud counts) |
-| `session` | transcript uuid, `thread:nocap`, a conversation id | `SessionData` (= TaskRun + id, title, task); `sessionFromLive` (`usage live --json`), `sessionFromRun` |
+| `model` | usage surface (`claude:cli:main`, `local:qwen3:8b`, `groq:openai/gpt-oss-120b`) or a model id | `ModelData`; `modelFromSurface` (usage now / Settings → Usage), `modelFromCloud` (the agent's cloud counts) |
+| `session` | transcript uuid, `thread:work`, a conversation id | `SessionData` (= TaskRun + id, title, task); `sessionFromLive` (`usage live --json`), `sessionFromRun` |
 | `build` | sysbuild job id | `BuildJob`; `buildFromJob` (`sysbuild log --json`); a live bar while it builds |
 | `commit` | `repo@sha` (`system@15b3555`) | `CommitInfo` (`commitRef`) |
 | `generation` | its number | `BuildVersion` |

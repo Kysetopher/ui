@@ -31,7 +31,7 @@ export type TaskAgentChipProps = {
   className?: string;
 };
 
-/** Who is on the task: a bot icon, the model ("Opus 5.5"), the account ("Kyser"). Monochrome, one line. */
+/** Who is on the task: a bot icon, the model ("Opus 5.5"), the account ("Main"). Monochrome, one line. */
 export function TaskAgentChip({ run, compact, className }: TaskAgentChipProps) {
   const model = modelName(run.model) || "Agent";
   return (

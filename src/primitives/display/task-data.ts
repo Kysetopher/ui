@@ -16,7 +16,7 @@ export type TaskItemData = {
   priority?: number;
   /** "YYYY-MM-DD" or an ISO date-time. */
   due?: string | null;
-  /** Who does it ("claude", "chris", "opencode:gemini…"). */
+  /** Who does it ("claude", "alex", "opencode:gemini…"). */
   assignee?: string | null;
   /** A line under the title (a note, the result, why it is blocked). */
   detail?: string | null;
@@ -40,7 +40,7 @@ export type TaskActivity = {
 export type TaskRun = {
   /** The model's id ("claude-opus-5-5") or a name ("qwen3:8b"); shown as "Opus 5.5" (modelName). */
   model?: string | null;
-  /** The account it runs on ("Kyser", "NoCap"). */
+  /** The account it runs on ("Main", "Work"). */
   account?: string | null;
   /** Where it runs ("thread": the persistent Claude thread; "app": the desktop app; "local"; any word). */
   surface?: string | null;
@@ -128,7 +128,7 @@ export function elapsedText(ms: number): string {
 
 const SURFACE: Record<string, string> = { thread: "the Claude thread", app: "the desktop app", cli: "Claude Code", local: "this computer" };
 
-/** The run in words, for a tooltip: "Claude Opus 5.5 on the Kyser account, in the Claude thread (session 1a2b3c4d)". */
+/** The run in words, for a tooltip: "Claude Opus 5.5 on the Main account, in the Claude thread (session 1a2b3c4d)". */
 export function taskRunText(run: TaskRun): string {
   const m = modelName(run.model);
   return [

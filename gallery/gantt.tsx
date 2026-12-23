@@ -53,11 +53,11 @@ function useLive(list: GanttTask[]): GanttTask[] {
   const built = Math.min(120, (tick % BUILD.length) * 30);
   return list.map((t) =>
     t.done ? t
-    : t.id === "b" ? { ...t, status: "in progress", working: true, run: { model: "claude-opus-5-5", account: "Kyser", surface: "thread", state: "working", since,
+    : t.id === "b" ? { ...t, status: "in progress", working: true, run: { model: "claude-opus-5-5", account: "Main", surface: "thread", state: "working", since,
         activity: Array.from({ length: Math.min(tick + 1, 3) }, (_, i) => STEPS[(tick - Math.min(tick, 2) + i) % STEPS.length]) } }
-    : t.id === "c" ? { ...t, status: "in progress", working: false, run: { model: "claude-sonnet-5-5", account: "NoCap", surface: "app", state: "waiting", since,
+    : t.id === "c" ? { ...t, status: "in progress", working: false, run: { model: "claude-sonnet-5-5", account: "Work", surface: "app", state: "waiting", since,
         activity: [{ kind: "say", text: "Draft is in docs/copy.md: which headline do you prefer?" }] } }
-    : t.id === "d" ? { ...t, status: step, statusDetail: step === "building" ? `${built}/120 built` : null, run: { model: "claude-haiku-5-5", account: "Kyser", state: "idle" } }
+    : t.id === "d" ? { ...t, status: step, statusDetail: step === "building" ? `${built}/120 built` : null, run: { model: "claude-haiku-5-5", account: "Main", state: "idle" } }
     : t,
   );
 }

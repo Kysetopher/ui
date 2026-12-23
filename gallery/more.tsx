@@ -86,14 +86,14 @@ const REFS: DragRef[] = [
   { kind: "task", id: "5b54b2db", title: "Job search: triage step stalls", data: { id: "5b54b2db", title: "Job search: triage step stalls", status: "in progress", priority: 0.75, due: "2026-12-21", assignee: "claude", detail: "No leads triaged since Friday" } },
   { kind: "project", id: "31f112cd", title: "Shareable desktop", data: { id: "31f112cd", title: "Shareable desktop", rollup: { done: 42, total: 57 } } },
   { kind: "event", id: "d3cf444d", title: "Dentist", data: { start: "2026-12-23T09:30", end: "2026-12-23T10:15", location: "Main St 12" } },
-  { kind: "model", id: "claude:cli:kyser", data: modelFromSurface({ surface: "claude:cli:kyser", account: "kyser", available: true, windows: [{ window: "5-hour", used_pct: 34, resets: "2026-12-21T22:00:00Z" }, { window: "week", used_pct: 81, resets: "2026-12-25T08:00:00Z", estimated: true }] }) },
+  { kind: "model", id: "claude:cli:main", data: modelFromSurface({ surface: "claude:cli:main", account: "main", available: true, windows: [{ window: "5-hour", used_pct: 34, resets: "2026-12-21T22:00:00Z" }, { window: "week", used_pct: 81, resets: "2026-12-25T08:00:00Z", estimated: true }] }) },
   { kind: "model", id: "local:qwen3:8b" },
-  { kind: "session", id: "236f1cda-c169-450b-95dd-7016d8176e65", data: { title: "Drag refs everywhere", model: "claude-opus-5-5", account: "NoCap", surface: "app", state: "working", task: "38fcf5f8", since: "2026-12-21T17:00:00Z", activity: [{ text: "Edited kinds.tsx" }, { kind: "command", text: "npm run check" }] } },
+  { kind: "session", id: "236f1cda-c169-450b-95dd-7016d8176e65", data: { title: "Drag refs everywhere", model: "claude-opus-5-5", account: "Work", surface: "app", state: "working", task: "38fcf5f8", since: "2026-12-21T17:00:00Z", activity: [{ text: "Edited kinds.tsx" }, { kind: "command", text: "npm run check" }] } },
   { kind: "build", id: "5a437e1b", data: { id: "5a437e1b", kind: "build", state: "building", requests: [{ why: "drag refs: planner + assistant" }], step: "building", detail: "13/16 built", progress: 0.8, result: null } },
   { kind: "commit", id: "ui@ae243b6", title: "Drag and drop refs", data: { sha: "ae243b6", repo: "ui", subject: "Drag and drop refs", date: "2026-12-21T17:20:00Z" } },
   { kind: "generation", id: "429", data: { number: 429, date: "2026-12-21 09:32", current: true, why: "drag refs", changed: ["assistant", "agent"] } },
-  { kind: "file", id: "/home/chris/system/docs/ui-library.md", title: "ui-library.md", data: { size: 18234 } },
-  { kind: "media", id: "/home/chris/Pictures/Screenshots/shot.png", title: "shot.png", data: { media: "image", width: 1920, height: 1080, size: 412000, of: "the focused window" } },
+  { kind: "file", id: "/home/alex/system/docs/ui-library.md", title: "ui-library.md", data: { size: 18234 } },
+  { kind: "media", id: "/home/alex/Pictures/Screenshots/shot.png", title: "shot.png", data: { media: "image", width: 1920, height: 1080, size: 412000, of: "the focused window" } },
   { kind: "service", id: "agentd", data: { scope: "user", state: "running", since: "2026-12-21T09:32:00Z", memory: 52_000_000, description: "Local agent gateway" } },
   { kind: "service", id: "ollama", data: { scope: "system", state: "failed" } },
 ];
@@ -102,7 +102,7 @@ function RefsDemo() {
   return (
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap gap-1.5">{REFS.map((r, i) => <RefChip key={i} value={r} />)}</div>
-      <p><RefText>{'Look at task:5b54b2db "Job search: triage step stalls" on model:claude:cli:kyser, built in build:5a437e1b.'}</RefText></p>
+      <p><RefText>{'Look at task:5b54b2db "Job search: triage step stalls" on model:claude:cli:main, built in build:5a437e1b.'}</RefText></p>
       <div className="max-w-md space-y-1"><RefRow value={REFS[0]} /><ModelRow model={REFS[3].data as never} /></div>
     </div>
   );

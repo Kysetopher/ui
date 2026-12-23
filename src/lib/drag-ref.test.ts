@@ -32,7 +32,7 @@ test("ids with colons and slashes; a full stop after one isn't part of it", () =
 });
 
 test("a file's path is its id", () => {
-  assert.equal(refText({ kind: "file", id: "/home/chris/Pictures/a b.png" }), "file:%2Fhome%2Fchris%2FPictures%2Fa%20b.png");
+  assert.equal(refText({ kind: "file", id: "/home/alex/Pictures/a b.png" }), "file:%2Fhome%2Falex%2FPictures%2Fa%20b.png");
   assert.equal(refText({ kind: "file", id: "~/Pictures/shot.png", title: "shot.png" }), 'file:~/Pictures/shot.png "shot.png"');
-  assert.deepEqual(parseRefs("see file:/home/chris/x.png."), [{ kind: "file", id: "/home/chris/x.png" }]);
+  assert.deepEqual(parseRefs("see file:/home/alex/x.png."), [{ kind: "file", id: "/home/alex/x.png" }]);
 });

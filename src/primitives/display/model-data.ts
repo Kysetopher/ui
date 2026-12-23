@@ -17,7 +17,7 @@ export type ModelWindow = {
   estimated?: boolean;
 };
 
-/** A model, or where one runs for you (a usage surface: "claude:cli:kyser", "gemini:gemini-3.8-flash", "local"). */
+/** A model, or where one runs for you (a usage surface: "claude:cli:main", "gemini:gemini-3.8-flash", "local"). */
 export type ModelData = {
   /** Its id: a model id ("claude-opus-5-5", "qwen3:8b") or a usage surface. */
   id: string;
@@ -29,7 +29,7 @@ export type ModelData = {
   provider?: string | null;
   /** Where it runs, in a word or two ("local", "Groq", "CLI"). */
   where?: string | null;
-  /** The account it runs on ("Kyser"). */
+  /** The account it runs on ("Main"). */
   account?: string | null;
   /** Runs on this machine: nothing leaves it. */
   local?: boolean;
@@ -55,7 +55,7 @@ export function modelLabel(m: ModelData): string {
   return named && named !== id ? named : (id.split("/").pop() ?? id);
 }
 
-/** Where it runs and on what, in a line ("CLI · Kyser", "local"). */
+/** Where it runs and on what, in a line ("CLI · Main", "local"). */
 export function modelWhere(m: ModelData): string {
   return [m.local ? "local" : m.where, m.account].filter(Boolean).join(" · ");
 }
@@ -72,7 +72,7 @@ export function modelRef(m: ModelData): DragRef {
 }
 
 /** A usage surface as `usage now --json` gives it (and Settings → Usage and the agent's usage card read it):
- *  "claude:cli:kyser", "claude:desktop:NoCap", "local:qwen3:8b", "groq:openai/gpt-oss-120b", "gemini:…". */
+ *  "claude:cli:main", "claude:desktop:Work", "local:qwen3:8b", "groq:openai/gpt-oss-120b", "gemini:…". */
 export type UsageSurfaceRecord = {
   surface: string;
   kind?: string;

@@ -19,7 +19,7 @@ export type PromptFlowProps = {
   onRespond: (answer: string | null) => void;
   /** Messages already shown this round (an earlier error stays visible above the new question). */
   messages?: Prompt[];
-  /** Who is signing in: "chris". */
+  /** Who is signing in: "alex". */
   user?: ReactNode;
   /** Waiting on the system after an answer (checking the password). Disables the field. */
   busy?: boolean;
