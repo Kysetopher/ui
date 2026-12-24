@@ -17,6 +17,7 @@ import { sessionLabel, sessionWhere, type SessionData } from "../primitives/disp
 import { modelName } from "../primitives/display/task-data";
 import type { MessageData } from "../primitives/display/message-data";
 import { videoContents, videoFormat, videoRenderText, videoRenderTone, type VideoData } from "../primitives/display/video-data";
+import { repoLastText, repoStateText, repoTone, type RepoData } from "../primitives/display/repo-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
 import { versionReference, type BuildVersion } from "../widgets/cards/version-chip";
 import type { ReferenceRecord } from "../widgets/cards/reference-chip";
@@ -402,10 +403,43 @@ const video: KindDef<VideoData> = {
   ),
 };
 
+/** A git checkout (`repos` command): `repo:<folder name>`. Its branch, what isn't committed or pushed (a dot), its last
+ *  commit. Opens its folder in the file manager; in a terminal, `repos show <name>`. */
+const repo: KindDef<RepoData> = {
+  kind: "repo",
+  noun: "repo",
+  icon: "folder-git",
+  data: (ref) => (ref.data && typeof (ref.data as Partial<RepoData>).title === "string" ? ({ id: ref.id, ...(ref.data as Partial<RepoData>) } as RepoData) : null),
+  tip: (r, ref) => {
+    if (!r) return { ...plain(ref, "repo"), icon: "folder-git" };
+    return {
+      title: r.title,
+      authors: [r.branch ?? "detached", repoStateText(r)].join(" · "),
+      icon: "folder-git",
+      note: r.ahead ? "It has commits that aren't pushed." : undefined,
+      metadata: meta({
+        Folder: r.path?.replace(/^\/home\/[^/]+/, "~"),
+        GitHub: r.remote,
+        Tracks: r.upstream ?? (r.branch ? "nothing (not pushed anywhere)" : null),
+        "Last commit": repoLastText(r),
+        "This week": r.week ? `${r.week} commit${r.week === 1 ? "" : "s"}` : null,
+        Size: r.size ? sizeText(r.size) : null,
+      }),
+    };
+  },
+  chip: ({ data: r, value }) => (
+    <>
+      {r && repoTone(r) ? <StatusDot tone={repoTone(r)!} label={repoStateText(r)} /> : <Icon name="folder-git" size="sm" />}
+      <Title>{r?.title ?? value.title ?? value.id}</Title>
+      {r?.branch && r.branch !== "main" && r.branch !== "master" && <span className="shrink-0 text-muted-foreground">{r.branch}</span>}
+    </>
+  ),
+};
+
 const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
 
 const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
-  [task, project, event, model, commit, generation, build, file, media, service, session, message, video].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
 );
 
 /** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */

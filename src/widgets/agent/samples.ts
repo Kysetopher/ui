@@ -147,6 +147,14 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { id: "night-drive-teaser", title: "Night Drive — teaser", width: 1920, height: 1080, fps: 30, aspect: "16:9", song: "Night Drive", beats: 64, tracks: 2, clips: 6, updated: new Date(Date.now() - 7 * 86_400_000).toISOString(),
       render: { status: "done", output: "out/night-drive-teaser.mp4", at: new Date(Date.now() - 6 * 86_400_000).toISOString() } },
   ] },
+  { kind: "repos", id: "rp-1", repos: [
+    { id: "system", title: "system", path: "/home/alex/system", place: "system", branch: "main", upstream: "origin/main", changed: 2, ahead: 1, week: 48, remote: "alex/system", size: 41 * MB,
+      last: { sha: "4b19648", subject: "studio: projects as refs", date: new Date(Date.now() - 3_600_000).toISOString() } },
+    { id: "ui", title: "ui", path: "/home/alex/src/ui", place: "src", branch: "main", upstream: "origin/main", changed: 0, week: 22, remote: "alex/ui", size: 12 * MB,
+      last: { sha: "358217d", subject: "video kind: an out-of-date render is its own state", date: new Date(Date.now() - 5 * 3_600_000).toISOString() } },
+    { id: "night-drive-site", title: "night-drive-site", path: "/home/alex/GitHub/night-drive-site", place: "GitHub", branch: "redesign", upstream: "origin/redesign", changed: 0, behind: 3, size: 6 * MB,
+      last: { sha: "a1c09e2", subject: "hero: new photo", date: new Date(Date.now() - 12 * 86_400_000).toISOString() } },
+  ] },
   { kind: "messages", id: "build-ms-1", messages: [
     { id: "9aff740a", text: "Please look at the failing eval after your turn", from: "claude", to: "thread:alpha", state: "queued", at: new Date().toISOString(), note: "thread:alpha is mid-turn: typed in when its turn ends" },
     { id: "d652441a", text: "Also check the logs", from: "owner", to: "task:5a1fb228", state: "held", at: new Date().toISOString(), note: "no live session is on the task" },

@@ -37,6 +37,10 @@ test("a file's path is its id", () => {
   assert.deepEqual(parseRefs("see file:/home/alex/x.png."), [{ kind: "file", id: "/home/alex/x.png" }]);
 });
 
+test("a git checkout: repo:<folder name>, capitals and hyphens", () => {
+  assert.deepEqual(parseRefs('see repo:Production-studio-harness "Production-studio-harness".'), [{ kind: "repo", id: "Production-studio-harness", title: "Production-studio-harness" }]);
+});
+
 test("a Studio project: video:<id> with hyphens", () => {
   assert.deepEqual(parseRefs('the cut is video:dream-thief-short "Dream Thief — Short" now'), [{ kind: "video", id: "dream-thief-short", title: "Dream Thief — Short" }]);
 });

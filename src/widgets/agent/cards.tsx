@@ -24,12 +24,13 @@ import { modelFromSurface, modelRef } from "../../primitives/display/model-data"
 import { dragRefProps } from "../../lib/drag-ref";
 import { RefChip } from "../../refs/ref-chip";
 import { videoContents, videoRef, videoRenderText } from "../../primitives/display/video-data";
+import { repoLastText, repoRef, repoStateText, repoTone } from "../../primitives/display/repo-data";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, ReposCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -1093,6 +1094,26 @@ export function VideosCardView({ card: c, className }: CardProps<VideosCard>) {
   );
 }
 
+/** The git checkouts: a repo chip a row (a dot when something isn't committed or pushed; hover: branch, last commit,
+ *  size; click: open its folder), then what isn't committed or pushed and the last commit. Newest commit first. */
+export function ReposCardView({ card: c, className }: CardProps<ReposCard>) {
+  if (!c.repos.length) return <Line icon="folder-git" muted>No git checkouts found.</Line>;
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="folder-git" aside={<span>{c.repos.length}</span>}><span className="font-medium">Repos</span></Line>
+      <ul className="pl-6">
+        {c.repos.map((r) => (
+          <li key={r.id} className="flex min-w-0 items-center gap-2 text-sm leading-relaxed">
+            <RefChip value={repoRef(r)} />
+            <span className={cn("shrink-0 text-xs", repoTone(r) === "warn" ? "text-warn" : "text-muted-foreground")}>{repoStateText(r)}</span>
+            <span className="min-w-0 truncate text-xs text-muted-foreground">{repoLastText(r)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** A task handed to a model or account: the task (opens in the planner), where it went and how, its conversation. */
 export function HandoffCardView({ card: c, onAction, className }: CardProps<HandoffCard>) {
   const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
@@ -1669,6 +1690,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "sessions": return <SessionsCardView card={card} onAction={onAction} className={className} />;
     case "messages": return <MessagesCardView card={card} onAction={onAction} className={className} />;
     case "videos": return <VideosCardView card={card} className={className} />;
+    case "repos": return <ReposCardView card={card} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;

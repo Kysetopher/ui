@@ -133,6 +133,10 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
   videos: (c) =>
     !Array.isArray(c.videos) || c.videos.length > 500 || !c.videos.every((v) => isObj(v) && str(v.id) && str(v.title) && optStr(v.aspect) && optStr(v.song) && optStr(v.updated)
         && [v.width, v.height, v.fps, v.beats, v.tracks, v.clips, v.notes].every((n) => n === undefined || bytes(n))) ? "videos" : "",
+  repos: (c) =>
+    !Array.isArray(c.repos) || c.repos.length > 500 || !c.repos.every((r) => isObj(r) && str(r.id) && str(r.title) && optStr(r.path) && optStr(r.place) && optStr(r.upstream) && optStr(r.remote)
+        && (r.branch === undefined || r.branch === null || str(r.branch)) && [r.ahead, r.behind, r.changed, r.week, r.size].every((n) => n === undefined || bytes(n))
+        && (r.last === undefined || (isObj(r.last) && str(r.last.sha) && typeof r.last.subject === "string" && str(r.last.date)))) ? "repos" : "",
   sessions: (c) =>
     !optStr(c.at) ? "at"
     : !Array.isArray(c.sessions) || c.sessions.length > 200 || !c.sessions.every((s) => isObj(s) && str(s.id) && optStr(s.title) && optStr(s.task) && optStr(s.model) && optStr(s.account) && optStr(s.surface)
