@@ -147,6 +147,12 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { id: "night-drive-teaser", title: "Night Drive — teaser", width: 1920, height: 1080, fps: 30, aspect: "16:9", song: "Night Drive", beats: 64, tracks: 2, clips: 6, updated: new Date(Date.now() - 7 * 86_400_000).toISOString(),
       render: { status: "done", output: "out/night-drive-teaser.mp4", at: new Date(Date.now() - 6 * 86_400_000).toISOString() } },
   ] },
+  { kind: "files", id: "fd-1", query: "night drive", searched: "video", total: 9, files: [
+    { path: "/home/alex/Projects/studio/out/Night-Drive-reel-wordmark.mp4", kind: "file", size: 97 * MB, media: "video", mtime: new Date(Date.now() - 2 * 3_600_000).toISOString() },
+    { path: "/home/alex/Projects/studio/out/Night-Drive-full.mp4", kind: "file", size: 430 * MB, media: "video", mtime: new Date(Date.now() - 26 * 3_600_000).toISOString() },
+    { path: "/home/alex/Videos/night drive test.mov", kind: "file", size: 1.2 * GB, media: "video", mtime: new Date(Date.now() - 9 * 86_400_000).toISOString() },
+  ] },
+  { kind: "files", id: "fd-0", query: "zzqx", files: [] },
   { kind: "repos", id: "rp-1", repos: [
     { id: "system", title: "system", path: "/home/alex/system", place: "system", branch: "main", upstream: "origin/main", changed: 2, ahead: 1, week: 48, remote: "alex/system", size: 41 * MB,
       last: { sha: "4b19648", subject: "studio: projects as refs", date: new Date(Date.now() - 3_600_000).toISOString() } },

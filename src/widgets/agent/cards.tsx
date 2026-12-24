@@ -599,6 +599,7 @@ export function DrivesCardView({ card: c, onAction, className }: CardProps<Drive
 const EXT_ICON: [RegExp, IconName][] = [
   [/\.(png|jpe?g|gif|webp|svg|avif|heic|bmp)$/i, "image"],
   [/\.(mp3|flac|ogg|wav|m4a|opus)$/i, "music"],
+  [/\.(mp4|mov|mkv|webm|avi|m4v)$/i, "film"],
   [/\.(zip|tar|gz|tgz|xz|zst|7z|rar|iso)$/i, "archive"],
   [/\.(ts|tsx|js|py|rs|nix|sh|c|cpp|go|java|lua|json|toml|ya?ml)$/i, "file-code"],
   [/\.(txt|md|pdf|docx?|odt|rtf|csv)$/i, "file-text"],
@@ -616,8 +617,17 @@ export function FilesCardView({ card: c, onAction, className }: CardProps<FilesC
   const [all, setAll] = useState(false);
   const shown = all ? c.files : c.files.slice(0, 6);
   const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
+  const search = c.query !== undefined || c.searched !== undefined;
+  const total = c.total ?? c.files.length;
+  const what = [c.query ? `“${c.query}”` : null, c.searched ? (c.searched === "folder" ? "folders" : `${c.searched}s`) : null].filter(Boolean).join(", ");
+  if (search && !c.files.length) return <Line icon="search" muted className={className}>Nothing found{what ? ` for ${what}` : ""}.</Line>;
   return (
     <div className={cn("flex min-w-0 flex-col gap-1 text-sm leading-relaxed", className)}>
+      {search && (
+        <Line icon="search" aside={<span>{total > c.files.length ? `newest ${c.files.length} of ${total}` : total}</span>}>
+          <span className="font-medium">Found{what ? ` for ${what}` : ""}</span>
+        </Line>
+      )}
       {shown.map((f) => {
         const name = baseName(f.path);
         const was = f.from && baseName(f.from) !== name ? baseName(f.from) : null;
@@ -634,6 +644,7 @@ export function FilesCardView({ card: c, onAction, className }: CardProps<FilesC
               </span>
             </span>
             {f.size !== undefined && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{sizeText(f.size)}</span>}
+            {f.mtime && <span className="shrink-0 text-xs tabular-nums text-muted-foreground" title={new Date(f.mtime).toLocaleString()}>{ago(f.mtime) === "just now" ? "just now" : `${ago(f.mtime)} ago`}</span>}
             {!f.trashed && onAction && (
               <span className="flex shrink-0 items-center gap-0.5">
                 {f.kind !== "folder" && <LineButton icon="external-link" title={`Open ${name}`} onClick={() => open("file", f.path)}><span className="sr-only">Open</span></LineButton>}

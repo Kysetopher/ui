@@ -334,10 +334,15 @@ export type FileChip = {
   trashed?: boolean;
   /** Where it came from (a copy's source, a move's or rename's old path). */
   from?: string;
+  /** ISO: when it last changed (a search shows how long ago). */
+  mtime?: string;
+  /** It is a picture, video or sound (by its extension). */
+  media?: "image" | "video" | "audio";
 };
 
-/** Files as chips: icon, name, folder, size, Open and Show in folder (a trashed one struck through). */
-export type FilesCard = { kind: "files"; id: string; files: FileChip[] };
+/** Files as chips: icon, name, folder, size, Open and Show in folder (a trashed one struck through). A search's result
+ *  (the files command) also says what was looked for and how many matched: `query`, `total`, `searched` (the kind). */
+export type FilesCard = { kind: "files"; id: string; files: FileChip[]; query?: string; total?: number; searched?: string };
 
 /** A disk's partitions as a bar: each one's share of the disk, its name and filesystem. */
 export type PartitionLayout = {
@@ -691,7 +696,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   approval: "an action waiting for the owner: plan, tier, what it touches, Approve/Deny, time left",
   result: "what a tool returned: output (collapsible, copyable), ok or failed",
   done: "a change that was made, with Undo when it can be undone",
-  files: "files an action touched, as chips: name, folder, size, Open and Show in folder",
+  files: "files an action touched or a search found, as chips: name, folder, size (and how long ago it changed), Open and Show in folder",
   service: "a background service: state, since when, last log lines, Restart",
   checks: "health checks, one line each: pass / warn / fail, problems unfolded with what to do",
   theme: "themes as swatches: a change old → new (with Undo), or every theme to pick from",

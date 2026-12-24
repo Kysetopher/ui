@@ -100,8 +100,10 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     : !optStr(c.auditId) || !(c.undo === undefined || c.undo === null || str(c.undo)) ? "undo"
     : c.card !== undefined && (!isObj(c.card) || c.card.kind === "action" || "error" in parseCard(c.card)) ? "card" : "",
   files: (c) =>
-    !Array.isArray(c.files) || !c.files.length || c.files.length > 500 || !c.files.every((f) => isObj(f) && str(f.path) && (f.path as string).startsWith("/")
-      && (f.kind === undefined || oneOf(f.kind, "file", "folder")) && (f.size === undefined || bytes(f.size)) && optStr(f.from)) ? "files" : "",
+    !optStr(c.query) || !optStr(c.searched) || !(c.total === undefined || bytes(c.total)) ? "query"
+    : !Array.isArray(c.files) || (!c.files.length && c.query === undefined) || c.files.length > 500 || !c.files.every((f) => isObj(f) && str(f.path) && (f.path as string).startsWith("/")
+      && (f.kind === undefined || oneOf(f.kind, "file", "folder")) && (f.size === undefined || bytes(f.size)) && optStr(f.from) && optStr(f.mtime)
+      && (f.media === undefined || oneOf(f.media, "image", "video", "audio"))) ? "files" : "",
   service: (c) =>
     !str(c.name) || !(c.name as string).length ? "name" : !(c.scope === undefined || oneOf(c.scope, "user", "system")) ? "scope"
     : !oneOf(c.state, "running", "stopped", "failed", "starting", "stopping") ? "state" : !optStr(c.description) || !optStr(c.since) ? "description/since"
