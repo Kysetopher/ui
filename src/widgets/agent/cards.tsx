@@ -23,7 +23,7 @@ import { UsageRing } from "../../primitives/display/model-chip";
 import { modelFromSurface, modelRef } from "../../primitives/display/model-data";
 import { dragRefProps } from "../../lib/drag-ref";
 import { RefChip } from "../../refs/ref-chip";
-import { videoContents, videoRef } from "../../primitives/display/video-data";
+import { videoContents, videoRef, videoRenderText } from "../../primitives/display/video-data";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
@@ -1085,6 +1085,7 @@ export function VideosCardView({ card: c, className }: CardProps<VideosCard>) {
           <li key={v.id} className="flex min-w-0 items-center gap-2 text-sm leading-relaxed">
             <RefChip value={videoRef(v)} />
             <span className="min-w-0 truncate text-xs text-muted-foreground">{videoContents(v)}</span>
+            {v.render && <span className={cn("shrink-0 text-xs", v.render.stale ? "text-warn" : v.render.status === "failed" ? "text-bad" : "text-muted-foreground")}>{videoRenderText(v.render)}</span>}
           </li>
         ))}
       </ul>

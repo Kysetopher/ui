@@ -39,7 +39,7 @@ export { refDataFromRecord, refResolver, type RefLookup } from "./refs/lookup";
 export { RefChip, RefProvider, RefRow, RefText, useRefData, type RefChipProps } from "./refs/ref-chip";
 export { ModelChip, ModelRow, UsageRing, shortTime, windowText, type ModelChipProps } from "./primitives/display/model-chip";
 export { modelFromCloud, modelFromSurface, modelFullest, modelLabel, modelRef, modelWhere, type CloudModelRecord, type ModelData, type ModelWindow, type UsageSurfaceRecord } from "./primitives/display/model-data";
-export { videoContents, videoFormat, videoRef, type VideoData, type VideoRender } from "./primitives/display/video-data";
+export { videoContents, videoFormat, videoRef, videoRenderText, videoRenderTone, type VideoData, type VideoRender } from "./primitives/display/video-data";
 export { messageRef, messageWaiting, type MessageData, type MessageState } from "./primitives/display/message-data";
 export { sessionFromLive, sessionFromRun, sessionLabel, sessionRef, sessionWhere, type LiveSessionRecord, type SessionData } from "./primitives/display/session-data";
 export { selectByClick, type ClickModifiers, type ClickSelection } from "./lib/select-by-click";

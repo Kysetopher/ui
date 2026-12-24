@@ -16,7 +16,7 @@ import { modelFromSurface, modelLabel, modelWhere, type ModelData } from "../pri
 import { sessionLabel, sessionWhere, type SessionData } from "../primitives/display/session-data";
 import { modelName } from "../primitives/display/task-data";
 import type { MessageData } from "../primitives/display/message-data";
-import { videoContents, videoFormat, type VideoData } from "../primitives/display/video-data";
+import { videoContents, videoFormat, videoRenderText, videoRenderTone, type VideoData } from "../primitives/display/video-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
 import { versionReference, type BuildVersion } from "../widgets/cards/version-chip";
 import type { ReferenceRecord } from "../widgets/cards/reference-chip";
@@ -366,8 +366,6 @@ const message: KindDef<MessageData> = {
 };
 
 // kinds with no views of their own yet: an icon, the title, and the id on hover
-const RENDER_TONE: Record<string, StatusDotTone> = { running: "warn", done: "good", failed: "bad" };
-
 /** A Studio project (`studio` command): `video:<id>`. One edit of a song: its format, the song, its clips; a render
  *  going on shows as a dot. Opens in Studio at that project; in a terminal, `studio show <id>`. */
 const video: KindDef<VideoData> = {
@@ -378,23 +376,26 @@ const video: KindDef<VideoData> = {
   tip: (v, ref) => {
     if (!v) return { ...plain(ref, "video"), icon: "film" };
     const r = v.render;
+    const when = (iso?: string) => iso && new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     return {
       title: v.title,
       authors: [videoFormat(v), videoContents(v)].filter(Boolean).join(" · ") || "video",
       icon: "film",
+      note: r?.stale ? "The project changed after its last render: render it again for an up-to-date file." : undefined,
       metadata: meta({
         Video: v.id,
         Length: v.beats ? `${Math.round(v.beats)} beats` : null,
         Tracks: v.tracks != null && String(v.tracks),
         Notes: v.notes ? `${v.notes} open` : null,
-        Render: r && (r.status === "running" && r.progress != null ? `running ${Math.round(r.progress * 100)}%` : r.status),
-        Changed: v.updated && new Date(v.updated).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+        Render: videoRenderText(r),
+        Rendered: r?.status === "done" && when(r.at),
+        Changed: when(v.updated),
       }),
     };
   },
   chip: ({ data: v, value }) => (
     <>
-      {v?.render && RENDER_TONE[v.render.status] ? <StatusDot tone={RENDER_TONE[v.render.status]} label={`render ${v.render.status}`} pulse={v.render.status === "running"} /> : <Icon name="film" size="sm" />}
+      {videoRenderTone(v?.render) ? <StatusDot tone={videoRenderTone(v?.render)!} label={videoRenderText(v?.render)!} pulse={v?.render?.status === "running"} /> : <Icon name="film" size="sm" />}
       <Title>{v?.title ?? value.title ?? value.id}</Title>
       {v?.aspect && <span className="shrink-0 text-muted-foreground">{v.aspect}</span>}
     </>

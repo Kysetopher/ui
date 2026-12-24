@@ -5,10 +5,14 @@ import type { DragRef } from "../../lib/drag-ref";
 export type VideoRender = {
   /** running | done | failed (none: never rendered, left out). */
   status: string;
-  /** 0–1 while running. */
-  progress?: number;
+  /** While running: 0–1, or Studio's own words ("300/1800 frames"). */
+  progress?: number | string;
   /** The rendered file. */
   output?: string;
+  /** ISO: when the rendered file was written. */
+  at?: string;
+  /** The project changed after this render: the file is out of date. */
+  stale?: boolean;
 };
 
 export type VideoData = {
@@ -33,6 +37,24 @@ export type VideoData = {
   /** The last render (from Studio's backend, when it runs). */
   render?: VideoRender | null;
 };
+
+/** Where a video's render stands, in a few words: "rendering 300/1800 frames", "rendered, changed since", "render failed". */
+export function videoRenderText(r: VideoRender | null | undefined): string | null {
+  if (!r) return null;
+  if (r.status === "running") {
+    const p = typeof r.progress === "number" ? `${Math.round(r.progress * 100)}%` : r.progress;
+    return p ? `rendering ${p}` : "rendering";
+  }
+  if (r.status === "failed") return "render failed";
+  if (r.status === "done") return r.stale ? "rendered, changed since" : "rendered";
+  return r.status;
+}
+
+/** The render dot's tone: running info (pulsing), done good, out of date warn, failed bad; null: no dot (never rendered). */
+export function videoRenderTone(r: VideoRender | null | undefined): "info" | "good" | "warn" | "bad" | null {
+  if (!r) return null;
+  return r.status === "running" ? "info" : r.status === "failed" ? "bad" : r.status === "done" ? (r.stale ? "warn" : "good") : null;
+}
 
 /** "9:16 · 1080×1920 · 30 fps" */
 export function videoFormat(v: Pick<VideoData, "aspect" | "width" | "height" | "fps">): string {
