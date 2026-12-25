@@ -686,7 +686,40 @@ export type WindowsCard = {
   windows: WindowData[];
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | VideosCard | ReposCard | WindowsCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** One action from agentd's log (what ran through the gate), as the history card shows it. */
+export type HistoryEntry = {
+  /** agentd's audit id: what Undo sends. */
+  id: string;
+  /** When it ran (ISO). */
+  t: string;
+  /** Who asked: agent:local, owner:agent window, mcp, cli, … */
+  by: string;
+  /** The caller's one sentence for the owner. */
+  why?: string;
+  tool: string;
+  /** The call as a command line ("ui-theme oasis"). */
+  action: string;
+  tier?: string;
+  /** ok | failed | refused | denied */
+  status: string;
+  /** The undo agentd worked out, as a command line; null or left out: it can't be undone. */
+  undo?: string | null;
+  /** The audit id of the action that undid this one. */
+  undoneBy?: string | null;
+  /** This action was an undo: the audit id it put back. */
+  undoes?: string | null;
+};
+
+/** What the agents did through agentd, newest first (the agent's history tool): a row each (why, the call, when,
+ *  who), with Undo on what can be undone; `changes`: reads left out. */
+export type HistoryCard = {
+  kind: "history";
+  id: string;
+  changes?: boolean;
+  entries: HistoryEntry[];
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | VideosCard | ReposCard | WindowsCard | HistoryCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -714,6 +747,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   usage: "what each model and account has left: a ring per window, when it resets; which one a task should go to",
   handoff: "a task handed to a model or account: the task, where it went, how, and its conversation",
   messages: "the messages waiting for a task or session: a row each (where it goes, why it waits) with Cancel, which asks for the owner's OK",
+  history: "what ran through the gate, newest first: a row each (why, the call, when, who, ok or failed), with Undo on what can be undone",
   windows: "the windows open on the desktop, by workspace: a row each (app, title, tab strip), last used first; click one to bring it to the front",
   repos: "the git checkouts on this machine: a row each (branch, uncommitted, ahead/behind, last commit); hover for more, click to open its folder",
   videos: "Studio's video projects: a row each (format, song, clips, open notes); hover for more, click to open it in Studio",

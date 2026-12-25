@@ -153,6 +153,14 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { path: "/home/alex/Videos/night drive test.mov", kind: "file", size: 1.2 * GB, media: "video", mtime: new Date(Date.now() - 9 * 86_400_000).toISOString() },
   ] },
   { kind: "files", id: "fd-0", query: "zzqx", files: [] },
+  { kind: "history", id: "hist-1", changes: true, entries: [
+    { id: "a91c02d4", t: new Date(Date.now() - 4 * 60_000).toISOString(), by: "agent:local", why: "Switch the desktop to the oasis theme", tool: "ui-theme", action: "ui-theme oasis", tier: "do", status: "ok", undo: "ui-theme mono" },
+    { id: "77f0b3e1", t: new Date(Date.now() - 50 * 60_000).toISOString(), by: "agent:local", why: "Move the report into Documents", tool: "fileop", action: "fileop move ~/Downloads/report.pdf ~/Documents", tier: "do", status: "ok", undo: "fileop undo 20261224-130317-ff73", undoneBy: "c0d3e4f5" },
+    { id: "c0d3e4f5", t: new Date(Date.now() - 48 * 60_000).toISOString(), by: "owner:agent window", why: "undo 77f0b3e1 (fileop)", tool: "fileop", action: "fileop undo 20261224-130317-ff73", tier: "do", status: "ok", undoes: "77f0b3e1" },
+    { id: "5e6f7a8b", t: new Date(Date.now() - 3 * 3_600_000).toISOString(), by: "agent:local", why: "Restart the ollama service", tool: "sys-service", action: "sys-service restart ollama", tier: "apply", status: "denied" },
+    { id: "1a2b3c4d", t: new Date(Date.now() - 26 * 3_600_000).toISOString(), by: "claude", why: "Add the task for the windows card", tool: "planner", action: "planner add 'Open windows as refs'", tier: "do", status: "ok", undo: "planner undo db26ff0f" },
+  ] },
+  { kind: "history", id: "hist-0", changes: true, entries: [] },
   { kind: "windows", id: "wn-1", windows: [
     { address: "0x5f03c61c2bc0", app: "Assistant", class: "assistant", title: "Assistant", workspace: "1", tabs: 3, focused: true },
     { address: "0x5f03c61c2bd0", app: "Chrome", class: "google-chrome", title: "Night Drive — tour dates - Google Chrome", workspace: "1", tabs: 3 },

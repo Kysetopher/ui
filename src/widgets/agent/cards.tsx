@@ -31,7 +31,7 @@ import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, ReposCard, WindowsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, ReposCard, WindowsCard, HistoryCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -1126,6 +1126,45 @@ export function ReposCardView({ card: c, className }: CardProps<ReposCard>) {
   );
 }
 
+/** What ran through the gate, newest first: why (the caller's sentence) with the call under it, how long ago and who; an
+ *  Undo on each row that can be undone (it runs through the gate again), "undone" once it has been. */
+export function HistoryCardView({ card: c, onAction, className }: CardProps<HistoryCard>) {
+  const title = c.changes ? "Recent changes" : "Recent actions";
+  if (!c.entries.length) return <Line icon="history" muted>{c.changes ? "Nothing changed through the gate yet." : "Nothing ran through the gate yet."}</Line>;
+  const who = (by: string) => (by.startsWith("owner") ? "you" : by === "agent:local" ? null : by.replace(/^agent:/, ""));
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="history" aside={<span>{c.entries.length}</span>}><span className="font-medium">{title}</span></Line>
+      <ul className="pl-6">
+        {c.entries.map((e) => {
+          const bad = e.status === "failed";
+          const held = e.status === "refused" || e.status === "denied";
+          return (
+            <li key={e.id} className="flex min-w-0 items-start gap-2 text-sm leading-relaxed">
+              <Icon name={bad ? "circle-x" : held ? "ban" : e.undoneBy ? "rotate-ccw" : "circle-check"} size="sm"
+                className={cn("mt-[0.3em] shrink-0", bad ? "text-bad" : held || e.undoneBy ? "text-muted-foreground" : "text-good")} />
+              <div className="min-w-0 flex-1">
+                <div className={cn("truncate", e.undoneBy && "line-through text-muted-foreground")} title={e.why || e.action}>{e.why || e.action}</div>
+                <div className="truncate font-mono text-xs text-muted-foreground" title={e.action}>
+                  {e.undoes ? `undo of ${e.undoes}: ` : ""}{e.action}
+                </div>
+              </div>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground" title={new Date(e.t).toLocaleString()}>
+                {[who(e.by), ago(e.t) === "just now" ? "just now" : `${ago(e.t)} ago`, bad || held ? e.status : null].filter(Boolean).join(" · ")}
+              </span>
+              <span className="shrink-0">
+                {e.undoneBy ? <span className="text-xs text-muted-foreground">undone</span>
+                  : e.undo && e.status === "ok" ? <LineButton icon="rotate-ccw" title={`Runs: ${e.undo}`} onClick={() => onAction?.({ type: "undo", id: c.id, auditId: e.id })}>Undo</LineButton>
+                  : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 /** The open windows, by workspace (in the order last used; hidden workspaces last): a window chip a row (app, title;
  *  click: bring it to the front), then its tab strip and whether it has the keyboard. */
 export function WindowsCardView({ card: c, className }: CardProps<WindowsCard>) {
@@ -1734,6 +1773,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "videos": return <VideosCardView card={card} className={className} />;
     case "repos": return <ReposCardView card={card} className={className} />;
     case "windows": return <WindowsCardView card={card} className={className} />;
+    case "history": return <HistoryCardView card={card} onAction={onAction} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;
