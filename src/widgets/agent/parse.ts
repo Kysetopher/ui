@@ -135,6 +135,9 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
   videos: (c) =>
     !Array.isArray(c.videos) || c.videos.length > 500 || !c.videos.every((v) => isObj(v) && str(v.id) && str(v.title) && optStr(v.aspect) && optStr(v.song) && optStr(v.updated)
         && [v.width, v.height, v.fps, v.beats, v.tracks, v.clips, v.notes].every((n) => n === undefined || bytes(n))) ? "videos" : "",
+  windows: (c) =>
+    !Array.isArray(c.windows) || c.windows.length > 300 || !c.windows.every((w) => isObj(w) && str(w.address) && str(w.app) && typeof w.title === "string" && optStr(w.class)
+        && optStr(w.workspace) && (w.tabs === undefined || bytes(w.tabs)) && (w.focused === undefined || typeof w.focused === "boolean")) ? "windows" : "",
   repos: (c) =>
     !Array.isArray(c.repos) || c.repos.length > 500 || !c.repos.every((r) => isObj(r) && str(r.id) && str(r.title) && optStr(r.path) && optStr(r.place) && optStr(r.upstream) && optStr(r.remote)
         && (r.branch === undefined || r.branch === null || str(r.branch)) && [r.ahead, r.behind, r.changed, r.week, r.size].every((n) => n === undefined || bytes(n))

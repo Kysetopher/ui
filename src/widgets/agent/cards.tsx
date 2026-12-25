@@ -25,12 +25,13 @@ import { dragRefProps } from "../../lib/drag-ref";
 import { RefChip } from "../../refs/ref-chip";
 import { videoContents, videoRef, videoRenderText } from "../../primitives/display/video-data";
 import { repoLastText, repoRef, repoStateText, repoTone } from "../../primitives/display/repo-data";
+import { windowRef, type WindowData } from "../../primitives/display/window-data";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, ReposCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, ReposCard, WindowsCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -1125,6 +1126,36 @@ export function ReposCardView({ card: c, className }: CardProps<ReposCard>) {
   );
 }
 
+/** The open windows, by workspace (in the order last used; hidden workspaces last): a window chip a row (app, title;
+ *  click: bring it to the front), then its tab strip and whether it has the keyboard. */
+export function WindowsCardView({ card: c, className }: CardProps<WindowsCard>) {
+  if (!c.windows.length) return <Line icon="app-window" muted>No windows open.</Line>;
+  const groups = new Map<string, WindowData[]>();
+  for (const w of [...c.windows].sort((a, b) => Number(a.workspace?.startsWith("special:") ?? false) - Number(b.workspace?.startsWith("special:") ?? false))) {
+    const k = w.workspace ?? "";
+    groups.set(k, [...(groups.get(k) ?? []), w]);
+  }
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="app-window" aside={<span>{c.windows.length}</span>}><span className="font-medium">Windows</span></Line>
+      {[...groups].map(([ws, rows]) => (
+        <div key={ws} className="pl-6">
+          <div className="text-xs text-muted-foreground">{ws.startsWith("special:") ? `Hidden: ${ws.slice(8)}` : ws ? `Workspace ${ws}` : "No workspace"}</div>
+          <ul>
+            {rows.map((w) => (
+              <li key={w.address} className="flex min-w-0 items-center gap-2 text-sm leading-relaxed">
+                <RefChip value={windowRef(w)} />
+                {w.tabs && w.tabs > 1 ? <span className="shrink-0 text-xs text-muted-foreground">tab of {w.tabs}</span> : null}
+                {w.focused && <span className="shrink-0 text-xs text-muted-foreground">focused</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** A task handed to a model or account: the task (opens in the planner), where it went and how, its conversation. */
 export function HandoffCardView({ card: c, onAction, className }: CardProps<HandoffCard>) {
   const open = (app: string, target: string) => void onAction?.({ type: "open", id: c.id, app, target });
@@ -1702,6 +1733,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "messages": return <MessagesCardView card={card} onAction={onAction} className={className} />;
     case "videos": return <VideosCardView card={card} className={className} />;
     case "repos": return <ReposCardView card={card} className={className} />;
+    case "windows": return <WindowsCardView card={card} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;
     case "updates": return <UpdatesCardView card={card} onAction={onAction} className={className} />;

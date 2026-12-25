@@ -40,6 +40,7 @@ export { RefChip, RefProvider, RefRow, RefText, useRefData, type RefChipProps } 
 export { ModelChip, ModelRow, UsageRing, shortTime, windowText, type ModelChipProps } from "./primitives/display/model-chip";
 export { modelFromCloud, modelFromSurface, modelFullest, modelLabel, modelRef, modelWhere, type CloudModelRecord, type ModelData, type ModelWindow, type UsageSurfaceRecord } from "./primitives/display/model-data";
 export { repoLastText, repoRef, repoStateText, repoTone, type RepoCommit, type RepoData } from "./primitives/display/repo-data";
+export { windowPlaceText, windowRef, windowTitleText, type WindowData } from "./primitives/display/window-data";
 export { videoContents, videoFormat, videoRef, videoRenderText, videoRenderTone, type VideoData, type VideoRender } from "./primitives/display/video-data";
 export { messageRef, messageWaiting, type MessageData, type MessageState } from "./primitives/display/message-data";
 export { sessionFromLive, sessionFromRun, sessionLabel, sessionRef, sessionWhere, type LiveSessionRecord, type SessionData } from "./primitives/display/session-data";

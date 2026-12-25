@@ -153,6 +153,14 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { path: "/home/alex/Videos/night drive test.mov", kind: "file", size: 1.2 * GB, media: "video", mtime: new Date(Date.now() - 9 * 86_400_000).toISOString() },
   ] },
   { kind: "files", id: "fd-0", query: "zzqx", files: [] },
+  { kind: "windows", id: "wn-1", windows: [
+    { address: "0x5f03c61c2bc0", app: "Assistant", class: "assistant", title: "Assistant", workspace: "1", tabs: 3, focused: true },
+    { address: "0x5f03c61c2bd0", app: "Chrome", class: "google-chrome", title: "Night Drive — tour dates - Google Chrome", workspace: "1", tabs: 3 },
+    { address: "0x5f03c61c2be0", app: "planner", class: "personal-calendar", title: "planner", workspace: "1", tabs: 3 },
+    { address: "0x5f03c61c2bf0", app: "Kitty", class: "kitty", title: "~/src/ui", workspace: "2" },
+    { address: "0x5f03c61c2c00", app: "OBS", class: "com.obsproject.Studio", title: "OBS 32.2.2 - Profile: Untitled", workspace: "special:obs" },
+  ] },
+  { kind: "windows", id: "wn-0", windows: [] },
   { kind: "repos", id: "rp-1", repos: [
     { id: "system", title: "system", path: "/home/alex/system", place: "system", branch: "main", upstream: "origin/main", changed: 2, ahead: 1, week: 48, remote: "alex/system", size: 41 * MB,
       last: { sha: "4b19648", subject: "studio: projects as refs", date: new Date(Date.now() - 3_600_000).toISOString() } },

@@ -5,6 +5,7 @@
 import type { SessionData } from "../../primitives/display/session-data";
 import type { VideoData } from "../../primitives/display/video-data";
 import type { RepoData } from "../../primitives/display/repo-data";
+import type { WindowData } from "../../primitives/display/window-data";
 import type { TaskRun } from "../../primitives/display/task-data";
 import type { TaskStatus } from "../../primitives/display/task-status";
 
@@ -677,7 +678,15 @@ export type ReposCard = {
   repos: RepoData[];
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | VideosCard | ReposCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+/** The windows open on the desktop (ui-window list): grouped by workspace, last used first, a window ref each (app,
+ *  title; hover for its workspace and tab strip, click to bring it to the front). */
+export type WindowsCard = {
+  kind: "windows";
+  id: string;
+  windows: WindowData[];
+};
+
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | VideosCard | ReposCard | WindowsCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -705,6 +714,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   usage: "what each model and account has left: a ring per window, when it resets; which one a task should go to",
   handoff: "a task handed to a model or account: the task, where it went, how, and its conversation",
   messages: "the messages waiting for a task or session: a row each (where it goes, why it waits) with Cancel, which asks for the owner's OK",
+  windows: "the windows open on the desktop, by workspace: a row each (app, title, tab strip), last used first; click one to bring it to the front",
   repos: "the git checkouts on this machine: a row each (branch, uncommitted, ahead/behind, last commit); hover for more, click to open its folder",
   videos: "Studio's video projects: a row each (format, song, clips, open notes); hover for more, click to open it in Studio",
   sessions: "the agent conversations going on now: a row each (state, title, model, account, its task); hover for its latest steps, click to open",

@@ -18,6 +18,7 @@ import { modelName } from "../primitives/display/task-data";
 import type { MessageData } from "../primitives/display/message-data";
 import { videoContents, videoFormat, videoRenderText, videoRenderTone, type VideoData } from "../primitives/display/video-data";
 import { repoLastText, repoStateText, repoTone, type RepoData } from "../primitives/display/repo-data";
+import { windowPlaceText, windowTitleText, type WindowData } from "../primitives/display/window-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
 import { versionReference, type BuildVersion } from "../widgets/cards/version-chip";
 import type { ReferenceRecord } from "../widgets/cards/reference-chip";
@@ -436,10 +437,36 @@ const repo: KindDef<RepoData> = {
   ),
 };
 
+/** An open window (`ui-window list`): `window:0x<address>`. Its app, title, workspace and tab strip; clicking brings it to
+ *  the front (`ref open` → `ui-window focus`). Lives only while the window does: a closed one's ref finds nothing. */
+const windowKind: KindDef<WindowData> = {
+  kind: "window",
+  noun: "window",
+  icon: "app-window",
+  data: (ref) => (ref.data && typeof (ref.data as Partial<WindowData>).app === "string" ? ({ address: ref.id, title: "", ...(ref.data as Partial<WindowData>) } as WindowData) : null),
+  tip: (w, ref) => {
+    if (!w) return { ...plain(ref, "window"), icon: "app-window" };
+    return {
+      title: windowTitleText(w) ?? w.app,
+      authors: [w.app, windowPlaceText(w)].filter(Boolean).join(" · "),
+      icon: "app-window",
+      note: w.workspace?.startsWith("special:") ? "On a hidden workspace: opening it brings that workspace up." : undefined,
+      metadata: meta({ App: w.app, Class: w.class && w.class !== w.app ? w.class : null, Workspace: w.workspace, Address: w.address }),
+    };
+  },
+  chip: ({ data: w, value }) => (
+    <>
+      <Icon name="app-window" size="sm" />
+      <Title>{w ? w.app : value.title ?? value.id}</Title>
+      {w && windowTitleText(w) && <span className="min-w-0 truncate text-muted-foreground">{windowTitleText(w)}</span>}
+    </>
+  ),
+};
+
 const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
 
 const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
-  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo, windowKind].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
 );
 
 /** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */

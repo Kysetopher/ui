@@ -41,6 +41,10 @@ test("a git checkout: repo:<folder name>, capitals and hyphens", () => {
   assert.deepEqual(parseRefs('see repo:Production-studio-harness "Production-studio-harness".'), [{ kind: "repo", id: "Production-studio-harness", title: "Production-studio-harness" }]);
 });
 
+test("an open window: window:0x<address>", () => {
+  assert.deepEqual(parseRefs('it is window:0x581ae2c65da0 "Chrome — auth - Google Sheets" on 1'), [{ kind: "window", id: "0x581ae2c65da0", title: "Chrome — auth - Google Sheets" }]);
+});
+
 test("a Studio project: video:<id> with hyphens", () => {
   assert.deepEqual(parseRefs('the cut is video:dream-thief-short "Dream Thief — Short" now'), [{ kind: "video", id: "dream-thief-short", title: "Dream Thief — Short" }]);
 });
