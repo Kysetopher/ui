@@ -106,14 +106,8 @@ export function ChatMessage({ role, children, className }: ChatMessageProps) {
   const mine = role === "user";
   const fill = mine ? "bg-secondary" : "bg-card";
   return (
-    <div className={cn("flex flex-col pr-2.5", mine ? "max-w-[85%] self-end" : "max-w-[92%] self-start")}>
-      <div
-        className={cn(
-          "relative flex flex-col gap-2 whitespace-pre-wrap px-4 py-2.5 text-foreground [overflow-wrap:anywhere]",
-          fill,
-          className,
-        )}
-      >
+    <div className={cn("flex flex-col pr-2.5", mine ? "max-w-[85%] self-end" : "max-w-[92%] self-start", className)}>
+      <div className={cn("relative flex flex-col gap-2 whitespace-pre-wrap px-4 py-2.5 text-foreground [overflow-wrap:anywhere]", fill)}>
         {children}
         <span aria-hidden className={cn("absolute bottom-0 left-full h-3 w-2.5", fill)} style={{ clipPath: TAIL }} />
       </div>
