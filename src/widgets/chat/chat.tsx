@@ -92,31 +92,31 @@ export type ChatMessageProps = {
   className?: string;
 };
 
-/** Bevel size of a message bubble's cut corners. */
-const BEVEL = "0.625rem";
-/** Left-aligned (assistant or another user): top-left and bottom-right corners cut. */
-const BEVEL_LEFT = `polygon(${BEVEL} 0, 100% 0, 100% calc(100% - ${BEVEL}), calc(100% - ${BEVEL}) 100%, 0 100%, 0 ${BEVEL})`;
-/** Right-aligned (the user): top-right and bottom-left corners cut. */
-const BEVEL_RIGHT = `polygon(0 0, calc(100% - ${BEVEL}) 0, 100% ${BEVEL}, 100% 100%, ${BEVEL} 100%, 0 calc(100% - ${BEVEL}))`;
+/** The tail at a bubble's bottom-right: a wedge hanging off the right edge, its outer edge running down to the tip. */
+const TAIL = "polygon(0 0, 100% 100%, 0 100%)";
 
 /**
- * One message in a bubble with two opposite corners bevelled. The user's sits right (top-right and
- * bottom-left cut) in a filled bubble; the assistant's, or another person's, sits left (top-left and
- * bottom-right cut) with room for cards inside (a paragraph plus <ChatSuggestions /> or <ChatChoices />).
- * Text wraps anywhere, so a long word never widens the panel.
+ * One message in a bubble with a WhatsApp-style tail: a wedge off the bottom-right corner. The user's
+ * sits right in a filled bubble; the assistant's, or another person's, sits left with room for cards
+ * inside (a paragraph plus <ChatSuggestions /> or <ChatChoices />). The tail sits in a right gutter
+ * the wrapper reserves, so it never overlaps the next message. Text wraps anywhere, so a long word
+ * never widens the panel.
  */
 export function ChatMessage({ role, children, className }: ChatMessageProps) {
   const mine = role === "user";
+  const fill = mine ? "bg-secondary" : "bg-card";
   return (
-    <div
-      style={{ clipPath: mine ? BEVEL_RIGHT : BEVEL_LEFT }}
-      className={cn(
-        "flex flex-col gap-2 whitespace-pre-wrap px-4 py-2.5 text-foreground [overflow-wrap:anywhere]",
-        mine ? "max-w-[85%] self-end bg-secondary" : "max-w-[92%] self-start bg-card",
-        className,
-      )}
-    >
-      {children}
+    <div className={cn("flex flex-col pr-2.5", mine ? "max-w-[85%] self-end" : "max-w-[92%] self-start")}>
+      <div
+        className={cn(
+          "relative flex flex-col gap-2 whitespace-pre-wrap px-4 py-2.5 text-foreground [overflow-wrap:anywhere]",
+          fill,
+          className,
+        )}
+      >
+        {children}
+        <span aria-hidden className={cn("absolute bottom-0 left-full h-3 w-2.5", fill)} style={{ clipPath: TAIL }} />
+      </div>
     </div>
   );
 }
