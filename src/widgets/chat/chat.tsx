@@ -92,24 +92,26 @@ export type ChatMessageProps = {
   className?: string;
 };
 
-/** The tail at a bubble's bottom-right: a wedge hanging off the right edge, its outer edge running down to the tip. */
-const TAIL = "polygon(0 0, 100% 100%, 0 100%)";
+/** The tail at a bubble's bottom corner on its outer side (right for the user's, left for a reply): a wedge hanging off
+ *  that edge, its outer edge running down to the tip. */
+const TAIL = { right: "polygon(0 0, 100% 100%, 0 100%)", left: "polygon(100% 0, 100% 100%, 0 100%)" };
 
 /**
- * One message in a bubble with a WhatsApp-style tail: a wedge off the bottom-right corner. The user's
- * sits right in a filled bubble; the assistant's, or another person's, sits left with room for cards
- * inside (a paragraph plus <ChatSuggestions /> or <ChatChoices />). The tail sits in a right gutter
- * the wrapper reserves, so it never overlaps the next message. Text wraps anywhere, so a long word
+ * One message in a bubble with a WhatsApp-style tail on its outer side: the user's sits right in a
+ * filled bubble, its tail off the bottom-right corner; the assistant's, or another person's, sits left
+ * with room for cards inside (a paragraph plus <ChatSuggestions /> or <ChatChoices />), its tail off
+ * the bottom-left. The tail sits in a gutter the wrapper reserves on that side, so it never overlaps
+ * the next message. Text wraps anywhere, so a long word
  * never widens the panel.
  */
 export function ChatMessage({ role, children, className }: ChatMessageProps) {
   const mine = role === "user";
   const fill = mine ? "bg-secondary" : "bg-card";
   return (
-    <div className={cn("flex flex-col pr-2.5", mine ? "max-w-[85%] self-end" : "max-w-[92%] self-start", className)}>
+    <div className={cn("flex flex-col", mine ? "max-w-[85%] self-end pr-2.5" : "max-w-[92%] self-start pl-2.5", className)}>
       <div className={cn("relative flex flex-col gap-2 whitespace-pre-wrap px-4 py-2.5 text-foreground [overflow-wrap:anywhere]", fill)}>
         {children}
-        <span aria-hidden className={cn("absolute bottom-0 left-full h-3 w-2.5", fill)} style={{ clipPath: TAIL }} />
+        <span aria-hidden className={cn("absolute bottom-0 h-3 w-2.5", mine ? "left-full" : "right-full", fill)} style={{ clipPath: mine ? TAIL.right : TAIL.left }} />
       </div>
     </div>
   );
