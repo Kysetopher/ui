@@ -41,6 +41,10 @@ test("a git checkout: repo:<folder name>, capitals and hyphens", () => {
   assert.deepEqual(parseRefs('see repo:Production-studio-harness "Production-studio-harness".'), [{ kind: "repo", id: "Production-studio-harness", title: "Production-studio-harness" }]);
 });
 
+test("a job search lead: job:<company>/<slug>", () => {
+  assert.deepEqual(parseRefs('applied to job:dexian/neer-1019907-21674-qa-engineer "Dexian — QA Engineer".'), [{ kind: "job", id: "dexian/neer-1019907-21674-qa-engineer", title: "Dexian — QA Engineer" }]);
+});
+
 test("an open window: window:0x<address>", () => {
   assert.deepEqual(parseRefs('it is window:0x581ae2c65da0 "Chrome — auth - Google Sheets" on 1'), [{ kind: "window", id: "0x581ae2c65da0", title: "Chrome — auth - Google Sheets" }]);
 });

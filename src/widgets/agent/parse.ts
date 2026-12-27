@@ -139,6 +139,12 @@ const CHECKS: Record<AgentCardKind, (c: Obj) => string> = {
     !(c.changes === undefined || typeof c.changes === "boolean") ? "changes"
     : !Array.isArray(c.entries) || c.entries.length > 200 || !c.entries.every((e) => isObj(e) && str(e.id) && str(e.t) && str(e.by) && optStr(e.why) && str(e.tool)
         && typeof e.action === "string" && optStr(e.tier) && str(e.status) && [e.undo, e.undoneBy, e.undoes].every((v) => v === undefined || v === null || str(v))) ? "entries" : "",
+  jobs: (c) =>
+    !Array.isArray(c.jobs) || c.jobs.length > 300 || !optStr(c.title) || !optStr(c.cached) || (c.matched !== undefined && !bytes(c.matched))
+      || (c.counts !== undefined && (!Array.isArray(c.counts) || !c.counts.every((n) => isObj(n) && str(n.label) && bytes(n.n))))
+      || !c.jobs.every((j) => isObj(j) && str(j.id) && typeof j.title === "string" && typeof j.company === "string" && typeof j.status === "string"
+        && (j.fit === undefined || (typeof j.fit === "number" && j.fit >= 0 && j.fit <= 100)) && optStr(j.salary) && optStr(j.nextAction) && optStr(j.url)
+        && optStr(j.dateApplied) && optStr(j.dateFound) && optStr(j.applyBy) && (j.locations === undefined || (Array.isArray(j.locations) && j.locations.every(str)))) ? "jobs" : "",
   windows: (c) =>
     !Array.isArray(c.windows) || c.windows.length > 300 || !c.windows.every((w) => isObj(w) && str(w.address) && str(w.app) && typeof w.title === "string" && optStr(w.class)
         && optStr(w.workspace) && (w.tabs === undefined || bytes(w.tabs)) && (w.focused === undefined || typeof w.focused === "boolean")) ? "windows" : "",

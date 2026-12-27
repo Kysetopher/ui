@@ -26,12 +26,13 @@ import { RefChip } from "../../refs/ref-chip";
 import { videoContents, videoRef, videoRenderText } from "../../primitives/display/video-data";
 import { repoLastText, repoRef, repoStateText, repoTone } from "../../primitives/display/repo-data";
 import { windowRef, type WindowData } from "../../primitives/display/window-data";
+import { jobRef, jobStatusText, jobWaiting, jobWhenText } from "../../primitives/display/job-data";
 import { eventDate, eventDayKey, eventDayText, eventWhen } from "../../primitives/display/event-data";
 import { OutlineItem, OutlineList } from "../../primitives/display/outline";
 import { taskRollup, type TaskItemData } from "../../primitives/display/task-data";
 import { isLine } from "./lines";
 import type {
-  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, ReposCard, WindowsCard, HistoryCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
+  ActionCard, AgendaCard, AgentCard, AgentCardAction, AgentTier, ApprovalCard, BrowserCard, BuildCard, DrivesCard, EventCard, FileChip, FilesCard, GenerationsCard, HealthCheck, ServiceCard, ChecksCard, ThemeCard, ThemeSwatch, MediaCard, QuoteCard, UsageCard, HandoffCard, SessionsCard, MessagesCard, VideosCard, ReposCard, WindowsCard, JobsCard, HistoryCard, PartitionLayout, SourcesCard, UpdatesCard, ChartCard, DiffCard, DoneCard, ProgressCard, QuestionCard, ResultCard,
   ListCard, ListEntry, ShowMeCard, StatusCard, TableCard, TasksCard,
 } from "./types";
 
@@ -1126,6 +1127,36 @@ export function ReposCardView({ card: c, className }: CardProps<ReposCard>) {
   );
 }
 
+/** Leads and applications in the job search: a header with how many matched, a summary's counts under it, then a job
+ *  chip a row (company — title; hover for fit and pay, click for the posting) with its status, fit, when, and what waits. */
+export function JobsCardView({ card: c, className }: CardProps<JobsCard>) {
+  const title = c.title ?? "Jobs";
+  const count = c.matched !== undefined && c.matched > c.jobs.length ? `${c.jobs.length} of ${c.matched}` : String(c.matched ?? c.jobs.length);
+  if (!c.jobs.length && !c.counts?.length) return <Line icon="briefcase" muted>No leads match.</Line>;
+  return (
+    <div className={cn("min-w-0", className)}>
+      <Line icon="briefcase" aside={c.jobs.length ? <span>{count}</span> : undefined}><span className="font-medium">{title}</span></Line>
+      {c.counts?.length ? (
+        <div className="flex flex-wrap gap-x-3 pl-6 text-xs text-muted-foreground">
+          {c.counts.map((n) => <span key={n.label}><span className="tabular-nums text-foreground">{n.n}</span> {n.label}</span>)}
+        </div>
+      ) : null}
+      {c.cached && <Line icon="clock" muted>The Job Search app isn't running: as of {new Date(c.cached).toLocaleString()}</Line>}
+      <ul className="pl-6">
+        {c.jobs.map((j) => (
+          <li key={j.id} className="min-w-0 text-sm leading-relaxed">
+            <div className="flex min-w-0 items-center gap-2">
+              <RefChip value={jobRef(j)} />
+              <span className="shrink-0 text-xs text-muted-foreground">{[jobStatusText(j), j.fit !== undefined ? `fit ${j.fit}` : null, jobWhenText(j)].filter(Boolean).join(" · ")}</span>
+            </div>
+            {jobWaiting(j) && <div className="truncate pl-1 text-xs text-muted-foreground" title={j.nextAction}>Next: {j.nextAction}</div>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** What ran through the gate, newest first: why (the caller's sentence) with the call under it, how long ago and who; an
  *  Undo on each row that can be undone (it runs through the gate again), "undone" once it has been. */
 export function HistoryCardView({ card: c, onAction, className }: CardProps<HistoryCard>) {
@@ -1773,6 +1804,7 @@ export function AgentCardView({ card, onAction, className }: CardProps<AgentCard
     case "videos": return <VideosCardView card={card} className={className} />;
     case "repos": return <ReposCardView card={card} className={className} />;
     case "windows": return <WindowsCardView card={card} className={className} />;
+    case "jobs": return <JobsCardView card={card} className={className} />;
     case "history": return <HistoryCardView card={card} onAction={onAction} className={className} />;
     case "handoff": return <HandoffCardView card={card} onAction={onAction} className={className} />;
     case "drives": return <DrivesCardView card={card} onAction={onAction} className={className} />;

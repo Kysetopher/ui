@@ -169,6 +169,16 @@ export const SAMPLE_CARDS: AgentCard[] = [
     { address: "0x5f03c61c2c00", app: "OBS", class: "com.obsproject.Studio", title: "OBS 32.2.2 - Profile: Untitled", workspace: "special:obs" },
   ] },
   { kind: "windows", id: "wn-0", windows: [] },
+  { kind: "jobs", id: "jb-1", title: "Job search", counts: [{ label: "discovery", n: 1588 }, { label: "active", n: 47 }, { label: "applied this week", n: 8 }, { label: "follow-ups due", n: 3 }], matched: 50, jobs: [
+    { id: "northwind/4412-qa-engineer", company: "Northwind", title: "QA Engineer", status: "interview", group: "active", fit: 92, fitBand: "strong", remote: "remote", remoteScope: "us", salary: "$95k – $120k", dateFound: new Date(Date.now() - 12 * 86_400_000).toISOString().slice(0, 10), dateApplied: new Date(Date.now() - 6 * 86_400_000).toISOString().slice(0, 10), nextAction: "Prepare for the call on Tuesday", url: "https://example.com/jobs/4412" },
+    { id: "contoso/88-frontend-engineer", company: "Contoso", title: "Frontend Engineer", status: "drafted", group: "active", fit: 85, remote: "hybrid", dateFound: new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10), applyBy: new Date(Date.now() - -5 * 86_400_000).toISOString().slice(0, 10), nextAction: "Review form-answers.md", url: "https://example.com/jobs/88" },
+    { id: "fabrikam/sdet-ii", company: "Fabrikam", title: "SDET II", status: "submitted", group: "history", fit: 78, dateApplied: new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10), nextAction: "Follow up if no reply" },
+    { id: "tailspin/ai-engineer", company: "Tailspin", title: "AI Engineer", status: "rejected - after the screen", group: "history", fit: 70, dateApplied: new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10) },
+  ] },
+  { kind: "jobs", id: "jb-c", title: "Applied in the last 7 days", cached: new Date(Date.now() - 2 * 86_400_000).toISOString(), jobs: [
+    { id: "fabrikam/sdet-ii", company: "Fabrikam", title: "SDET II", status: "submitted", group: "history", fit: 78, dateApplied: new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10) },
+  ] },
+  { kind: "jobs", id: "jb-0", jobs: [] },
   { kind: "repos", id: "rp-1", repos: [
     { id: "system", title: "system", path: "/home/alex/system", place: "system", branch: "main", upstream: "origin/main", changed: 2, ahead: 1, week: 48, remote: "alex/system", size: 41 * MB,
       last: { sha: "4b19648", subject: "studio: projects as refs", date: new Date(Date.now() - 3_600_000).toISOString() } },

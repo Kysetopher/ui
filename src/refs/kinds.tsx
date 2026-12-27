@@ -19,6 +19,7 @@ import type { MessageData } from "../primitives/display/message-data";
 import { videoContents, videoFormat, videoRenderText, videoRenderTone, type VideoData } from "../primitives/display/video-data";
 import { repoLastText, repoStateText, repoTone, type RepoData } from "../primitives/display/repo-data";
 import { windowPlaceText, windowTitleText, type WindowData } from "../primitives/display/window-data";
+import { jobRemoteText, jobStatusText, jobTone, jobWaiting, jobWhenText, type JobData } from "../primitives/display/job-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
 import { versionReference, type BuildVersion } from "../widgets/cards/version-chip";
 import type { ReferenceRecord } from "../widgets/cards/reference-chip";
@@ -463,10 +464,43 @@ const windowKind: KindDef<WindowData> = {
   ),
 };
 
+/** A lead or application in the job search (`jobsearch`): `job:<lead id> "Company — Title"`. Where it stands, its fit,
+ *  when it was applied to, what waits; clicking opens the posting (`ref open` → `jobsearch open`). */
+const job: KindDef<JobData> = {
+  kind: "job",
+  noun: "job",
+  icon: "briefcase",
+  data: (ref) => (ref.data && typeof (ref.data as Partial<JobData>).status === "string" ? ({ id: ref.id, title: "", company: "", ...(ref.data as Partial<JobData>) } as JobData) : null),
+  tip: (j, ref) => {
+    if (!j) return { ...plain(ref, "job"), icon: "briefcase" };
+    return {
+      title: j.title || ref.title || ref.id,
+      authors: [j.company, jobStatusText(j)].filter(Boolean).join(" · "),
+      icon: "briefcase",
+      note: jobWaiting(j) ? `Next: ${j.nextAction}` : undefined,
+      metadata: meta({
+        Fit: j.fit !== undefined ? `${j.fit}${j.fitBand ? ` (${j.fitBand})` : ""}` : null,
+        When: jobWhenText(j),
+        "Apply by": j.group !== "history" ? j.applyBy : null,
+        Remote: jobRemoteText(j),
+        Where: j.locations?.join(", "),
+        Pay: j.salary,
+      }),
+    };
+  },
+  chip: ({ data: j, value }) => (
+    <>
+      {j && jobTone(j) ? <StatusDot tone={jobTone(j)!} label={jobStatusText(j)} /> : <Icon name="briefcase" size="sm" />}
+      <Title>{j ? j.company || j.title : value.title ?? value.id}</Title>
+      {j?.company && j.title && <span className="min-w-0 truncate text-muted-foreground">{j.title}</span>}
+    </>
+  ),
+};
+
 const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
 
 const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
-  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo, windowKind].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo, windowKind, job].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
 );
 
 /** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */

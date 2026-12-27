@@ -5,6 +5,7 @@
 import type { SessionData } from "../../primitives/display/session-data";
 import type { VideoData } from "../../primitives/display/video-data";
 import type { RepoData } from "../../primitives/display/repo-data";
+import type { JobData } from "../../primitives/display/job-data";
 import type { WindowData } from "../../primitives/display/window-data";
 import type { TaskRun } from "../../primitives/display/task-data";
 import type { TaskStatus } from "../../primitives/display/task-status";
@@ -686,6 +687,21 @@ export type WindowsCard = {
   windows: WindowData[];
 };
 
+/** Leads and applications in the job search (jobsearch ls / summary): a job ref a row (status, fit, when, what waits;
+ *  hover for more, click to open the posting). `counts` heads a summary (leads per group, applied this week…); `matched`
+ *  is how many matched in all when only some are shown. */
+export type JobsCard = {
+  kind: "jobs";
+  id: string;
+  /** "Waiting on you", "Applied in the last 7 days"… (left out: "Jobs"). */
+  title?: string;
+  counts?: { label: string; n: number }[];
+  matched?: number;
+  /** The app wasn't running: its cache's time (ISO). */
+  cached?: string;
+  jobs: JobData[];
+};
+
 /** One action from agentd's log (what ran through the gate), as the history card shows it. */
 export type HistoryEntry = {
   /** agentd's audit id: what Undo sends. */
@@ -719,7 +735,7 @@ export type HistoryCard = {
   entries: HistoryEntry[];
 };
 
-export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | VideosCard | ReposCard | WindowsCard | HistoryCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
+export type AgentCard = ApprovalCard | ResultCard | DoneCard | ActionCard | BuildCard | EventCard | AgendaCard | SourcesCard | BrowserCard | UpdatesCard | GenerationsCard | DrivesCard | FilesCard | ServiceCard | ChecksCard | ThemeCard | MediaCard | QuoteCard | UsageCard | HandoffCard | SessionsCard | MessagesCard | VideosCard | ReposCard | WindowsCard | JobsCard | HistoryCard | TableCard | StatusCard | DiffCard | QuestionCard | ProgressCard | ShowMeCard | ChartCard | TasksCard | ListCard;
 export type AgentCardKind = AgentCard["kind"];
 
 /** What the owner pressed on a card. The app answers it (agentd approve/deny/undo, the agent, the app opener). */
@@ -748,6 +764,7 @@ export const AGENT_CARD_KINDS: Record<AgentCardKind, string> = {
   handoff: "a task handed to a model or account: the task, where it went, how, and its conversation",
   messages: "the messages waiting for a task or session: a row each (where it goes, why it waits) with Cancel, which asks for the owner's OK",
   history: "what ran through the gate, newest first: a row each (why, the call, when, who, ok or failed), with Undo on what can be undone",
+  jobs: "leads and applications in the job search: a job ref a row (status, fit, when applied, what waits), with counts on a summary; click one to open the posting",
   windows: "the windows open on the desktop, by workspace: a row each (app, title, tab strip), last used first; click one to bring it to the front",
   repos: "the git checkouts on this machine: a row each (branch, uncommitted, ahead/behind, last commit); hover for more, click to open its folder",
   videos: "Studio's video projects: a row each (format, song, clips, open notes); hover for more, click to open it in Studio",
