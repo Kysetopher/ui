@@ -15,6 +15,7 @@ import { MercurySplash } from "./mercury-splash";
 import { NebulaSplash } from "./nebula-splash";
 import { PosturizeSplash } from "./posturize-splash";
 import { QuasicrystalSplash } from "./quasicrystal-splash";
+import { ShardsSplash } from "./shards-splash";
 import { StrataSplash } from "./strata-splash";
 import { TessellateSplash } from "./tessellate-splash";
 import { TruchetSplash } from "./truchet-splash";
@@ -43,6 +44,7 @@ export const SPLASHES: SplashEntry[] = [
   { id: "nebula", label: "Nebula", Component: NebulaSplash },
   { id: "posturize", label: "Posturize", Component: PosturizeSplash },
   { themed: true, id: "quasicrystal", label: "Quasicrystal", Component: QuasicrystalSplash },
+  { id: "shards", label: "Shards", Component: ShardsSplash },
   { id: "strata", label: "Strata", Component: StrataSplash },
   { id: "tessellate", label: "Tessellate", Component: TessellateSplash },
   { themed: true, id: "truchet", label: "Truchet", Component: TruchetSplash },
