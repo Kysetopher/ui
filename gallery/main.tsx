@@ -513,6 +513,9 @@ function Gallery() {
 export const GalleryPage = () => (
   <StrictMode><Gallery /></StrictMode>
 );
+// The live control registry, for checking it from the browser console (window.__controls()).
+import { snapshotControls } from "../src/registry/registry";
+(window as unknown as { __controls: typeof snapshotControls }).__controls = snapshotControls;
 if (typeof document !== "undefined") createRoot(document.getElementById("root")!).render(<GalleryPage />);
 
 function SettingsDemo() {
