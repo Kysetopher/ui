@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "../../lib/cn";
+import { useControl } from "../../registry/use-control";
 
 export type SwitchProps = {
   checked: boolean;
@@ -17,6 +18,7 @@ export type SwitchProps = {
 
 /** An on/off toggle. Clicks don't reach a row or header behind it. */
 export function Switch({ checked, onChange, label, disabled, mixed, title, id }: SwitchProps) {
+  useControl({ role: "switch", name: label, state: { checked: mixed ? "mixed" : checked, disabled: !!disabled } });
   return (
     <button
       id={id}

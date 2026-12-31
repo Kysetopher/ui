@@ -5,6 +5,8 @@ import { cn } from "../../lib/cn";
 import { buttonClass, type ButtonSize, type ButtonVariant } from "./button-class";
 import { Icon } from "../display/icon";
 import type { IconName } from "../../lib/icons";
+import { useControl } from "../../registry/use-control";
+import { labelOf } from "../../registry/label-of";
 
 export type { ButtonVariant, ButtonSize } from "./button-class";
 
@@ -51,6 +53,12 @@ export function Button({ variant, size, icon, loading, error, errorMs = 1500, on
   }, [error]);
 
   const busy = loading || pending;
+  // Announce the button to the live control registry (the agent reads it; the name is what a screen reader says).
+  useControl({
+    role: "button",
+    name: props["aria-label"] ?? labelOf(children),
+    state: { disabled: !!disabled, busy },
+  });
   const showError = failed && !busy;
 
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {

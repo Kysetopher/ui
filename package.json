@@ -34,7 +34,8 @@
     "icons": "node scripts/gen-icons.mjs",
     "test:map": "node --test scripts/ui-map-app.test.mjs",
     "test:agent": "node --test src/widgets/agent/parse.test.ts",
-    "test:drag": "node --test src/lib/drag-ref.test.ts"
+    "test:drag": "node --test src/lib/drag-ref.test.ts",
+    "test:registry": "node --test src/registry/registry.test.ts"
   },
   "peerDependencies": {
     "@tanstack/react-table": "^8",
