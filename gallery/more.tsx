@@ -110,6 +110,7 @@ function RefsDemo() {
         <RefButton value={REFS[REFS.length - 1]} />
         <RefButton value={{ kind: "changelog", id: "hull-os", title: "Release notes", data: { id: "hull-os", title: "Release notes", href: "#", entries: [
           { subject: "Site: the Code links go to the release repo", date: "2027-01-01T06:00:00Z", repo: "hull", sha: "8379def" },
+          { subject: "release 0.1.0", date: "2026-12-31T08:00:00Z", repo: "hull", sha: "48d25ed", tags: ["hull-0.1.0"] },
           { subject: "Brand: the open-source mark", date: "2026-12-31T18:00:00Z", repo: "hull-brand", sha: "13a3a03" },
         ] } }}>Release notes</RefButton>
         <RefButton value={{ ...REFS[REFS.length - 1], title: "Code" }} variant="ghost" href="https://github.com/hull-os/hull" />

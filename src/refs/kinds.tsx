@@ -45,6 +45,8 @@ export type KindDef<T = unknown> = {
   chip?: ComponentType<KindViewProps<T>>;
   /** In a list. */
   row?: ComponentType<{ data: T; value: DragRef; className?: string }>;
+  /** Its hover card, drawn in place of the card made from `tip` (which still names it: a drag's title, a reply). */
+  card?: ComponentType<KindViewProps<T>>;
 };
 
 const short = (id: string) => (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id) ? id.slice(0, 8) : id);
@@ -482,33 +484,38 @@ const changelog: KindDef<ChangelogData> = {
   icon: "scroll-text",
   data: (ref) => (ref.data && Array.isArray((ref.data as Partial<ChangelogData>).entries) ? ({ ...(ref.data as ChangelogData), id: ref.id }) : null),
   tip: (c, ref) => {
-    if (!c) return { title: ref.title ?? ref.id, authors: "reading the newest changes…", icon: "scroll-text" };
-    const latest = changelogLatest(c);
+    const latest = c ? changelogLatest(c) : [];
     return {
-      title: c.title,
-      authors: latest.length ? `newest ${latest.length} · last ${changelogAgo(latest[0].date)}` : "no changes yet",
+      title: c?.title ?? ref.title ?? ref.id,
+      authors: latest.length ? `newest ${latest.length} · last ${changelogAgo(latest[0].date)}` : c ? "no changes yet" : "reading the newest changes…",
       icon: "scroll-text",
-      href: c.href,
-      sections: latest.length
-        ? [{
-            title: "Latest changes",
-            text: (
-              <ul className="space-y-1.5">
-                {latest.map((e, i) => (
-                  <li key={e.sha ?? i} className="min-w-0">
-                    <a href={e.url} className="block min-w-0 hover:text-foreground">
-                      <span className="block truncate text-foreground">{e.subject}</span>
-                      <span className="block truncate font-mono text-muted-foreground">
-                        {[e.repo, e.sha?.slice(0, 7), changelogAgo(e.date)].filter(Boolean).join(" · ")}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ),
-          }]
-        : undefined,
+      href: c?.href,
     };
+  },
+  // just the changes: no header (the button it hangs off already says what it is)
+  card: ({ data: c }) => {
+    const latest = c ? changelogLatest(c) : [];
+    if (!latest.length) return <p className="p-3 text-xs text-muted-foreground">{c ? "No changes yet." : "Reading the newest changes…"}</p>;
+    return (
+      <ul className="divide-y divide-border text-xs">
+        {latest.map((e, i) => (
+          <li key={e.sha ?? i}>
+            <a href={e.url} className="block min-w-0 px-3 py-2 hover:bg-accent">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="min-w-0 flex-1 truncate text-foreground">{e.subject}</span>
+                {e.tags?.map((t) => (
+                  <span key={t} className="flex shrink-0 items-center gap-1 border border-border px-1 font-mono text-foreground">
+                    <Icon name="tag" size="sm" />
+                    {t}
+                  </span>
+                ))}
+              </span>
+              <span className="block truncate font-mono text-muted-foreground">{[e.repo, e.sha?.slice(0, 7), changelogAgo(e.date)].filter(Boolean).join(" · ")}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
   },
 };
 

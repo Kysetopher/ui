@@ -13,6 +13,8 @@ export type ChangelogEntry = {
   repo?: string;
   /** Where to read it (the commit's page). */
   url?: string;
+  /** Tags on this commit ("hull-0.1.0"): a release. */
+  tags?: string[];
 };
 
 export type ChangelogData = {
