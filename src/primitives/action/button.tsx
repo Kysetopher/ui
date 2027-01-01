@@ -23,13 +23,15 @@ export type ButtonProps = ComponentProps<"button"> & {
   errorMs?: number;
   /** Called when an async `onClick` rejects. Without it the error is logged to the console. */
   onError?: (error: unknown) => void;
+  /** The declared tool (defineTool name in the app's help.ts) this button runs. Only then can an agent press it. */
+  tool?: string;
 };
 
 /**
  * If `onClick` returns a promise the button shows a spinner and ignores clicks until it settles; if it
  * rejects, the button flashes the error icon and turns destructive for `errorMs`, then goes back to normal.
  */
-export function Button({ variant, size, icon, loading, error, errorMs = 1500, onError, disabled, className, children, onClick, ...props }: ButtonProps) {
+export function Button({ variant, size, icon, loading, error, errorMs = 1500, onError, tool, disabled, className, children, onClick, ...props }: ButtonProps) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const alive = useRef(true);
@@ -54,10 +56,11 @@ export function Button({ variant, size, icon, loading, error, errorMs = 1500, on
 
   const busy = loading || pending;
   // Announce the button to the live control registry (the agent reads it; the name is what a screen reader says).
-  useControl({
+  const controlId = useControl({
     role: "button",
     name: props["aria-label"] ?? labelOf(children),
     state: { disabled: !!disabled, busy },
+    ...(tool ? { tool, actions: ["press"] } : {}),
   });
   const showError = failed && !busy;
 
@@ -85,6 +88,7 @@ export function Button({ variant, size, icon, loading, error, errorMs = 1500, on
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       data-state={showError ? "error" : undefined}
+      data-control={controlId}
       className={cn(buttonClass({ variant: showError ? "danger" : variant, size }), className)}
       onClick={handleClick}
       {...props}

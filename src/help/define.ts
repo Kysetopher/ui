@@ -76,6 +76,8 @@ export type ToolDeclaration = {
   api?: string;
   /** The help ids of the surfaces where a user can do the same by hand. */
   surfaces?: HelpId[];
+  /** A control on screen runs it (`<Switch tool="name" />`): ui-map-app fails when no control does. */
+  control?: boolean;
 };
 
 /** Declare a tool. */

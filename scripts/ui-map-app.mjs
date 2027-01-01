@@ -23,7 +23,7 @@ const HELP_FIELDS = {
   howTo: "string[]", actions: "string[]", parent: "string",
 };
 const HELP_REQUIRED = ["id", "kind", "title", "description"];
-const TOOL_FIELDS = { name: "string", description: "string", tier: "string", touches: "string[]", api: "string", surfaces: "string[]" };
+const TOOL_FIELDS = { name: "string", description: "string", tier: "string", touches: "string[]", api: "string", surfaces: "string[]", control: "boolean" };
 const TOOL_REQUIRED = ["name", "description", "tier"];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -31,10 +31,11 @@ const TOOL_REQUIRED = ["name", "description", "tier"];
 
 class ParseError extends Error {}
 
-/** Find calls and `data-help="…"` attributes in one source text. Returns { calls, refs, errors }. */
+/** Find calls, `data-help="…"` and `tool="…"` attributes in one source text. Returns { calls, refs, toolRefs, errors }. */
 export function scan(text) {
   const calls = []; // { callee, value, line }
   const refs = []; // { id, line }
+  const toolRefs = []; // { name, line }: a control that runs a declared tool (<Switch tool="setDoNotDisturb" />)
   const errors = []; // { line, message }
   const lineAt = (i) => text.slice(0, i).split("\n").length;
   let i = 0;
@@ -119,6 +120,14 @@ export function scan(text) {
       prevSig = "=";
       continue;
     }
+    // tool="literal" (JSX attribute on a control: Button, Switch)
+    if (c === "t" && text.startsWith("tool=", i) && /\s/.test(text[i - 1] ?? "") && !/\b(?:const|let|var)\s+$/.test(text.slice(Math.max(0, i - 12), i))) {
+      const m = /^tool=(?:"([^"]*)"|'([^']*)')/.exec(text.slice(i, i + 200));
+      if (m) toolRefs.push({ name: m[1] ?? m[2], line: lineAt(i) });
+      i += "tool=".length;
+      prevSig = "=";
+      continue;
+    }
     if (/[A-Za-z_$]/.test(c)) {
       const m = /^[A-Za-z_$][\w$]*/.exec(text.slice(i, i + 64));
       const word = m[0];
@@ -165,7 +174,7 @@ export function scan(text) {
     if (!/\s/.test(c)) prevSig = c;
     i++;
   }
-  return { calls, refs, errors };
+  return { calls, refs, toolRefs, errors };
 }
 
 /** A strict parser for plain literals: { key: value }, [ … ], strings, numbers, true/false. */
@@ -284,6 +293,7 @@ class LiteralParser {
 
 function typeOk(value, type) {
   if (type === "string") return typeof value === "string" && value.trim().length > 0;
+  if (type === "boolean") return typeof value === "boolean";
   if (type === "string[]") return Array.isArray(value) && value.every((v) => typeof v === "string" && v.trim().length > 0);
   return false;
 }
@@ -302,10 +312,12 @@ export function compile(app, files) {
   const entries = new Map();
   const tools = new Map();
   const refs = [];
+  const toolRefs = [];
   for (const { path, text } of files) {
     const r = scan(text);
     for (const e of r.errors) errors.push(`${path}:${e.line}: ${e.message}`);
     for (const ref of r.refs) refs.push({ ...ref, path });
+    for (const ref of r.toolRefs) toolRefs.push({ ...ref, path });
     for (const { callee, value, line } of r.calls) {
       const at = `${path}:${line}`;
       const report = (msg) => errors.push(`${at}: ${callee}: ${msg}`);
@@ -336,6 +348,10 @@ export function compile(app, files) {
   }
   for (const [name, t] of tools) for (const s of t.surfaces ?? []) if (!entries.has(s)) errors.push(`${t.at}: defineTool: surface "${s}" of "${name}" isn't declared`);
   for (const r of refs) if (!entries.has(r.id)) errors.push(`${r.path}:${r.line}: data-help "${r.id}" isn't declared`);
+  // tier decides (task 6e70414e): a control runs only a declared tool, and a tool declared as a control has one
+  for (const r of toolRefs) if (!tools.has(r.name)) errors.push(`${r.path}:${r.line}: tool "${r.name}" on a control isn't a declared tool (defineTool), so an agent could never use it`);
+  const provided = new Set(toolRefs.map((r) => r.name));
+  for (const [name, t] of tools) if (t.control === true && !provided.has(name)) errors.push(`${t.at}: defineTool: "${name}" says control: true, but no control has tool="${name}"`);
 
   const strip = ({ at, ...rest }) => ({ ...rest, source: at });
   const map = {

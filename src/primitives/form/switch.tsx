@@ -14,16 +14,24 @@ export type SwitchProps = {
   title?: string;
   /** DOM id (e.g. for a <label htmlFor>). */
   id?: string;
+  /** The declared tool (defineTool name in the app's help.ts) this switch runs. Only then can an agent toggle it. */
+  tool?: string;
 };
 
 /** An on/off toggle. Clicks don't reach a row or header behind it. */
-export function Switch({ checked, onChange, label, disabled, mixed, title, id }: SwitchProps) {
-  useControl({ role: "switch", name: label, state: { checked: mixed ? "mixed" : checked, disabled: !!disabled } });
+export function Switch({ checked, onChange, label, disabled, mixed, title, id, tool }: SwitchProps) {
+  const controlId = useControl({
+    role: "switch",
+    name: label,
+    state: { checked: mixed ? "mixed" : checked, disabled: !!disabled },
+    ...(tool ? { tool, actions: ["toggle"] } : {}),
+  });
   return (
     <button
       id={id}
       type="button"
       role="switch"
+      data-control={controlId}
       aria-checked={mixed ? "mixed" : checked}
       aria-label={label}
       title={title}

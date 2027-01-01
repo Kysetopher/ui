@@ -86,6 +86,21 @@ test("duplicates and references", () => {
   assert.doesNotMatch(all, /data-help "tasks"/);
 });
 
+test("a control's tool must be declared, and a tool declared as a control must have one (tier decides)", () => {
+  const { errors } = compile("demo", [
+    { path: "src/h.ts", text: `defineTool({ name: "setDoNotDisturb", description: "D", tier: "do", control: true });
+      defineTool({ name: "setTheme", description: "D", tier: "do", control: true });
+      defineTool({ name: "apiOnly", description: "D", tier: "read" });` },
+    { path: "src/p.tsx", text: `let tool="notJsx"; const a = <Switch label="DND" tool="setDoNotDisturb" />;
+      const b = <Button tool="deleteEverything">X</Button>; const tool="notJsx";` },
+  ]);
+  const all = errors.join("\n");
+  assert.match(all, /src\/p\.tsx:2: tool "deleteEverything" on a control isn't a declared tool/);
+  assert.match(all, /"setTheme" says control: true, but no control has tool="setTheme"/);
+  assert.doesNotMatch(all, /setDoNotDisturb/);
+  assert.doesNotMatch(all, /apiOnly|notJsx/);
+});
+
 test("the map is sorted and carries only declared fields", () => {
   const { map } = one(`
     defineHelp({ id: "b", kind: "view", title: "B", description: "D" });

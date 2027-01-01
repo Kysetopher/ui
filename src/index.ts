@@ -125,4 +125,5 @@ export { LogoLinkCard, type LogoLinkCardProps } from "./widgets/cards/logo-link-
 // App map: views, surfaces and tools describe themselves (scripts/ui-map-app.mjs compiles them; ~/system/docs/system-map.md)
 export { defineHelp, defineTool, type HelpEntry, type HelpId, type HelpKind, type ToolDeclaration, type ToolTier, type ToolTouch } from "./help/define";
 export { useControl } from "./registry/use-control";
-export { registerControl, unregisterControl, snapshotControls, subscribeControls, type ControlSpec, type ControlSnapshot, type ControlState } from "./registry/registry";
+export { registerControl, unregisterControl, snapshotControls, subscribeControls, actControl, type ControlSpec, type ControlSnapshot, type ControlState, type SnapshotOptions, type ActResult } from "./registry/registry";
+export { connectControls } from "./registry/bridge";
