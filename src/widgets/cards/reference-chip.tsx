@@ -12,7 +12,7 @@ export type ReferenceTag = { label: string; color?: string; icon?: IconName; des
 
 export type ReferenceSection = {
   title: string;
-  /** A paragraph. */
+  /** A paragraph (a string), or any block (a list). */
   text?: ReactNode;
   /** Short items shown as chips. */
   items?: readonly string[];
@@ -97,7 +97,7 @@ export function ReferenceCard({ reference: r, showFavicon = true, className }: {
           {r.sections?.map((s) => (
             <div key={s.title} className="space-y-2">
               <Heading>{s.title}</Heading>
-              {s.text && <p className="text-xs leading-relaxed">{s.text}</p>}
+              {s.text && (typeof s.text === "string" ? <p className="text-xs leading-relaxed">{s.text}</p> : <div className="text-xs leading-relaxed">{s.text}</div>)}
               {s.items && (
                 <div className="flex flex-wrap gap-1.5">
                   {s.items.map((it) => (

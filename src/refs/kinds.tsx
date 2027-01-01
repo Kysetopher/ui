@@ -19,6 +19,7 @@ import type { MessageData } from "../primitives/display/message-data";
 import { videoContents, videoFormat, videoRenderText, videoRenderTone, type VideoData } from "../primitives/display/video-data";
 import { repoLastText, repoStateText, repoTone, type RepoData } from "../primitives/display/repo-data";
 import { githubPushedText, githubUrl, type GithubRepoData } from "../primitives/display/github-data";
+import { changelogAgo, changelogLatest, type ChangelogData } from "../primitives/display/changelog-data";
 import { windowPlaceText, windowTitleText, type WindowData } from "../primitives/display/window-data";
 import { jobRemoteText, jobStatusText, jobTone, jobWaiting, jobWhenText, type JobData } from "../primitives/display/job-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
@@ -473,6 +474,44 @@ const github: KindDef<GithubRepoData> = {
   ),
 };
 
+/** The newest changes to something: `changelog:<id>` (a site's release notes, a repo's log). The chip says its title;
+ *  the card lists the newest few (repo, subject, how long ago), each linking to its commit. Opens its full notes. */
+const changelog: KindDef<ChangelogData> = {
+  kind: "changelog",
+  noun: "release notes",
+  icon: "scroll-text",
+  data: (ref) => (ref.data && Array.isArray((ref.data as Partial<ChangelogData>).entries) ? ({ ...(ref.data as ChangelogData), id: ref.id }) : null),
+  tip: (c, ref) => {
+    if (!c) return { title: ref.title ?? ref.id, authors: "reading the newest changes…", icon: "scroll-text" };
+    const latest = changelogLatest(c);
+    return {
+      title: c.title,
+      authors: latest.length ? `newest ${latest.length} · last ${changelogAgo(latest[0].date)}` : "no changes yet",
+      icon: "scroll-text",
+      href: c.href,
+      sections: latest.length
+        ? [{
+            title: "Latest changes",
+            text: (
+              <ul className="space-y-1.5">
+                {latest.map((e, i) => (
+                  <li key={e.sha ?? i} className="min-w-0">
+                    <a href={e.url} className="block min-w-0 hover:text-foreground">
+                      <span className="block truncate text-foreground">{e.subject}</span>
+                      <span className="block truncate font-mono text-muted-foreground">
+                        {[e.repo, e.sha?.slice(0, 7), changelogAgo(e.date)].filter(Boolean).join(" · ")}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ),
+          }]
+        : undefined,
+    };
+  },
+};
+
 /** An open window (`ui-window list`): `window:0x<address>`. Its app, title, workspace and tab strip; clicking brings it to
  *  the front (`ref open` → `ui-window focus`). Lives only while the window does: a closed one's ref finds nothing. */
 const windowKind: KindDef<WindowData> = {
@@ -535,7 +574,7 @@ const job: KindDef<JobData> = {
 const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
 
 const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
-  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo, github, windowKind, job].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo, github, changelog, windowKind, job].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
 );
 
 /** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */

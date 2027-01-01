@@ -36,7 +36,7 @@
     "test:agent": "node --test src/widgets/agent/parse.test.ts",
     "test:drag": "node --test src/lib/drag-ref.test.ts",
     "test:registry": "node --test src/registry/registry.test.ts",
-    "test:github": "node --test src/primitives/display/github-data.test.ts"
+    "test:github": "node --test src/primitives/display/github-data.test.ts src/primitives/display/changelog-data.test.ts"
   },
   "peerDependencies": {
     "@tanstack/react-table": "^8",

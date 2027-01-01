@@ -108,6 +108,10 @@ function RefsDemo() {
       <div className="max-w-md space-y-1"><RefRow value={REFS[0]} /><ModelRow model={REFS[3].data as never} /></div>
       <div className="flex flex-wrap gap-2">
         <RefButton value={REFS[REFS.length - 1]} />
+        <RefButton value={{ kind: "changelog", id: "hull-os", title: "Release notes", data: { id: "hull-os", title: "Release notes", href: "#", entries: [
+          { subject: "Site: the Code links go to the release repo", date: "2027-01-01T06:00:00Z", repo: "hull", sha: "8379def" },
+          { subject: "Brand: the open-source mark", date: "2026-12-31T18:00:00Z", repo: "hull-brand", sha: "13a3a03" },
+        ] } }}>Release notes</RefButton>
         <RefButton value={{ ...REFS[REFS.length - 1], title: "Code" }} variant="ghost" href="https://github.com/hull-os/hull" />
       </div>
     </div>
