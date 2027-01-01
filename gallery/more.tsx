@@ -8,7 +8,7 @@ import { CreditDonut, NoticePanel, PaymentForm, PaymentMethodCard, PaymentMethod
 import { ChatChoices, ChatComposer, ChatLog, ChatMessage, ChatSuggestions, ChatThinking, DiffReview, PlanCard } from "../src/widgets/chat";
 import { SPLASHES, Splash } from "../src/splash";
 import { DataTable, type ColumnDef } from "../src/widgets/table";
-import { RefChip, RefRow, RefText, ModelRow, modelFromSurface, type DragRef } from "../src";
+import { RefButton, RefChip, RefRow, RefText, ModelRow, modelFromSurface, type DragRef } from "../src";
 import { BannerHeader, ContextMenu, IconListItem, LogoLinkCard, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, SocialLinks, YouTubeEmbed, useToast, ToastProvider, Tree, Field, Input, StepFlow, useStepFlow, Choice, EmptyState, ScoreMeter, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, Stat } from "../src";
 
 type Row = { name: string; score: number };
@@ -97,6 +97,7 @@ const REFS: DragRef[] = [
   { kind: "media", id: "/home/alex/Pictures/Screenshots/shot.png", title: "shot.png", data: { media: "image", width: 1920, height: 1080, size: 412000, of: "the focused window" } },
   { kind: "service", id: "agentd", data: { scope: "user", state: "running", since: "2026-12-21T09:32:00Z", memory: 52_000_000, description: "Local agent gateway" } },
   { kind: "service", id: "ollama", data: { scope: "system", state: "failed" } },
+  { kind: "github", id: "hull-os/hull", data: { id: "hull-os/hull", name: "hull", owner: "hull-os", description: "A harness for a self-modifying operating system.", license: "MIT", tag: "hull-0.1.0", pushed: "2026-12-31T16:16:31Z", branch: "main" } },
 ];
 
 function RefsDemo() {
@@ -105,6 +106,10 @@ function RefsDemo() {
       <div className="flex flex-wrap gap-1.5">{REFS.map((r, i) => <RefChip key={i} value={r} />)}</div>
       <p><RefText>{'Look at task:5b54b2db "Job search: triage step stalls" on model:claude:cli:main, built in build:5a437e1b.'}</RefText></p>
       <div className="max-w-md space-y-1"><RefRow value={REFS[0]} /><ModelRow model={REFS[3].data as never} /></div>
+      <div className="flex flex-wrap gap-2">
+        <RefButton value={REFS[REFS.length - 1]} />
+        <RefButton value={{ ...REFS[REFS.length - 1], title: "Code" }} variant="ghost" href="https://github.com/hull-os/hull" />
+      </div>
     </div>
   );
 }

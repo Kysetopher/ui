@@ -26,7 +26,7 @@ export const REF_MIME = "application/x-ui-ref+json";
 
 /** The kinds the text form is parsed for (so `https://…` or `note: …` in a paste aren't read as refs). Add yours
  * with `registerRefKind`. */
-const KINDS = new Set(["task", "event", "project", "model", "session", "build", "commit", "generation", "file", "media", "service", "message", "video", "repo", "window", "job"]);
+const KINDS = new Set(["task", "event", "project", "model", "session", "build", "commit", "generation", "file", "media", "service", "message", "video", "repo", "window", "job", "github"]);
 
 export function registerRefKind(kind: string) {
   if (!/^[a-z][a-z0-9-]*$/.test(kind)) throw new Error(`A ref kind is a lower-case word: ${kind}`);
@@ -92,7 +92,9 @@ export function setDragRefs(dt: DataTransfer, refs: readonly DragRef[]) {
   dt.setData("text/plain", refs.map(refText).join("\n"));
   // a file or a picture also goes as the file itself (a file manager, a browser upload, Discord take that)
   const files = refs.filter((r) => (r.kind === "file" || r.kind === "media") && r.id.startsWith("/")).map((r) => `file://${encodeURI(r.id)}`);
-  if (files.length) dt.setData("text/uri-list", files.join("\r\n"));
+  // …and a GitHub repo as its page, so dropping it in a browser's address bar or another site opens it
+  const pages = refs.filter((r) => r.kind === "github" && /^[A-Za-z0-9][A-Za-z0-9-]*\/(?!\.\.?$)[\w.-]+$/.test(r.id)).map((r) => `https://github.com/${r.id}`);
+  if (files.length || pages.length) dt.setData("text/uri-list", [...files, ...pages].join("\r\n"));
   dt.effectAllowed = "copyLink";
 }
 

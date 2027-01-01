@@ -18,6 +18,7 @@ import { modelName } from "../primitives/display/task-data";
 import type { MessageData } from "../primitives/display/message-data";
 import { videoContents, videoFormat, videoRenderText, videoRenderTone, type VideoData } from "../primitives/display/video-data";
 import { repoLastText, repoStateText, repoTone, type RepoData } from "../primitives/display/repo-data";
+import { githubPushedText, githubUrl, type GithubRepoData } from "../primitives/display/github-data";
 import { windowPlaceText, windowTitleText, type WindowData } from "../primitives/display/window-data";
 import { jobRemoteText, jobStatusText, jobTone, jobWaiting, jobWhenText, type JobData } from "../primitives/display/job-data";
 import { commitReference, type CommitInfo } from "../widgets/cards/commit-chip";
@@ -438,6 +439,40 @@ const repo: KindDef<RepoData> = {
   ),
 };
 
+/** A public repository on GitHub: `github:owner/name`. Its name, licence and newest tag on the chip; its description,
+ *  last push and stars in the card. Opens its page (an app's RefProvider decides; a page without one links it). Data
+ *  from `githubRepoFromApi` (what GitHub answers anyone, no sign-in). */
+const github: KindDef<GithubRepoData> = {
+  kind: "github",
+  noun: "repository",
+  icon: "github",
+  data: (ref) => (ref.data && typeof (ref.data as Partial<GithubRepoData>).name === "string" ? ({ ...(ref.data as GithubRepoData), id: ref.id }) : null),
+  tip: (r, ref) => {
+    if (!r) return { title: ref.id, authors: "repository on GitHub", icon: "github", href: githubUrl(ref.id) };
+    return {
+      title: r.id,
+      authors: [r.license ? `${r.license} licence` : "no licence named", githubPushedText(r)].filter(Boolean).join(" · "),
+      icon: "github",
+      href: githubUrl(r.id),
+      note: r.description,
+      metadata: meta({
+        "Newest tag": r.tag,
+        Branch: r.branch,
+        Stars: r.stars ? String(r.stars) : null,
+        Archived: r.archived && "yes: read only",
+      }),
+    };
+  },
+  chip: ({ data: r, value }) => (
+    <>
+      <Icon name="github" size="sm" />
+      <Title>{value.title ?? r?.id ?? value.id}</Title>
+      {r?.license && <span className="shrink-0 text-muted-foreground">{r.license}</span>}
+      {r?.tag && <span className="shrink-0 font-mono text-muted-foreground">{r.tag}</span>}
+    </>
+  ),
+};
+
 /** An open window (`ui-window list`): `window:0x<address>`. Its app, title, workspace and tab strip; clicking brings it to
  *  the front (`ref open` → `ui-window focus`). Lives only while the window does: a closed one's ref finds nothing. */
 const windowKind: KindDef<WindowData> = {
@@ -500,7 +535,7 @@ const job: KindDef<JobData> = {
 const simple = (kind: string, noun: string, icon: IconName): KindDef => ({ kind, noun, icon, tip: (_d, ref) => ({ ...plain(ref, noun), icon }) });
 
 const registry = new Map<string, KindDef<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
-  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo, windowKind, job].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
+  [task, project, event, model, commit, generation, build, file, media, service, session, message, video, repo, github, windowKind, job].map((k) => [k.kind, k as KindDef<any>]), // eslint-disable-line @typescript-eslint/no-explicit-any
 );
 
 /** Add a kind (or replace a built-in one's views): its refs parse, drag and draw everywhere from then on. */

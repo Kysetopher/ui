@@ -8,6 +8,7 @@ import { createContext, Fragment, useContext, useEffect, useState, type ReactNod
 import { cn } from "../lib/cn";
 import { dragRefProps, splitRefs, type DragRef } from "../lib/drag-ref";
 import { Badge } from "../primitives/display/badge";
+import { buttonClass, type ButtonSize, type ButtonVariant } from "../primitives/action/button-class";
 import { Icon } from "../primitives/display/icon";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../primitives/overlay/hover-card";
 import { ReferenceCard } from "../widgets/cards/reference-chip";
@@ -87,6 +88,55 @@ export function RefChip({ value, onRemove, className }: RefChipProps) {
         </Badge>
       </HoverCardTrigger>
       <HoverCardContent side="bottom" className="w-72 max-w-[90vw] overflow-hidden rounded-lg border-0 p-0">
+        <ReferenceCard reference={tip} showFavicon={false} className="border-0 bg-popover" />
+      </HoverCardContent>
+    </HoverCard>
+  );
+}
+
+export type RefButtonProps = {
+  value: DragRef;
+  /** A link to follow when no RefProvider opens refs (a website): the button is then a real <a>, so middle-click,
+   *  copy link and crawlers work. With a provider's onOpen, a click opens it there instead. */
+  href?: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** What the button says (default: the kind's chip: icon, title and what its kind adds, like a repo's licence). */
+  children?: ReactNode;
+  /** Where its card opens. */
+  side?: "top" | "bottom" | "left" | "right";
+  className?: string;
+};
+
+/** Any ref as a button: the same ref as RefChip (its kind's look, its small card on hover, a click opens it, it drags as
+ *  itself), at button size, for a page's calls to action ("Code" → `github:hull-os/hull`). */
+export function RefButton({ value, href, variant = "default", size, children, side = "bottom", className }: RefButtonProps) {
+  const { onOpen } = useContext(Ctx);
+  const def = kindOf(value.kind);
+  const data = useRefData(value);
+  const Chip = def.chip;
+  const tip = def.tip(data, value);
+  const link = href ?? tip.href;
+  const label = children ?? (Chip ? <Chip data={data} value={value} /> : (<><Icon name={def.icon} size="sm" /><span className="truncate">{value.title ?? value.id}</span></>));
+  const shared = {
+    "aria-label": children ? undefined : `${def.noun}: ${value.title ?? value.id}`,
+    className: cn(buttonClass({ variant, size }), "gap-1.5", className),
+    ...dragRefProps({ ...value, title: value.title ?? tip.title, data: value.data ?? data ?? undefined }),
+  };
+  return (
+    <HoverCard openDelay={250} closeDelay={80}>
+      <HoverCardTrigger asChild>
+        {onOpen || !link ? (
+          <button type="button" onClick={onOpen ? () => onOpen(value) : undefined} {...shared}>
+            {label}
+          </button>
+        ) : (
+          <a href={link} {...shared}>
+            {label}
+          </a>
+        )}
+      </HoverCardTrigger>
+      <HoverCardContent side={side} className="w-72 max-w-[90vw] overflow-hidden rounded-lg border-0 p-0">
         <ReferenceCard reference={tip} showFavicon={false} className="border-0 bg-popover" />
       </HoverCardContent>
     </HoverCard>
