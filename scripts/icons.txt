@@ -244,3 +244,4 @@ gauge
 circle-stop
 log-out
 power
+git-fork
