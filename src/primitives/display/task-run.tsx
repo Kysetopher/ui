@@ -4,13 +4,14 @@
 // build's steps and Nix's counts (TaskRunPanel). TaskItem shows the panel under a live task's title; the Gantt gives a
 // live row a band under it and draws the same panel there, two lines high.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { cn } from "../../lib/cn";
 import { AnimatedIcon, Icon } from "./icon";
 import { isBuildActive, taskStatusLabel, type TaskStatus } from "./task-status";
 import { BUILD_STEPS, TASK_RUN_BAND, buildFraction, buildStepOf, elapsedText, isRunLive, modelName, taskRunText, type TaskActivity, type TaskRun } from "./task-data";
 import { dragRefProps } from "../../lib/drag-ref";
 import { sessionFromRun, sessionRef } from "./session-data";
+import { useRefOpen } from "../../refs/ref-chip";
 
 /** Seconds ticking while `on` (null when off): for elapsed times. */
 function useNow(on: boolean): number | null {
@@ -31,11 +32,24 @@ export type TaskAgentChipProps = {
   className?: string;
 };
 
-/** Who is on the task: a bot icon, the model ("Opus 5.5"), the account ("Main"). Monochrome, one line. */
+/** Who is on the task: a bot icon, the model ("Opus 5.5"), the account ("Main"). Monochrome, one line. With a session
+ *  and a RefProvider that opens refs, a click opens the session (attached while it runs), not the row it sits on. */
 export function TaskAgentChip({ run, compact, className }: TaskAgentChipProps) {
   const model = modelName(run.model) || "Agent";
+  const open = useRefOpen();
+  const ref = run.session ? sessionRef(sessionFromRun(run)!) : null;
+  const opens = !!(ref && open);
   return (
-    <span {...(run.session ? dragRefProps(sessionRef(sessionFromRun(run)!)) : {})} className={cn("flex min-w-0 items-center gap-1 text-xs text-muted-foreground", className)} title={taskRunText(run)}>
+    <span
+      {...(ref ? dragRefProps(ref) : {})}
+      {...(opens ? {
+        role: "button",
+        tabIndex: 0,
+        onClick: (e: MouseEvent) => { e.stopPropagation(); open!(ref!); },
+        onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open!(ref!); } },
+      } : {})}
+      className={cn("flex min-w-0 items-center gap-1 text-xs text-muted-foreground", opens && "cursor-pointer rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring", className)}
+      title={opens ? `${taskRunText(run)}: click to open it` : taskRunText(run)}>
       <Icon name="bot" size="sm" className="shrink-0" />
       <span className="truncate text-foreground/80">{model}</span>
       {!compact && run.account && (
@@ -138,7 +152,7 @@ export function TaskRunPanel({ run, status, statusDetail, variant = "panel", cla
       {run.state === "waiting" && (
         <span className="flex shrink-0 items-center gap-1 text-warn">
           <Icon name="message-square" size="sm" />
-          waiting for you
+          {run.waitingFor === "approval" ? "waiting for your OK" : "waiting for you"}
         </span>
       )}
       {run.state === "idle" && <span className="shrink-0 opacity-60">idle</span>}

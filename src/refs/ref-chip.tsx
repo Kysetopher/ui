@@ -28,6 +28,12 @@ export function RefProvider({ onOpen, resolve, children }: RefContext & { childr
   return <Ctx.Provider value={{ onOpen, resolve }}>{children}</Ctx.Provider>;
 }
 
+/** How refs open here (the RefProvider's onOpen), or undefined outside one: for a control that isn't a RefChip but
+ *  opens a ref on click (a task row's agent chip opens its session). */
+export function useRefOpen(): RefContext["onOpen"] {
+  return useContext(Ctx).onOpen;
+}
+
 // A fetched ref is kept a few seconds, so a row of the same ref asks once, but a status (a task, a build) is read again
 // the next time a chip shows it.
 const FRESH_MS = 8000;

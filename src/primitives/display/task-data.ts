@@ -54,6 +54,8 @@ export type TaskRun = {
   activity?: TaskActivity[];
   /** The session it runs in (for a tooltip, or to open it). */
   session?: string | null;
+  /** While waiting: what for. approval: a permission prompt (it asks for your OK); reply: its turn ended. */
+  waitingFor?: "approval" | "reply" | null;
 };
 
 const FAMILIES: [RegExp, string][] = [[/fable/i, "Fable"], [/opus/i, "Opus"], [/sonnet/i, "Sonnet"], [/haiku/i, "Haiku"]];

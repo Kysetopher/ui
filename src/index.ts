@@ -36,7 +36,7 @@ export { useRefDrop, type RefDropOptions } from "./lib/use-ref-drop";
 export { splitRefs } from "./lib/drag-ref";
 export { buildFromJob, defineKind, kindOf, refData, type BuildJob, type FileRef, type KindDef, type KindViewProps, type MediaRef, type ServiceRef, type SysbuildJobRecord } from "./refs/kinds";
 export { refDataFromRecord, refResolver, type RefLookup } from "./refs/lookup";
-export { RefButton, RefChip, RefProvider, RefRow, RefText, useRefData, type RefButtonProps, type RefChipProps } from "./refs/ref-chip";
+export { RefButton, RefChip, RefProvider, RefRow, RefText, useRefData, useRefOpen, type RefButtonProps, type RefChipProps } from "./refs/ref-chip";
 export { changelogAgo, changelogLatest, changelogRef, type ChangelogData, type ChangelogEntry } from "./primitives/display/changelog-data";
 export { githubLicenseUrl, githubPushedText, githubRef, githubRepoFromApi, githubUrl, type GithubRepoData } from "./primitives/display/github-data";
 export { ModelChip, ModelRow, UsageRing, shortTime, windowText, type ModelChipProps } from "./primitives/display/model-chip";
