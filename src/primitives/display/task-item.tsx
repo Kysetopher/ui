@@ -211,7 +211,7 @@ export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, i
           {!dense && (
             <span className={cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out", live ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
               <span className="block min-h-0 overflow-hidden">
-                {live && <TaskRunPanel run={task.run} status={status} statusDetail={task.statusDetail} className="mt-1 mb-0.5" />}
+                {live && <TaskRunPanel run={task.run} status={status} statusDetail={task.statusDetail} task={task} className="mt-1 mb-0.5" />}
               </span>
             </span>
           )}
@@ -219,7 +219,7 @@ export function TaskItem({ task, onToggle, onOpen, expanded, onExpandedChange, i
         {(aside || meta) && (
           <span className={cn(line, "ml-auto gap-2.5 text-xs tabular-nums text-muted-foreground", done && "opacity-60")}>
             {aside}
-            {agent ? <TaskAgentChip run={agent} /> : !bare && !live && task.assignee && <TaskWho assignee={task.assignee} />}
+            {agent ? <TaskAgentChip run={agent} task={task} /> : !bare && !live && task.assignee && <TaskWho assignee={task.assignee} />}
             {!bare && due && (
               <span className={cn(due.overdue && !done && "text-bad")} title={`Due ${task.due!.replace("T", " ")}`}>
                 {due.text}

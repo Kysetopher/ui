@@ -11,7 +11,7 @@ import { isBuildActive, taskStatusLabel, type TaskStatus } from "./task-status";
 import { BUILD_STEPS, TASK_RUN_BAND, buildFraction, buildStepOf, elapsedText, isRunLive, modelName, taskRunText, type TaskActivity, type TaskRun } from "./task-data";
 import { dragRefProps } from "../../lib/drag-ref";
 import { sessionFromRun, sessionRef } from "./session-data";
-import { useRefOpen } from "../../refs/ref-chip";
+import { RefHover, useRefOpen } from "../../refs/ref-chip";
 
 /** Seconds ticking while `on` (null when off): for elapsed times. */
 function useNow(on: boolean): number | null {
@@ -27,19 +27,22 @@ function useNow(on: boolean): number | null {
 
 export type TaskAgentChipProps = {
   run: TaskRun;
+  /** The task it is on: its session card is titled by it. */
+  task?: { id: string; title?: string };
   /** The model only (the account in the tooltip): for a narrow row. */
   compact?: boolean;
   className?: string;
 };
 
-/** Who is on the task: a bot icon, the model ("Opus 5.5"), the account ("Main"). Monochrome, one line. With a session
- *  and a RefProvider that opens refs, a click opens the session (attached while it runs), not the row it sits on. */
-export function TaskAgentChip({ run, compact, className }: TaskAgentChipProps) {
+/** Who is on the task: a bot icon, the model ("Opus 5.5"), the account ("Main"). Monochrome, one line. With a session:
+ *  its session card on hover (like a RefChip's), and with a RefProvider that opens refs, a click opens the session
+ *  (attached while it runs), not the row it sits on. */
+export function TaskAgentChip({ run, task, compact, className }: TaskAgentChipProps) {
   const model = modelName(run.model) || "Agent";
   const open = useRefOpen();
-  const ref = run.session ? sessionRef(sessionFromRun(run)!) : null;
+  const ref = run.session ? sessionRef(sessionFromRun(run, task)!) : null;
   const opens = !!(ref && open);
-  return (
+  const chip = (
     <span
       {...(ref ? dragRefProps(ref) : {})}
       {...(opens ? {
@@ -49,7 +52,7 @@ export function TaskAgentChip({ run, compact, className }: TaskAgentChipProps) {
         onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open!(ref!); } },
       } : {})}
       className={cn("flex min-w-0 items-center gap-1 text-xs text-muted-foreground", opens && "cursor-pointer rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring", className)}
-      title={opens ? `${taskRunText(run)}: click to open it` : taskRunText(run)}>
+      title={ref ? undefined : taskRunText(run)}>
       <Icon name="bot" size="sm" className="shrink-0" />
       <span className="truncate text-foreground/80">{model}</span>
       {!compact && run.account && (
@@ -60,6 +63,7 @@ export function TaskAgentChip({ run, compact, className }: TaskAgentChipProps) {
       )}
     </span>
   );
+  return ref ? <RefHover value={ref}>{chip}</RefHover> : chip;
 }
 
 /** One step it took: a command in mono after a "$", what it said in plain text, a tool's line as given. */
@@ -126,6 +130,8 @@ export type TaskRunPanelProps = {
   status?: TaskStatus;
   /** The build's detail ("34/120 built"). */
   statusDetail?: string | null;
+  /** The task it is on (its agent chip's session card is titled by it). */
+  task?: { id: string; title?: string };
   /** "panel" (default): under the title, as many lines as it needs (agent, its last three steps, the build).
    * "band": exactly two lines (TASK_RUN_BAND px) for a fixed-row view: the agent and its latest step, or a build's
    * steps and bar. */
@@ -136,7 +142,7 @@ export type TaskRunPanelProps = {
 /** What is happening on a task now: the agent on it (model · account · how long) and its latest steps, newest last
  * and brightest, each new one sliding in; or a build's steps with a bar of Nix's counts. Monochrome; a run waiting on
  * you says so in the warning tone. */
-export function TaskRunPanel({ run, status, statusDetail, variant = "panel", className }: TaskRunPanelProps) {
+export function TaskRunPanel({ run, status, statusDetail, task, variant = "panel", className }: TaskRunPanelProps) {
   const building = isBuildActive(status);
   const live = isRunLive(run);
   const since = run?.since ? Date.parse(run.since) : NaN;
@@ -147,7 +153,7 @@ export function TaskRunPanel({ run, status, statusDetail, variant = "panel", cla
 
   const header = run && (
     <span className="flex min-w-0 items-center gap-2">
-      <TaskAgentChip run={run} className="min-w-0 shrink" />
+      <TaskAgentChip run={run} task={task} className="min-w-0 shrink" />
       {now !== null && <span className="shrink-0 tabular-nums">{elapsedText(now - since)}</span>}
       {run.state === "waiting" && (
         <span className="flex shrink-0 items-center gap-1 text-warn">
@@ -206,7 +212,7 @@ export function TaskRunPanel({ run, status, statusDetail, variant = "panel", cla
         ) : (
           <>
             <span className="flex h-5 min-w-0 items-center gap-2">
-              {run && <TaskAgentChip run={run} className="min-w-0 shrink" />}
+              {run && <TaskAgentChip run={run} task={task} className="min-w-0 shrink" />}
               {now !== null && <span className="ml-auto shrink-0 tabular-nums">{elapsedText(now - since)}</span>}
             </span>
             {run?.state === "waiting" ? (

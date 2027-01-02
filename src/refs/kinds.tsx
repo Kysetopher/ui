@@ -328,9 +328,10 @@ const session: KindDef<SessionData> = {
     if (!x) return { ...plain(ref, "session"), icon: "message-square" };
     return {
       title: sessionLabel(x),
-      authors: [modelName(x.model), x.account, sessionWhere(x), x.state].filter(Boolean).join(" · ") || "session",
+      authors: [modelName(x.model), x.account, sessionWhere(x)].filter(Boolean).join(" · ") || "session",
       icon: "message-square",
-      metadata: meta({ Session: short(x.id), Task: x.task && short(x.task), Since: x.since && new Date(x.since).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), Tokens: x.tokens ? `${Math.round(x.tokens / 1000)}k` : null, Messages: x.waiting ? `${x.waiting} waiting` : null }),
+      metadata: meta({ State: x.state === "waiting" ? (x.waitingFor === "approval" ? "waiting for your OK" : "waiting for you") : x.state,
+                       Session: short(x.id), Task: x.task && short(x.task), Since: x.since && new Date(x.since).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), Tokens: x.tokens ? `${Math.round(x.tokens / 1000)}k` : null, Messages: x.waiting ? `${x.waiting} waiting` : null }),
       sections: x.activity?.length ? [{ title: "Latest", text: x.activity.slice(-3).map((a) => a.text).join(" · ") }] : undefined,
     };
   },

@@ -119,7 +119,7 @@ export function GanttTaskCell({ row, width, columns = [], indent = 16, onToggle,
         onToggle={onStatusClick ? () => onStatusClick(row) : undefined}
         onOpen={onTaskClick ? () => onTaskClick(row) : undefined}
         // the model by the title, unless the band under the row names it already
-        aside={task.run && !task.done && !(isRunLive(task.run) && !isBuildActive(task.status)) ? <TaskAgentChip run={task.run} compact /> : undefined}
+        aside={task.run && !task.done && !(isRunLive(task.run) && !isBuildActive(task.status)) ? <TaskAgentChip run={task.run} task={{ id: task.id, title: task.name }} compact /> : undefined}
       />
       {!split && cells(true)}
     </div>
@@ -156,7 +156,7 @@ export function GanttRunBand({ row, height, width, detailsWidth }: GanttRunBandP
         {Array.from({ length: row.depth + (row.hasChildren && !row.collapsed ? 1 : 0) }, (_, d) => (
           <span key={d} aria-hidden="true" className="absolute inset-y-0 w-px bg-border" style={{ left: 8 + d * INDENT + 7.5 }} />
         ))}
-        <TaskRunPanel variant="band" run={task.run} status={task.status} statusDetail={task.statusDetail} className="min-w-0 flex-1 animate-[ui-fade-in_0.3s_ease-out]" />
+        <TaskRunPanel variant="band" run={task.run} status={task.status} statusDetail={task.statusDetail} task={{ id: task.id, title: task.name }} className="min-w-0 flex-1 animate-[ui-fade-in_0.3s_ease-out]" />
       </div>
       {detailsWidth !== undefined && detailsWidth > 0 && <div className="h-full shrink-0 border-r border-border" style={{ width: detailsWidth }} />}
     </div>

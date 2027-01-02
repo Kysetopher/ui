@@ -64,6 +64,32 @@ export type RefChipProps = {
   className?: string;
 };
 
+/** A ref's small card (its kind's own, else the tip as a ReferenceCard): what RefChip, RefButton and RefHover show. */
+function RefCard({ value, data }: { value: DragRef; data: unknown }) {
+  const def = kindOf(value.kind);
+  return def.card ? <def.card data={data} value={value} /> : <ReferenceCard reference={def.tip(data, value)} showFavicon={false} className="border-0 bg-popover" />;
+}
+
+export type RefHoverProps = {
+  value: DragRef;
+  /** The element the card opens from (one element: it becomes the trigger). */
+  children: ReactNode;
+  side?: "top" | "bottom" | "left" | "right";
+};
+
+/** A ref's small card on hover, over any element that isn't a RefChip (a task row's agent chip shows its session's). */
+export function RefHover({ value, children, side = "bottom" }: RefHoverProps) {
+  const data = useRefData(value);
+  return (
+    <HoverCard openDelay={250} closeDelay={80}>
+      <HoverCardTrigger asChild>{children}</HoverCardTrigger>
+      <HoverCardContent side={side} className="w-72 max-w-[90vw] overflow-hidden rounded-lg border-0 p-0">
+        <RefCard value={value} data={data} />
+      </HoverCardContent>
+    </HoverCard>
+  );
+}
+
 /** Any ref as an inline chip: its kind's look (a task's status, a model's name), its small card on hover, a click
  *  opens it (RefProvider), and it drags as itself. */
 export function RefChip({ value, onRemove, className }: RefChipProps) {
@@ -94,7 +120,7 @@ export function RefChip({ value, onRemove, className }: RefChipProps) {
         </Badge>
       </HoverCardTrigger>
       <HoverCardContent side="bottom" className="w-72 max-w-[90vw] overflow-hidden rounded-lg border-0 p-0">
-        {def.card ? <def.card data={data} value={value} /> : <ReferenceCard reference={tip} showFavicon={false} className="border-0 bg-popover" />}
+        <RefCard value={value} data={data} />
       </HoverCardContent>
     </HoverCard>
   );
@@ -143,7 +169,7 @@ export function RefButton({ value, href, variant = "default", size, children, si
         )}
       </HoverCardTrigger>
       <HoverCardContent side={side} className="w-72 max-w-[90vw] overflow-hidden rounded-lg border-0 p-0">
-        {def.card ? <def.card data={data} value={value} /> : <ReferenceCard reference={tip} showFavicon={false} className="border-0 bg-popover" />}
+        <RefCard value={value} data={data} />
       </HoverCardContent>
     </HoverCard>
   );
